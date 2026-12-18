@@ -383,3 +383,214 @@ def _fake_authed_request(user):
     req = _Req()
     req.user = user
     return req
+
+
+# --- Mobile money paid by USSD (pending until staff confirm) --------------
+
+
+@pytest.fixture
+def mobile_money_on():
+    from .models import MobileMoneySettings
+
+    row = MobileMoneySettings.load()
+    row.enabled = True
+    row.mtn_number = "670000001"
+    row.orange_number = ""
+    row.save()
+    return row
+
+
+@pytest.mark.django_db
+def test_mobile_money_is_off_by_default_and_the_mock_still_settles_instantly():
+    from .services import mobile_money_mode, payments_are_live
+
+    assert mobile_money_mode() is False
+    assert payments_are_live() is False
+
+
+@pytest.mark.django_db
+def test_switched_on_without_a_number_stays_off():
+    from .models import MobileMoneySettings
+    from .services import mobile_money_mode
+
+    row = MobileMoneySettings.load()
+    row.enabled = True
+    row.save()
+    assert mobile_money_mode() is False
+
+
+@pytest.mark.django_db
+def test_mobile_money_mode_counts_as_live_payments(mobile_money_on):
+    from .services import payments_are_live
+
+    assert payments_are_live() is True
+
+
+@pytest.mark.django_db
+def test_unlock_paper_in_mobile_money_mode_creates_a_pending_payment_and_unlocks_nothing(mobile_money_on):
+    user = UserFactory()
+    _expire_trial(user)
+    paper = PaperSubmissionFactory()
+
+    result = unlock_paper(user=user, paper_submission=paper, phone_number="670123456", operator="MTN")
+
+    assert isinstance(result, PaymentTransaction)
+    assert result.status == PaymentTransactionStatus.PENDING
+    assert result.amount_fcfa == PAPER_UNLOCK_PRICE_FCFA
+    assert result.paper_submission == paper
+    assert PaperUnlock.objects.has_unlocked(user, paper) is False
+
+
+@pytest.mark.django_db
+def test_paying_again_returns_the_same_pending_payment(mobile_money_on):
+    user = UserFactory()
+    _expire_trial(user)
+    paper = PaperSubmissionFactory()
+
+    first = unlock_paper(user=user, paper_submission=paper, phone_number="670123456", operator="MTN")
+    second = unlock_paper(user=user, paper_submission=paper, phone_number="670123456", operator="MTN")
+
+    assert first.pk == second.pk
+    assert PaymentTransaction.objects.filter(user=user, status=PaymentTransactionStatus.PENDING).count() == 1
+
+
+@pytest.mark.django_db
+def test_an_old_app_without_an_operator_is_told_to_update(mobile_money_on):
+    from .services import MobileMoneyError
+
+    user = UserFactory()
+    _expire_trial(user)
+    with pytest.raises(MobileMoneyError, match="Update Spekooh"):
+        unlock_paper(user=user, paper_submission=PaperSubmissionFactory(), phone_number="670123456")
+
+
+@pytest.mark.django_db
+def test_an_operator_without_a_receiving_number_is_refused(mobile_money_on):
+    from .services import MobileMoneyError
+
+    user = UserFactory()
+    _expire_trial(user)
+    with pytest.raises(MobileMoneyError, match="isn't available"):
+        unlock_paper(user=user, paper_submission=PaperSubmissionFactory(), phone_number="690123456", operator="ORANGE")
+
+
+@pytest.mark.django_db
+def test_the_free_trial_unlock_still_needs_no_payment_in_mobile_money_mode(mobile_money_on):
+    user = UserFactory()
+    paper = PaperSubmissionFactory()
+    result = unlock_paper(user=user, paper_submission=paper, phone_number="670123456", operator="MTN")
+    assert isinstance(result, PaperUnlock)
+    assert result.amount_paid == 0
+
+
+@pytest.mark.django_db
+def test_confirming_a_pending_unlock_delivers_it_once_and_notifies(mobile_money_on):
+    from apps.notifications.models import Notification
+
+    from .services import confirm_mobile_money_payment
+
+    staff = UserFactory()
+    user = UserFactory()
+    _expire_trial(user)
+    paper = PaperSubmissionFactory()
+    pending = unlock_paper(user=user, paper_submission=paper, phone_number="670123456", operator="MTN")
+
+    confirm_mobile_money_payment(pending, reviewed_by=staff)
+    confirm_mobile_money_payment(pending, reviewed_by=staff)
+
+    pending.refresh_from_db()
+    assert pending.status == PaymentTransactionStatus.SUCCESS
+    assert pending.reviewed_by == staff
+    assert PaperUnlock.objects.filter(user=user, paper_submission=paper).count() == 1
+    assert PaperUnlock.objects.get(user=user, paper_submission=paper).payment_transaction == pending
+    assert Notification.objects.filter(user=user, title="Payment confirmed").count() == 1
+
+
+@pytest.mark.django_db
+def test_rejecting_a_pending_payment_unlocks_nothing(mobile_money_on):
+    from .services import reject_mobile_money_payment
+
+    user = UserFactory()
+    _expire_trial(user)
+    paper = PaperSubmissionFactory()
+    pending = unlock_paper(user=user, paper_submission=paper, phone_number="670123456", operator="MTN")
+
+    reject_mobile_money_payment(pending, reviewed_by=UserFactory())
+
+    pending.refresh_from_db()
+    assert pending.status == PaymentTransactionStatus.FAILED
+    assert PaperUnlock.objects.has_unlocked(user, paper) is False
+
+
+@pytest.mark.django_db
+def test_confirming_a_pending_download_unlock_delivers_it(mobile_money_on):
+    from .services import confirm_mobile_money_payment
+
+    user = UserFactory()
+    paper = PaperSubmissionFactory()
+    pending = unlock_paper_download(user=user, paper_submission=paper, phone_number="670123456", operator="MTN")
+    assert pending.status == PaymentTransactionStatus.PENDING
+    assert PaperDownloadUnlock.objects.has_unlocked(user, paper) is False
+
+    confirm_mobile_money_payment(pending, reviewed_by=UserFactory())
+    assert PaperDownloadUnlock.objects.has_unlocked(user, paper) is True
+
+
+@pytest.mark.django_db
+def test_subscription_is_refused_not_given_away_in_mobile_money_mode(api_client, mobile_money_on):
+    api_client.force_authenticate(user=UserFactory())
+    response = api_client.post("/api/payments/subscribe/", {"phone_number": "670123456"}, format="json")
+    assert response.status_code == 402
+    assert "can't be paid in the app yet" in response.data["detail"]
+    assert Subscription.objects.count() == 0
+
+
+@pytest.mark.django_db
+def test_unlock_endpoint_returns_202_with_a_filled_ussd_code(api_client, mobile_money_on):
+    user = UserFactory()
+    _expire_trial(user)
+    api_client.force_authenticate(user=user)
+    paper = PaperSubmissionFactory()
+
+    response = api_client.post(
+        "/api/payments/unlock/",
+        {"paper_submission": paper.id, "phone_number": "670123456", "operator": "MTN"},
+        format="json",
+    )
+
+    assert response.status_code == 202
+    assert response.data["status"] == "PENDING"
+    assert response.data["pay_to_number"] == "670000001"
+    assert response.data["ussd_code"] == f"*126*1*1*670000001*{PAPER_UNLOCK_PRICE_FCFA}#"
+
+    # The paper screen can pick it back up later, and poll it.
+    listed = api_client.get(f"/api/payments/transactions/?status=PENDING&paper_submission={paper.id}")
+    assert [row["id"] for row in listed.data] == [response.data["id"]]
+    polled = api_client.get(f"/api/payments/transactions/{response.data['id']}/")
+    assert polled.data["status"] == "PENDING"
+
+
+@pytest.mark.django_db
+def test_a_student_cannot_read_someone_elses_payment(api_client, mobile_money_on):
+    owner = UserFactory()
+    _expire_trial(owner)
+    pending = unlock_paper(user=owner, paper_submission=PaperSubmissionFactory(), phone_number="6", operator="MTN")
+    api_client.force_authenticate(user=UserFactory())
+    assert api_client.get(f"/api/payments/transactions/{pending.id}/").status_code == 404
+
+
+@pytest.mark.django_db
+def test_mobile_money_config_endpoint_lists_only_operators_with_a_number(api_client, mobile_money_on):
+    api_client.force_authenticate(user=UserFactory())
+    response = api_client.get("/api/payments/mobile-money/")
+    assert response.status_code == 200
+    assert response.data == {
+        "enabled": True,
+        "operators": [{"operator": "MTN", "label": "MTN Mobile Money", "number": "670000001"}],
+    }
+
+
+@pytest.mark.django_db
+def test_mobile_money_config_endpoint_reports_off(api_client):
+    api_client.force_authenticate(user=UserFactory())
+    assert api_client.get("/api/payments/mobile-money/").data == {"enabled": False, "operators": []}

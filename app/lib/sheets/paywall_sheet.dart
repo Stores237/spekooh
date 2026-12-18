@@ -155,7 +155,7 @@ class _PaywallSheetState extends State<PaywallSheet> {
               const SizedBox(height: AppSpacing.space4),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                decoration: BoxDecoration(border: Border.all(color: AppColors.blue400, width: 1.5), borderRadius: BorderRadius.circular(18)),
+                decoration: BoxDecoration(border: Border.all(color: Accent.light, width: 1.5), borderRadius: BorderRadius.circular(18)),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [

@@ -1,3 +1,4 @@
+import '../../../models/mobile_money.dart';
 import '../../api_client.dart';
 import '../payments_repository.dart';
 
@@ -24,5 +25,30 @@ class HttpPaymentsRepository implements PaymentsRepository {
       if (e.statusCode == 402) throw InsufficientXPError(apiErrorDetail(e) ?? e.body);
       rethrow;
     }
+  }
+
+  @override
+  Future<MobileMoneyConfig> getMobileMoneyConfig() async {
+    try {
+      final row = await _client.get('/payments/mobile-money/');
+      return MobileMoneyConfig.fromJson(row as Map<String, dynamic>);
+    } on ApiException {
+      // An older server without the endpoint: keep the existing flow.
+      return MobileMoneyConfig.off;
+    }
+  }
+
+  @override
+  Future<MobileMoneyPayment> getMobileMoneyPayment(int id) async {
+    final row = await _client.get('/payments/transactions/$id/');
+    return MobileMoneyPayment.fromJson(row as Map<String, dynamic>);
+  }
+
+  @override
+  Future<MobileMoneyPayment?> findPendingPayment({required int paperId, required String purpose}) async {
+    final rows = await _client.get('/payments/transactions/?status=PENDING&paper_submission=$paperId&purpose=$purpose');
+    final list = rows is List ? rows : (rows as Map<String, dynamic>)['results'] as List? ?? const [];
+    if (list.isEmpty) return null;
+    return MobileMoneyPayment.fromJson(list.first as Map<String, dynamic>);
   }
 }

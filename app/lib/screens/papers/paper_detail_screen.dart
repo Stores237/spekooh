@@ -8,10 +8,12 @@ import '../../data/auth_session.dart';
 import '../../data/offline_papers_store.dart';
 import '../../data/offline_slots_policy.dart';
 import '../../data/repositories/papers_repository.dart';
+import '../../data/repositories/payments_repository.dart';
 import '../../data/repositories/profile_repository.dart';
 import '../../data/repository_locator.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/exam_taxonomy.dart';
+import '../../models/mobile_money.dart';
 import '../../models/paper_entry.dart';
 import '../../sheets/auth_sheet.dart';
 import '../../theme/app_colors.dart';
@@ -21,6 +23,7 @@ import '../../theme/app_theme.dart';
 import '../../theme/report_covers.dart';
 import '../../widgets/paper_summary_card.dart';
 import '../../widgets/payments_test_mode_notice.dart';
+import '../../widgets/mobile_money_pay.dart';
 import '../../widgets/phone_number_field.dart';
 import '../../widgets/spekooh_badge.dart';
 import '../../widgets/spekooh_button.dart';
@@ -50,9 +53,12 @@ class PaperDetailScreen extends StatefulWidget {
     this.onOpenPaywall,
     PapersRepository? repository,
     ProfileRepository? profileRepository,
+    PaymentsRepository? paymentsRepository,
     RewardedAdController? adController,
+    this.ussdLauncher = launchUssdDialer,
   })  : repository = repository ?? RepositoryLocator.instance.papers,
         profileRepository = profileRepository ?? RepositoryLocator.instance.profile,
+        paymentsRepository = paymentsRepository ?? RepositoryLocator.instance.payments,
         adController = adController ?? RewardedAdController.instance;
 
   /// Set when opened from Papers' full taxonomy drill-down — carries the
@@ -76,6 +82,14 @@ class PaperDetailScreen extends StatefulWidget {
   /// param, separate from [repository], rather than reaching into
   /// RepositoryLocator.instance directly at save-time.
   final ProfileRepository profileRepository;
+
+  /// Mobile money paid by USSD: which operators are on, and polling a
+  /// pending payment until staff confirm it (see widgets/mobile_money_pay).
+  final PaymentsRepository paymentsRepository;
+
+  /// Opens the phone's dialer pre-filled with a USSD code. Injectable so
+  /// tests never touch the real url_launcher.
+  final UssdLauncher ussdLauncher;
 
   /// Drives the "Watch ad for +1 view" button shown once the daily free
   /// view limit blocks this paper (see [_viewError]). Injectable so widget
@@ -108,6 +122,17 @@ class _PaperDetailScreenState extends State<PaperDetailScreen> {
   String? _guidePhoneError;
   String? _downloadPhoneError;
 
+  // Mobile money by USSD. Off until the server says it's on; then each of
+  // the two purchases on this screen picks an operator and, once started,
+  // shows its pending payment instead of the pay form.
+  MobileMoneyConfig _mobileMoney = MobileMoneyConfig.off;
+  MobileMoneyOperator? _guideOperator;
+  MobileMoneyOperator? _downloadOperator;
+  MobileMoneyPayment? _guidePending;
+  MobileMoneyPayment? _downloadPending;
+  static const _guidePurpose = 'PAPER_UNLOCK';
+  static const _downloadPurpose = 'PAPER_DOWNLOAD';
+
   int? get _entryId => widget.paper?.entry.id ?? widget.paperEntry?.id;
 
   @override
@@ -121,7 +146,64 @@ class _PaperDetailScreenState extends State<PaperDetailScreen> {
         _recordView(id);
         return full;
       });
+      _loadMobileMoney(id);
     }
+  }
+
+  Future<void> _loadMobileMoney(int paperId) async {
+    try {
+      final config = await widget.paymentsRepository.getMobileMoneyConfig();
+      if (!mounted || !config.enabled) return;
+      final guidePending = await widget.paymentsRepository.findPendingPayment(paperId: paperId, purpose: _guidePurpose);
+      final downloadPending = await widget.paymentsRepository.findPendingPayment(paperId: paperId, purpose: _downloadPurpose);
+      if (!mounted) return;
+      setState(() {
+        _mobileMoney = config;
+        _guidePending = guidePending;
+        _downloadPending = downloadPending;
+        if (config.options.length == 1) {
+          _guideOperator = config.options.single.operator;
+          _downloadOperator = config.options.single.operator;
+        }
+      });
+    } catch (_) {
+      // Can't reach the config: the screen keeps the existing pay form.
+    }
+  }
+
+  /// The operator to pay with, or null when mobile money is off. Falls back
+  /// to a guess from the phone number when the student didn't tap a chip.
+  MobileMoneyOperator? _operatorFor(MobileMoneyOperator? picked, String phone) {
+    if (!_mobileMoney.enabled) return null;
+    final available = _mobileMoney.options.map((o) => o.operator).toSet();
+    if (picked != null && available.contains(picked)) return picked;
+    final guess = MobileMoneyOperator.guessFromPhone(phone);
+    if (guess != null && available.contains(guess)) return guess;
+    return available.length == 1 ? available.single : null;
+  }
+
+  /// A payment was just started: open the dialer right away (Android), the
+  /// panel that replaces the form keeps the manual steps as a fallback.
+  Future<void> _startDialer(MobileMoneyPayment payment) async {
+    if (!canOpenUssdDialer || payment.ussdCode.isEmpty) return;
+    await widget.ussdLauncher(payment.ussdCode);
+  }
+
+  void _onMobileMoneySettled(int paperId, MobileMoneyPayment payment, {required bool isGuide}) {
+    final l10n = AppLocalizations.of(context)!;
+    setState(() {
+      if (isGuide) {
+        _guidePending = null;
+        if (payment.status == MobileMoneyStatus.success) _unlockedAmount = payment.amountFcfa;
+      } else {
+        _downloadPending = null;
+      }
+      _detail = widget.repository.getPaperDetail(paperId);
+    });
+    final message = payment.status == MobileMoneyStatus.success
+        ? l10n.mobileMoneyConfirmed
+        : l10n.mobileMoneyRejected(payment.failureReason);
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
@@ -168,19 +250,31 @@ class _PaperDetailScreenState extends State<PaperDetailScreen> {
       setState(() => _guidePhoneError = l10n.paywallEnterPhoneError);
       return;
     }
+    final operator = _operatorFor(_guideOperator, phone);
+    if (_mobileMoney.enabled && operator == null) {
+      setState(() => _guidePhoneError = l10n.mobileMoneyChooseOperator);
+      return;
+    }
     setState(() {
       _unlocking = true;
       _guidePhoneError = null;
     });
     try {
-      final amount = await widget.repository.unlockPaper(
+      final result = await widget.repository.unlockPaper(
         paperId,
         phoneNumber: phone,
         redeemCode: _redeemController.text.trim().isEmpty ? null : _redeemController.text.trim(),
+        operator: operator,
       );
+      final pending = result.pendingPayment;
+      if (pending != null) {
+        if (mounted) setState(() => _guidePending = pending);
+        await _startDialer(pending);
+        return;
+      }
       if (mounted) {
         setState(() {
-          _unlockedAmount = amount;
+          _unlockedAmount = result.amountPaid;
           // Refetch so requiresUnlock/isUnlocked reflect the payment that
           // just succeeded — without this, a just-paid gated report kept
           // showing "locked" (or a free-tier report kept hiding Save
@@ -207,12 +301,23 @@ class _PaperDetailScreenState extends State<PaperDetailScreen> {
       setState(() => _downloadPhoneError = l10n.paywallEnterPhoneError);
       return;
     }
+    final operator = _operatorFor(_downloadOperator, phone);
+    if (_mobileMoney.enabled && operator == null) {
+      setState(() => _downloadPhoneError = l10n.mobileMoneyChooseOperator);
+      return;
+    }
     setState(() {
       _unlockingDownload = true;
       _downloadPhoneError = null;
     });
     try {
-      await widget.repository.unlockPaperDownload(paperId, phoneNumber: phone);
+      final result = await widget.repository.unlockPaperDownload(paperId, phoneNumber: phone, operator: operator);
+      final pending = result.pendingPayment;
+      if (pending != null) {
+        if (mounted) setState(() => _downloadPending = pending);
+        await _startDialer(pending);
+        return;
+      }
       if (mounted) {
         // Refetch so paperDownloadUnlocked reflects the payment that just
         // succeeded — same reasoning as _unlock's refetch above.
@@ -521,10 +626,25 @@ class _PaperDetailScreenState extends State<PaperDetailScreen> {
                                       // "download" card below (that one's
                                       // the marking guide) — the unlock
                                       // action lives right here instead.
-                                      Column(
+                                      _downloadPending != null
+                                      ? MobileMoneyPendingPanel(
+                                          payment: _downloadPending!,
+                                          repository: widget.paymentsRepository,
+                                          launcher: widget.ussdLauncher,
+                                          onSettled: (p) => _onMobileMoneySettled(entry.id, p, isGuide: false),
+                                        )
+                                      : Column(
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
                                           const PaymentsTestModeNotice(),
+                                          if (_mobileMoney.enabled) ...[
+                                            MobileMoneyOperatorPicker(
+                                              options: _mobileMoney.options,
+                                              selected: _downloadOperator,
+                                              onSelected: (op) => setState(() => _downloadOperator = op),
+                                            ),
+                                            const SizedBox(height: AppSpacing.space2),
+                                          ],
                                           PhoneNumberField(controller: _downloadPhoneController, error: _downloadPhoneError),
                                           const SizedBox(height: AppSpacing.space2),
                                           SpekoohButton(
@@ -698,8 +818,23 @@ class _PaperDetailScreenState extends State<PaperDetailScreen> {
                                     child: Text(l10n.markingGuideViewButton),
                                   ),
                                 ],
+                              ] else if (_guidePending != null) ...[
+                                MobileMoneyPendingPanel(
+                                  payment: _guidePending!,
+                                  repository: widget.paymentsRepository,
+                                  launcher: widget.ussdLauncher,
+                                  onSettled: (p) => _onMobileMoneySettled(entry.id, p, isGuide: true),
+                                ),
                               ] else ...[
                                 const PaymentsTestModeNotice(),
+                                if (_mobileMoney.enabled) ...[
+                                  MobileMoneyOperatorPicker(
+                                    options: _mobileMoney.options,
+                                    selected: _guideOperator,
+                                    onSelected: (op) => setState(() => _guideOperator = op),
+                                  ),
+                                  const SizedBox(height: 10),
+                                ],
                                 PhoneNumberField(controller: _guidePhoneController, error: _guidePhoneError),
                                 const SizedBox(height: 10),
                                 Row(

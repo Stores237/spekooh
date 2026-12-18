@@ -14,6 +14,16 @@ class PaymentPurpose(models.TextChoices):
 class PaymentTransactionStatus(models.TextChoices):
     SUCCESS = "SUCCESS", "Success"
     FAILED = "FAILED", "Failed"
+    # Mobile money paid by USSD from the student's own phone: the money goes
+    # straight to Spekooh's MTN/Orange number, outside any API, so nothing
+    # is unlocked until staff confirm it arrived (see
+    # services.confirm_mobile_money_payment).
+    PENDING = "PENDING", "Waiting for confirmation"
+
+
+class MobileMoneyOperator(models.TextChoices):
+    MTN = "MTN", "MTN Mobile Money"
+    ORANGE = "ORANGE", "Orange Money"
 
 
 class PaymentTransaction(TimeStampedModel):
@@ -32,11 +42,104 @@ class PaymentTransaction(TimeStampedModel):
     provider_reference = models.CharField(max_length=100, blank=True)
     failure_reason = models.CharField(max_length=200, blank=True)
 
+    # Set only for mobile money paid by USSD (status starts PENDING). Holds
+    # what's needed to deliver the purchase once staff confirm the money
+    # arrived, so confirming is one click with nothing re-typed.
+    operator = models.CharField(max_length=10, choices=MobileMoneyOperator.choices, blank=True)
+    paper_submission = models.ForeignKey(
+        "papers.PaperSubmission",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="payment_transactions",
+    )
+    redeem_code_applied = models.ForeignKey(
+        "credits.RedeemCode", on_delete=models.SET_NULL, null=True, blank=True, related_name="payment_transactions"
+    )
+    reviewed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="reviewed_payment_transactions",
+    )
+    reviewed_at = models.DateTimeField(null=True, blank=True)
+
     class Meta:
         ordering = ["-created_at"]
 
     def __str__(self):
         return f"{self.purpose} {self.amount_fcfa}FCFA, {self.status}"
+
+
+class MobileMoneySettings(models.Model):
+    """Single row (pk=1), edited in the admin. Turns on paying by USSD:
+    the app opens the phone's dialer already filled with the operator's
+    transfer code, the student only types their PIN, and staff confirm the
+    payment in the admin when the operator's SMS arrives.
+
+    The USSD templates live here, not in the app, because operators
+    reorder their menus: fixing a template is an admin edit, not an app
+    release. {number} and {amount} are filled in per payment."""
+
+    enabled = models.BooleanField(
+        default=False,
+        help_text="Students pay by mobile money from their own phone. Needs at least one number below.",
+    )
+    mtn_number = models.CharField(
+        max_length=20, blank=True, help_text="MTN MoMo number that receives payments, e.g. 670000000."
+    )
+    orange_number = models.CharField(
+        max_length=20, blank=True, help_text="Orange Money number that receives payments, e.g. 690000000."
+    )
+    mtn_ussd_template = models.CharField(
+        max_length=100,
+        default="*126*1*1*{number}*{amount}#",
+        help_text="Test on a real MTN phone before switching on. {number} and {amount} are filled in.",
+    )
+    orange_ussd_template = models.CharField(
+        max_length=100,
+        default="#150*1*1*{number}*{amount}#",
+        help_text="Test on a real Orange phone before switching on. {number} and {amount} are filled in.",
+    )
+
+    class Meta:
+        verbose_name = "Mobile money settings"
+        verbose_name_plural = "Mobile money settings"
+
+    def __str__(self):
+        return "Mobile money settings"
+
+    def save(self, *args, **kwargs):
+        self.pk = 1
+        super().save(*args, **kwargs)
+
+    @classmethod
+    def load(cls) -> "MobileMoneySettings":
+        obj, _ = cls.objects.get_or_create(pk=1)
+        return obj
+
+    def number_for(self, operator: str) -> str:
+        return {MobileMoneyOperator.MTN: self.mtn_number, MobileMoneyOperator.ORANGE: self.orange_number}.get(
+            operator, ""
+        ).strip()
+
+    def ussd_for(self, operator: str, amount_fcfa: int) -> str:
+        template = {
+            MobileMoneyOperator.MTN: self.mtn_ussd_template,
+            MobileMoneyOperator.ORANGE: self.orange_ussd_template,
+        }.get(operator, "")
+        number = self.number_for(operator)
+        if not template or not number:
+            return ""
+        return template.replace("{number}", number).replace("{amount}", str(amount_fcfa))
+
+    def available_operators(self) -> list[str]:
+        return [op for op in MobileMoneyOperator.values if self.number_for(op)]
+
+    @property
+    def is_active(self) -> bool:
+        return self.enabled and bool(self.available_operators())
 
 
 class SubscriptionStatus(models.TextChoices):

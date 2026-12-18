@@ -41,7 +41,7 @@ class SpekoohAvatar extends StatelessWidget {
               height: size,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: AppColors.blue400,
+                color: Accent.light,
                 border: Border.all(
                   color: isTop ? AppColors.amber500 : AppColors.white,
                   width: 2,

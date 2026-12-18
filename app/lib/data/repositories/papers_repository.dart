@@ -1,3 +1,4 @@
+import '../../models/mobile_money.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../models/exam_taxonomy.dart';
@@ -93,18 +94,20 @@ abstract class PapersRepository {
   /// whichever view is blocked next, so no paperId is passed.
   Future<void> recordAdWatch();
 
-  /// Unlocks a marking guide for real money (via the backend's
-  /// MockPaymentProvider) — [phoneNumber] is the real MTN MoMo/Orange Money
-  /// number the charge attempt is made against, not a placeholder. Returns
-  /// the amount actually charged (after any redeem code discount).
-  Future<int> unlockPaper(int paperId, {required String phoneNumber, String? redeemCode});
+  /// Unlocks a marking guide (or a report's download). [phoneNumber] is the
+  /// real MTN MoMo/Orange Money number the student pays from. With mobile
+  /// money switched on server-side, pass [operator]: the result is then a
+  /// pending payment to complete by USSD (see models/mobile_money.dart)
+  /// instead of an instant unlock. Otherwise the result carries the amount
+  /// actually charged (after any redeem code discount).
+  Future<UnlockResult> unlockPaper(int paperId, {required String phoneNumber, String? redeemCode, MobileMoneyOperator? operator});
 
   /// Exam papers only — a separate, smaller purchase from [unlockPaper]
   /// above: unlocks downloading/saving the paper's actual scanned file
   /// (viewing in-app is always free). [phoneNumber] — see [unlockPaper]'s
   /// own comment. Returns the amount actually charged, priced by exam
   /// level (see PaperEntry.paperDownloadPriceFcfa).
-  Future<int> unlockPaperDownload(int paperId, {required String phoneNumber});
+  Future<UnlockResult> unlockPaperDownload(int paperId, {required String phoneNumber, MobileMoneyOperator? operator});
 
   /// Flags a paper for Review Team attention (spec §3.2). [reason] must be
   /// one of [paperFlagReasonKeys]. Throws [AlreadyReportedException] if
@@ -329,10 +332,12 @@ class MockPapersRepository implements PapersRepository {
   Future<void> recordAdWatch() async {}
 
   @override
-  Future<int> unlockPaper(int paperId, {required String phoneNumber, String? redeemCode}) async => 500;
+  Future<UnlockResult> unlockPaper(int paperId, {required String phoneNumber, String? redeemCode, MobileMoneyOperator? operator}) async =>
+      const UnlockResult.unlocked(500);
 
   @override
-  Future<int> unlockPaperDownload(int paperId, {required String phoneNumber}) async => 75;
+  Future<UnlockResult> unlockPaperDownload(int paperId, {required String phoneNumber, MobileMoneyOperator? operator}) async =>
+      const UnlockResult.unlocked(75);
 
   /// Null by default — real usage starts with no guide published yet
   /// (throws [GuideNotPublishedException], the honest default). Set

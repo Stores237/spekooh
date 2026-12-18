@@ -3272,6 +3272,108 @@ abstract class AppLocalizations {
   /// **'Ink'**
   String get accentInk;
 
+  /// No description provided for @mobileMoneyPayWith.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay with'**
+  String get mobileMoneyPayWith;
+
+  /// No description provided for @mobileMoneyChooseOperator.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose MTN MoMo or Orange Money.'**
+  String get mobileMoneyChooseOperator;
+
+  /// No description provided for @mobileMoneyPayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay {amount} FCFA with {operator}'**
+  String mobileMoneyPayTitle(int amount, String operator);
+
+  /// No description provided for @mobileMoneyDialHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap below: your phone\'s dialer opens with everything filled in. Press call, then type only your PIN.'**
+  String get mobileMoneyDialHint;
+
+  /// No description provided for @mobileMoneyOpenDialer.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the dialer'**
+  String get mobileMoneyOpenDialer;
+
+  /// No description provided for @mobileMoneyDialerFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The dialer didn\'t open. Follow the steps below instead.'**
+  String get mobileMoneyDialerFailed;
+
+  /// No description provided for @mobileMoneyManualFallbackTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Dialer didn\'t work? Pay by hand:'**
+  String get mobileMoneyManualFallbackTitle;
+
+  /// No description provided for @mobileMoneyManualTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay from your phone:'**
+  String get mobileMoneyManualTitle;
+
+  /// No description provided for @mobileMoneyManualDial.
+  ///
+  /// In en, this message translates to:
+  /// **'Dial'**
+  String get mobileMoneyManualDial;
+
+  /// No description provided for @mobileMoneyManualSendTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Send to'**
+  String get mobileMoneyManualSendTo;
+
+  /// No description provided for @mobileMoneyManualAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get mobileMoneyManualAmount;
+
+  /// No description provided for @mobileMoneyWaitingNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Once we see your payment, this unlocks by itself. It usually takes a few minutes.'**
+  String get mobileMoneyWaitingNote;
+
+  /// No description provided for @mobileMoneyCheckButton.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'ve paid, check now'**
+  String get mobileMoneyCheckButton;
+
+  /// No description provided for @mobileMoneyStillWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Not confirmed yet. We\'ll keep checking.'**
+  String get mobileMoneyStillWaiting;
+
+  /// No description provided for @mobileMoneyConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment confirmed. Unlocked!'**
+  String get mobileMoneyConfirmed;
+
+  /// No description provided for @mobileMoneyRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment not received: {reason}'**
+  String mobileMoneyRejected(String reason);
+
+  /// No description provided for @copiedToClipboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get copiedToClipboard;
+
   /// No description provided for @poweredBy.
   ///
   /// In en, this message translates to:
