@@ -371,6 +371,80 @@ on. Staging/production never render Django's own debug traceback pages.
 - CodeQL (GitHub Advanced Security) runs on every push/PR across Python,
   JavaScript/TypeScript, and GitHub Actions.
 - `ruff` lints the backend in CI; `flutter analyze` lints the app.
+- **Vulnerability scan** (`.github/workflows/security.yml`): every push to
+  `main`, every PR, and **every Monday** on its own, every pinned
+  dependency in `backend/requirements.txt` and `app/pubspec.lock` is
+  checked against OSV (which includes GitHub's advisories) by
+  `.github/scripts/osv_scan.py`. It fails on any known vulnerability and
+  prints the version to bump to. The Monday run is the important one:
+  advisories are published against versions already in production, with
+  no code change on our side. A failed scheduled run emails the repo owner.
+
+### Dependency vulnerabilities: what to do when the scan fails
+
+The rule: **a known vulnerability is fixed within 7 days (critical or
+high: within 48 hours), never left open "for later".** On 2026-12-18
+GitHub showed 114 open alerts; all came from five backend packages
+(certifi, Django, filelock, Pillow, pypdf) that had simply fallen behind,
+and all were cleared in one pass with the steps below.
+
+1. **See exactly what's affected.** From the repo root:
+   `python3 .github/scripts/osv_scan.py`. No GitHub token needed. It lists
+   each vulnerable package, its advisory IDs and severities, and the
+   lowest version that fixes all of them. (GitHub's Security tab shows the
+   same alerts but needs a logged-in owner.)
+2. **Is the package still used?** If nothing imports it and nothing
+   depends on it, delete it from the requirements: cheapest fix there is.
+3. **Bump to the version the scan names**, nothing bigger.
+   `backend/requirements.txt` is fully pinned, so edit the `==` line; for
+   the app, raise the constraint in `pubspec.yaml` and run
+   `flutter pub upgrade <package>`. Exception: certificate bundles
+   (`certifi`) go to the newest release.
+4. **Major version bumps** (e.g. Pillow 12 to 13) get a look at the
+   release notes and a grep for where the package is used, then go ahead
+   only if the full test suite passes. If there is no patched release in
+   the current major line, the major bump is the fix; don't hold back on
+   an unpatched version to avoid it.
+5. **No fix published yet?** The scan says `NO FIX YET`. Read the
+   advisory: if the vulnerable code path isn't reachable from Spekooh,
+   write that down here under "Known gaps" with the advisory ID and a
+   date to recheck; otherwise remove or replace the package.
+6. **Verify before merging**, every time:
+   - backend: `pip install -r requirements.txt`, `pip check`,
+     `python manage.py check`, `ruff check .`,
+     `python manage.py makemigrations --check --dry-run`, full `pytest`.
+     Locally, run pytest against a throwaway Postgres, never the `.env`
+     database (it points at live Supabase, and the tests would upload to
+     the real storage bucket):
+     `docker run -d --rm --name spekooh-testdb -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=spekooh -p 5433:5432 postgres:16`,
+     then run pytest with `DATABASE_URL=postgres://postgres:postgres@localhost:5433/spekooh`
+     and `AWS_STORAGE_BUCKET_NAME=` `SENTRY_DSN=` set empty;
+   - app: `flutter analyze` and full `flutter test`;
+   - then `python3 .github/scripts/osv_scan.py` must print
+     "No known vulnerabilities".
+7. **One PR, titled `fix(deps): ...`**, listing each package, old and new
+   version, and the advisory count it clears. Merge it ahead of feature
+   work. Afterwards the GitHub Security tab should show the alerts closed
+   within a day; if not, rerun the scan.
+
+### Keeping it from building up again
+
+- **Merge Dependabot PRs weekly.** Security PRs arrive on their own and
+  go first. Routine minor and patch bumps are grouped into one PR per
+  ecosystem per week (`.github/dependabot.yml`), which is meant to be
+  merged once CI is green, not left open.
+- **Keep "Dependabot security updates" switched on** (GitHub repo
+  Settings > Code security). It opens fix PRs for new alerts by itself.
+  This is a repository setting, not a file in the repo: check it once.
+- **Treat a red "Dependency vulnerabilities" run like a red build.**
+  Nothing new ships on top of it.
+- **Before adding a new dependency**, check it's maintained (a release in
+  the last year) and run the scan with it added. Fewer dependencies is
+  fewer alerts.
+- **GitHub Actions** are kept current by Dependabot (`github-actions`
+  ecosystem). They're referenced by major tag (`@v7`); pinning them to a
+  full commit SHA is the stricter option if a third-party action is ever
+  added.
 
 ## Secrets management
 
