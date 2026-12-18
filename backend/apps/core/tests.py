@@ -678,11 +678,45 @@ def test_home_counters_are_cached_for_a_few_minutes():
     assert site_paper_stats()["submitted"] == 1
 
 
-@override_settings(BETA_APK_URL="https://example.com/spekooh-beta.apk")
-def test_download_redirects_to_the_current_beta_apk():
+@override_settings(BETA_APK_URL="https://example.com/pinned.apk")
+def test_a_pinned_apk_url_wins():
     response = Client().get("/download/")
     assert response.status_code == 302
-    assert response["Location"] == "https://example.com/spekooh-beta.apk"
+    assert response["Location"] == "https://example.com/pinned.apk"
+
+
+def _releases_response(releases):
+    resp = mock.Mock()
+    resp.json.return_value = releases
+    resp.raise_for_status.return_value = None
+    return resp
+
+
+@override_settings(BETA_APK_URL="", CACHES=_LOCMEM)
+def test_download_follows_the_newest_release_with_an_apk():
+    from django.core.cache import cache
+
+    cache.clear()
+    releases = [
+        {"draft": True, "assets": [{"name": "draft.apk", "browser_download_url": "https://x/draft.apk"}]},
+        {"draft": False, "assets": [{"name": "notes.txt", "browser_download_url": "https://x/notes.txt"}]},
+        {"draft": False, "assets": [{"name": "spekooh-beta-1.0.0-build7.apk", "browser_download_url": "https://x/build7.apk"}]},
+        {"draft": False, "assets": [{"name": "spekooh-beta-1.0.0-build6.apk", "browser_download_url": "https://x/build6.apk"}]},
+    ]
+    with mock.patch("requests.get", return_value=_releases_response(releases)) as get:
+        assert Client().get("/download/")["Location"] == "https://x/build7.apk"
+        assert Client().get("/download/")["Location"] == "https://x/build7.apk"
+    assert get.call_count == 1  # cached between visits
+
+
+@override_settings(BETA_APK_URL="", BETA_APK_FALLBACK_URL="https://x/fallback.apk", CACHES=_LOCMEM)
+def test_download_falls_back_when_github_is_unreachable():
+    import requests
+    from django.core.cache import cache
+
+    cache.clear()
+    with mock.patch("requests.get", side_effect=requests.ConnectionError("offline")):
+        assert Client().get("/download/")["Location"] == "https://x/fallback.apk"
 
 
 @pytest.mark.django_db
