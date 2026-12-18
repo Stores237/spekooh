@@ -1771,6 +1771,52 @@ class AppLocalizationsEn extends AppLocalizations {
   String get submissionDeleteAction => 'Delete';
 
   @override
+  String get editProfileAccentTitle => 'App colour';
+
+  @override
+  String get accentPickerHint =>
+      'Tap a colour, or two to blend them into a gradient.';
+
+  @override
+  String get accentPreviewButton => 'Preview';
+
+  @override
+  String get accentPreviewLink => 'A link';
+
+  @override
+  String get accentReset => 'Back to Spekooh gold';
+
+  @override
+  String get accentGold => 'Gold';
+
+  @override
+  String get accentOrange => 'Orange';
+
+  @override
+  String get accentCoral => 'Coral';
+
+  @override
+  String get accentRose => 'Pink';
+
+  @override
+  String get accentMauve => 'Mauve';
+
+  @override
+  String get accentIndigo => 'Indigo';
+
+  @override
+  String get accentBlue => 'Blue';
+
+  @override
+  String get accentTeal => 'Teal';
+
+  @override
+  String get accentGreen => 'Green';
+
+  @override
+  String get accentInk => 'Ink';
+
+  @override
   String get mobileMoneyPayWith => 'Pay with';
 
   @override

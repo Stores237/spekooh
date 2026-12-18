@@ -4,7 +4,6 @@ import '../data/repositories/payments_repository.dart';
 import '../data/repository_locator.dart';
 import '../l10n/app_localizations.dart';
 import '../theme/app_colors.dart';
-import '../theme/app_gradients.dart';
 import '../theme/app_shadows.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_theme.dart';
@@ -12,6 +11,7 @@ import '../widgets/payments_test_mode_notice.dart';
 import '../widgets/phone_number_field.dart';
 import '../widgets/spekooh_button.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import '../theme/accent.dart';
 
 /// Ported from ui_kits/spekooh-app/PaywallSheet.jsx. Shown via
 /// `showModalBottomSheet(isScrollControlled: true, ...)`.
@@ -92,7 +92,7 @@ class _PaywallSheetState extends State<PaywallSheet> {
             Container(
               width: 60,
               height: 60,
-              decoration: BoxDecoration(gradient: AppGradients.primary, borderRadius: BorderRadius.circular(16)),
+              decoration: BoxDecoration(gradient: Accent.gradient, borderRadius: BorderRadius.circular(16)),
               alignment: Alignment.center,
               child: Icon(_renewsAt != null ? LucideIcons.check : LucideIcons.star, color: AppColors.white, size: 26),
             ),
@@ -155,7 +155,7 @@ class _PaywallSheetState extends State<PaywallSheet> {
               const SizedBox(height: AppSpacing.space4),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                decoration: BoxDecoration(border: Border.all(color: AppColors.blue400, width: 1.5), borderRadius: BorderRadius.circular(18)),
+                decoration: BoxDecoration(border: Border.all(color: Accent.light, width: 1.5), borderRadius: BorderRadius.circular(18)),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [

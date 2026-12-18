@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
+import '../theme/accent.dart';
 
 /// The one real avatar-rendering widget in the app — shows the user's real
 /// photo when one is set, and their name's first letter otherwise. Extracted
@@ -26,7 +26,7 @@ class UserAvatar extends StatelessWidget {
 
   Widget _initial() => Text(
         name.isEmpty ? '?' : name[0].toUpperCase(),
-        style: TextStyle(fontFamily: plusJakartaSansFamily, fontWeight: FontWeight.w800, fontSize: size * 0.42, color: AppColors.gold700),
+        style: TextStyle(fontFamily: plusJakartaSansFamily, fontWeight: FontWeight.w800, fontSize: size * 0.42, color: Accent.deep),
       );
 
   @override
@@ -35,7 +35,7 @@ class UserAvatar extends StatelessWidget {
     return Container(
       width: size,
       height: size,
-      decoration: const BoxDecoration(shape: BoxShape.circle, color: AppColors.gold200),
+      decoration: BoxDecoration(shape: BoxShape.circle, color: Accent.soft),
       alignment: Alignment.center,
       clipBehavior: Clip.antiAlias,
       child: url == null

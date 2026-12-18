@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
-import '../theme/app_gradients.dart';
 import '../theme/app_radii.dart';
 import '../theme/app_theme.dart';
+import '../theme/accent.dart';
 
 class SpekoohNavItem {
   const SpekoohNavItem({required this.icon, this.label, this.center = false});
@@ -154,7 +154,7 @@ class _NavButton extends StatelessWidget {
             width: 52,
             height: 52,
             decoration: BoxDecoration(
-              gradient: AppGradients.bot,
+              gradient: Accent.gradient,
               // Owner-requested (2026-09-11): fully circular, not the
               // rounded square every other icon chip in this app uses —
               // this is the one deliberately different shape, matching a
@@ -175,7 +175,7 @@ class _NavButton extends StatelessWidget {
         ),
       );
     }
-    final color = isActive ? AppColors.blue600 : AppColors.textTertiary;
+    final color = isActive ? Accent.primary : AppColors.textTertiary;
     return GestureDetector(
       onTap: onTap,
       child: Column(

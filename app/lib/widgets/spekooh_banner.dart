@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_radii.dart';
 import '../theme/app_theme.dart';
+import '../theme/accent.dart';
 
 enum SpekoohBannerTone { green, blue }
 
@@ -24,8 +25,8 @@ class SpekoohBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bg = tone == SpekoohBannerTone.green ? AppColors.green100 : AppColors.blue100;
-    final fg = tone == SpekoohBannerTone.green ? AppColors.green600 : AppColors.blue600;
+    final bg = tone == SpekoohBannerTone.green ? AppColors.green100 : Accent.tint;
+    final fg = tone == SpekoohBannerTone.green ? AppColors.green600 : Accent.primary;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(color: bg, borderRadius: AppRadii.radiusLg),

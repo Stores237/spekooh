@@ -18,7 +18,6 @@ import '../../models/promotion.dart';
 import '../../models/quiz.dart';
 import '../../models/spekooh_user.dart';
 import '../../theme/app_colors.dart';
-import '../../theme/app_gradients.dart';
 import '../../theme/app_shadows.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_theme.dart';
@@ -33,6 +32,7 @@ import '../../widgets/user_avatar.dart';
 import '../downloads/my_downloads_screen.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../../theme/accent.dart';
 
 /// Ported from ui_kits/spekooh-app/LoggedInHomeScreen.jsx.
 class LoggedInHomeScreen extends StatelessWidget {
@@ -179,7 +179,7 @@ class LoggedInHomeScreen extends StatelessWidget {
                                 children: [
                                   Container(
                                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                                    decoration: BoxDecoration(color: AppColors.gold500, borderRadius: BorderRadius.circular(999)),
+                                    decoration: BoxDecoration(color: Accent.primary, borderRadius: BorderRadius.circular(999)),
                                     child: Row(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
@@ -326,19 +326,19 @@ class LoggedInHomeScreen extends StatelessWidget {
                                             children: [
                                               Text(
                                                 l10n.dailyChallengeLabel.toUpperCase(),
-                                                style: const TextStyle(color: AppColors.gold700, fontWeight: FontWeight.w800, fontSize: 11, letterSpacing: 0.5),
+                                                style: TextStyle(color: Accent.deep, fontWeight: FontWeight.w800, fontSize: 11, letterSpacing: 0.5),
                                               ),
                                               if (quiz != null) ...[
                                                 const SizedBox(width: 8),
                                                 Container(
                                                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                                                  decoration: BoxDecoration(color: AppColors.gold50, borderRadius: BorderRadius.circular(999)),
+                                                  decoration: BoxDecoration(color: Accent.tint, borderRadius: BorderRadius.circular(999)),
                                                   child: Row(
                                                     mainAxisSize: MainAxisSize.min,
                                                     children: [
-                                                      const Icon(LucideIcons.clock, size: 10, color: AppColors.gold700),
+                                                      Icon(LucideIcons.clock, size: 10, color: Accent.deep),
                                                       const SizedBox(width: 3),
-                                                      Text(quiz.suggestedTime, style: const TextStyle(color: AppColors.gold700, fontWeight: FontWeight.w800, fontSize: 10)),
+                                                      Text(quiz.suggestedTime, style: TextStyle(color: Accent.deep, fontWeight: FontWeight.w800, fontSize: 10)),
                                                     ],
                                                   ),
                                                 ),
@@ -364,7 +364,7 @@ class LoggedInHomeScreen extends StatelessWidget {
                                           const SizedBox(height: 12),
                                           Container(
                                             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
-                                            decoration: BoxDecoration(gradient: AppGradients.primary, borderRadius: BorderRadius.circular(999)),
+                                            decoration: BoxDecoration(gradient: Accent.gradient, borderRadius: BorderRadius.circular(999)),
                                             alignment: Alignment.center,
                                             child: Text(l10n.playNow, style: const TextStyle(color: AppColors.white, fontWeight: FontWeight.w800, fontSize: 12)),
                                           ),
@@ -393,9 +393,9 @@ class LoggedInHomeScreen extends StatelessWidget {
                                           Container(
                                             width: 48,
                                             height: 48,
-                                            decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: AppColors.gold200, width: 3)),
+                                            decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: Accent.soft, width: 3)),
                                             alignment: Alignment.center,
-                                            child: const Icon(LucideIcons.flame, size: 20, color: AppColors.gold600),
+                                            child: Icon(LucideIcons.flame, size: 20, color: Accent.strong),
                                           ),
                                           const SizedBox(height: 8),
                                           Text(
@@ -448,9 +448,9 @@ class LoggedInHomeScreen extends StatelessWidget {
                                   Container(
                                     width: 40,
                                     height: 40,
-                                    decoration: BoxDecoration(color: AppColors.gold50, borderRadius: BorderRadius.circular(12)),
+                                    decoration: BoxDecoration(color: Accent.tint, borderRadius: BorderRadius.circular(12)),
                                     alignment: Alignment.center,
-                                    child: const Icon(LucideIcons.folderDown, size: 18, color: AppColors.gold700),
+                                    child: Icon(LucideIcons.folderDown, size: 18, color: Accent.deep),
                                   ),
                                   const SizedBox(width: 12),
                                   Expanded(
@@ -589,7 +589,7 @@ class LoggedInHomeScreen extends StatelessWidget {
                   ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.couldNotOpenLink)));
                 }
               },
-              child: Text(promo.ctaLabel, style: TextStyle(fontFamily: plusJakartaSansFamily, fontWeight: FontWeight.w700, fontSize: 12, color: AppColors.gold700)),
+              child: Text(promo.ctaLabel, style: TextStyle(fontFamily: plusJakartaSansFamily, fontWeight: FontWeight.w700, fontSize: 12, color: Accent.deep)),
             ),
         ],
       ),
@@ -616,7 +616,7 @@ class LoggedInHomeScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(l10n.trialLabel, style: TextStyle(color: AppColors.gold700, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.4)),
+          Text(l10n.trialLabel, style: TextStyle(color: Accent.deep, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.4)),
           const SizedBox(height: 4),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -625,9 +625,9 @@ class LoggedInHomeScreen extends StatelessWidget {
                 width: 22,
                 height: 22,
                 margin: const EdgeInsets.only(top: 2),
-                decoration: const BoxDecoration(shape: BoxShape.circle, color: AppColors.gold50),
+                decoration: BoxDecoration(shape: BoxShape.circle, color: Accent.tint),
                 alignment: Alignment.center,
-                child: const Icon(LucideIcons.check, size: 12, color: AppColors.gold700),
+                child: Icon(LucideIcons.check, size: 12, color: Accent.deep),
               ),
               const SizedBox(width: 10),
               Expanded(

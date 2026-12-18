@@ -16,6 +16,7 @@ class SpekoohUser {
     this.avatarUrl,
     this.email = '',
     this.phoneNumber = '',
+    this.accentColors = const [],
   });
 
   final String name;
@@ -26,6 +27,10 @@ class SpekoohUser {
   /// profile sheet; see ProfileRepository.updateProfile.
   final String email;
   final String phoneNumber;
+
+  /// The app colour picked in Edit Profile (palette keys: none for Spekooh
+  /// gold, one for solid, two for a gradient). See theme/accent.dart.
+  final List<String> accentColors;
   final int submissionsCount;
   final int quizzesCount;
   final String redeemCode;

@@ -13,6 +13,7 @@ import '../screens/legal/privacy_policy_screen.dart';
 import '../screens/legal/terms_of_service_screen.dart';
 import 'email_verification_sheet.dart';
 import 'password_reset_sheet.dart';
+import '../theme/accent.dart';
 
 /// Minimal login/register bottom sheet. Wired to Settings' "Log in" button
 /// in place of the previous bare local-boolean flip — on success it pops
@@ -290,7 +291,7 @@ class _AuthSheetState extends State<AuthSheet> {
                   onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const TermsOfServiceScreen())),
                   child: Text(
                     l10n.viewTermsOfServiceLink,
-                    style: TextStyle(fontFamily: plusJakartaSansFamily, fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.gold700, decoration: TextDecoration.underline),
+                    style: TextStyle(fontFamily: plusJakartaSansFamily, fontSize: 12, fontWeight: FontWeight.w700, color: Accent.deep, decoration: TextDecoration.underline),
                   ),
                 ),
               ),
@@ -300,7 +301,7 @@ class _AuthSheetState extends State<AuthSheet> {
                   onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PrivacyPolicyScreen())),
                   child: Text(
                     l10n.viewPrivacyPolicyLink,
-                    style: TextStyle(fontFamily: plusJakartaSansFamily, fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.gold700, decoration: TextDecoration.underline),
+                    style: TextStyle(fontFamily: plusJakartaSansFamily, fontSize: 12, fontWeight: FontWeight.w700, color: Accent.deep, decoration: TextDecoration.underline),
                   ),
                 ),
               ),

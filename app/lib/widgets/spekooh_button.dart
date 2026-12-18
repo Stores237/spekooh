@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
-import '../theme/app_gradients.dart';
 import '../theme/app_radii.dart';
 import '../theme/app_shadows.dart';
 import '../theme/app_theme.dart';
 import '../theme/app_typography.dart';
+import '../theme/accent.dart';
 
 enum SpekoohButtonVariant { primary, secondary, outline, ghost, dark }
 
@@ -63,19 +63,19 @@ class _SpekoohButtonState extends State<SpekoohButton> {
 
     switch (widget.variant) {
       case SpekoohButtonVariant.primary:
-        gradient = AppGradients.primary;
+        gradient = Accent.gradient;
         textColor = AppColors.white;
         shadow = AppShadows.button;
       case SpekoohButtonVariant.secondary:
-        bg = AppColors.blue100;
-        textColor = AppColors.blue600;
+        bg = Accent.tint;
+        textColor = Accent.primary;
       case SpekoohButtonVariant.outline:
         bg = Colors.transparent;
-        textColor = AppColors.blue600;
-        border = Border.all(color: AppColors.blue500, width: 1.5);
+        textColor = Accent.primary;
+        border = Border.all(color: Accent.light, width: 1.5);
       case SpekoohButtonVariant.ghost:
         bg = Colors.transparent;
-        textColor = AppColors.blue600;
+        textColor = Accent.primary;
         padding = const EdgeInsets.symmetric(horizontal: 0, vertical: 4);
       case SpekoohButtonVariant.dark:
         bg = AppColors.ink900;

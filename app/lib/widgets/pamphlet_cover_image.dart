@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../models/pamphlet.dart';
 import '../theme/app_colors.dart';
-import '../theme/app_gradients.dart';
 import '../theme/app_theme.dart';
+import '../theme/accent.dart';
 
 /// Shared cover slot for a Pamphlet, used by both FeaturedPamphletCard and
 /// the Pamphlet Shop grid (owner reference, 2026-09-17) -- always cropped
@@ -23,7 +23,7 @@ class PamphletCoverImage extends StatelessWidget {
       width: width,
       height: height,
       padding: const EdgeInsets.all(8),
-      decoration: BoxDecoration(gradient: AppGradients.goldDeep, borderRadius: borderRadius),
+      decoration: BoxDecoration(gradient: Accent.deepGradient, borderRadius: borderRadius),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.spaceBetween,

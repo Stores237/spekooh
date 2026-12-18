@@ -11,6 +11,7 @@ import '../../theme/app_theme.dart';
 import '../../widgets/chat_message_text.dart';
 import '../../widgets/spekooh_banner.dart';
 import '../common/circular_back_button.dart';
+import '../../theme/accent.dart';
 
 /// Lane B — real-time chat about one specific paper (apps.ai.views
 /// .PaperChatView, Groq). Only ever pushed for a real, logged-in user on a
@@ -171,7 +172,7 @@ class _ChatScreenState extends State<ChatScreen> {
                       ? null
                       : GestureDetector(
                           onTap: widget.onOpenPaywall,
-                          child: Text(l10n.chatUpgradeButton, style: TextStyle(fontFamily: plusJakartaSansFamily, fontWeight: FontWeight.w800, fontSize: 12, color: AppColors.blue600)),
+                          child: Text(l10n.chatUpgradeButton, style: TextStyle(fontFamily: plusJakartaSansFamily, fontWeight: FontWeight.w800, fontSize: 12, color: Accent.primary)),
                         ),
                 ),
               ),
@@ -206,7 +207,7 @@ class _ChatScreenState extends State<ChatScreen> {
                     child: Container(
                       width: 44,
                       height: 44,
-                      decoration: BoxDecoration(color: _quotaExceeded ? AppColors.borderSubtle : AppColors.gold500, shape: BoxShape.circle),
+                      decoration: BoxDecoration(color: _quotaExceeded ? AppColors.borderSubtle : Accent.primary, shape: BoxShape.circle),
                       alignment: Alignment.center,
                       child: _sending
                           ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.white))
@@ -237,7 +238,7 @@ class _MessageBubble extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.78),
         decoration: BoxDecoration(
-          color: isUser ? AppColors.gold500 : AppColors.surfaceCard,
+          color: isUser ? Accent.primary : AppColors.surfaceCard,
           borderRadius: BorderRadius.circular(16),
           boxShadow: isUser ? null : AppShadows.card,
         ),

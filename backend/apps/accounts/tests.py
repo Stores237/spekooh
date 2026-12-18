@@ -2231,3 +2231,43 @@ def test_registration_stamps_the_acceptance_time_once_through_the_service(api_cl
     user = User.objects.get(email="stamp@example.com")
     assert user.terms_accepted_at is not None
     assert user.terms_acceptances.count() == 1
+
+
+# --- App colour chosen in Edit Profile ------------------------------------
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("colors", [[], ["teal"], ["teal", "blue"]])
+def test_me_saves_the_app_colour(colors):
+    from rest_framework.test import APIClient
+
+    user = UserFactory()
+    client = APIClient()
+    client.force_authenticate(user=user)
+
+    response = client.patch("/api/auth/me/", {"accent_colors": colors}, format="json")
+
+    assert response.status_code == 200, response.data
+    assert response.data["accent_colors"] == colors
+    user.refresh_from_db()
+    assert user.accent_colors == colors
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("colors", [["neon"], ["gold", "teal", "blue"], "gold"])
+def test_me_rejects_an_unknown_or_too_long_app_colour(colors):
+    from rest_framework.test import APIClient
+
+    client = APIClient()
+    client.force_authenticate(user=UserFactory())
+    assert client.patch("/api/auth/me/", {"accent_colors": colors}, format="json").status_code == 400
+
+
+@pytest.mark.django_db
+def test_the_same_colour_twice_is_saved_as_a_solid_colour():
+    from rest_framework.test import APIClient
+
+    client = APIClient()
+    client.force_authenticate(user=UserFactory())
+    response = client.patch("/api/auth/me/", {"accent_colors": ["rose", "rose"]}, format="json")
+    assert response.data["accent_colors"] == ["rose"]

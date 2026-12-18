@@ -5,7 +5,6 @@ import '../data/repository_locator.dart';
 import '../l10n/app_localizations.dart';
 import '../models/pamphlet.dart';
 import '../theme/app_colors.dart';
-import '../theme/app_gradients.dart';
 import '../theme/app_shadows.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_theme.dart';
@@ -14,6 +13,7 @@ import '../widgets/payments_test_mode_notice.dart';
 import '../widgets/phone_number_field.dart';
 import '../widgets/spekooh_button.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import '../theme/accent.dart';
 
 /// Ported from ui_kits/spekooh-app/PamphletSheet.jsx. Two internal states:
 /// summary+pay, then a QR pickup ticket. Shown via
@@ -125,7 +125,7 @@ class _PamphletSheetState extends State<PamphletSheet> {
       Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(width: 56, height: 56, decoration: BoxDecoration(gradient: AppGradients.goldDeep, borderRadius: BorderRadius.circular(12))),
+          Container(width: 56, height: 56, decoration: BoxDecoration(gradient: Accent.deepGradient, borderRadius: BorderRadius.circular(12))),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -189,10 +189,10 @@ class _PamphletSheetState extends State<PamphletSheet> {
           onTap: _viewOnMap,
           child: Row(
             children: [
-              const Icon(LucideIcons.mapPin, size: 14, color: AppColors.gold700),
+              Icon(LucideIcons.mapPin, size: 14, color: Accent.deep),
               const SizedBox(width: 4),
               Expanded(child: Text(widget.pamphlet.partnerLocation, style: TextStyle(fontFamily: plusJakartaSansFamily, fontSize: 12, color: AppColors.textSecondary))),
-              Text(l10n.pamphletViewOnMap, style: TextStyle(fontFamily: plusJakartaSansFamily, fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.gold700)),
+              Text(l10n.pamphletViewOnMap, style: TextStyle(fontFamily: plusJakartaSansFamily, fontSize: 12, fontWeight: FontWeight.w700, color: Accent.deep)),
             ],
           ),
         ),
@@ -200,7 +200,7 @@ class _PamphletSheetState extends State<PamphletSheet> {
       ],
       Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        decoration: BoxDecoration(border: Border.all(color: AppColors.gold400, width: 1.5), borderRadius: BorderRadius.circular(18)),
+        decoration: BoxDecoration(border: Border.all(color: Accent.light, width: 1.5), borderRadius: BorderRadius.circular(18)),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
@@ -261,14 +261,14 @@ class _PamphletSheetState extends State<PamphletSheet> {
         padding: const EdgeInsets.symmetric(vertical: 10),
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: selected ? AppColors.gold50 : AppColors.surfaceSunken,
-          border: Border.all(color: selected ? AppColors.gold400 : AppColors.borderSubtle),
+          color: selected ? Accent.tint : AppColors.surfaceSunken,
+          border: Border.all(color: selected ? Accent.light : AppColors.borderSubtle),
           borderRadius: BorderRadius.circular(12),
         ),
         child: Text(
           label,
           textAlign: TextAlign.center,
-          style: TextStyle(fontFamily: plusJakartaSansFamily, fontSize: 12, fontWeight: FontWeight.w700, color: selected ? AppColors.gold700 : AppColors.textSecondary),
+          style: TextStyle(fontFamily: plusJakartaSansFamily, fontSize: 12, fontWeight: FontWeight.w700, color: selected ? Accent.deep : AppColors.textSecondary),
         ),
       ),
     );

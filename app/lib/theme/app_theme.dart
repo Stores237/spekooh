@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'accent.dart';
 import 'app_colors.dart';
 import 'app_typography.dart';
 
@@ -7,14 +8,17 @@ import 'app_typography.dart';
 /// Individual widgets mostly reach for the token classes directly (this
 /// design system uses bespoke widgets, not stock Material components), but
 /// ThemeData still needs to be sane for text selection, scrollbars, etc.
-final ThemeData appTheme = ThemeData(
+///
+/// Built from the student's app colour ([Accent], chosen in Edit Profile),
+/// so Material pieces (selection handles, progress, switches) follow it too.
+ThemeData get appTheme => ThemeData(
   useMaterial3: true,
   scaffoldBackgroundColor: AppColors.surfaceBg,
   fontFamily: plusJakartaSansFamily,
   colorScheme: ColorScheme.fromSeed(
-    seedColor: AppColors.gold500,
-    primary: AppColors.gold500,
-    secondary: AppColors.gold700,
+    seedColor: Accent.primary,
+    primary: Accent.primary,
+    secondary: Accent.deep,
     surface: AppColors.surfaceCard,
     error: AppColors.red500,
     brightness: Brightness.light,

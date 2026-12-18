@@ -12,6 +12,7 @@ import '../models/mobile_money.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 import 'spekooh_button.dart';
+import '../theme/accent.dart';
 
 /// Opens the phone's dialer with [ussdCode] already typed. Uses a tel: link,
 /// which opens the dialer (ACTION_DIAL) and never places the call by itself:
@@ -57,13 +58,13 @@ class MobileMoneyOperatorPicker extends StatelessWidget {
                 label: Text(option.label),
                 selected: option.operator == selected,
                 onSelected: (_) => onSelected(option.operator),
-                selectedColor: AppColors.gold50,
-                side: BorderSide(color: option.operator == selected ? AppColors.gold500 : AppColors.borderSubtle),
+                selectedColor: Accent.tint,
+                side: BorderSide(color: option.operator == selected ? Accent.primary : AppColors.borderSubtle),
                 labelStyle: TextStyle(
                   fontFamily: plusJakartaSansFamily,
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
-                  color: option.operator == selected ? AppColors.gold700 : AppColors.textSecondary,
+                  color: option.operator == selected ? Accent.deep : AppColors.textSecondary,
                 ),
               ),
           ],
@@ -164,16 +165,16 @@ class _MobileMoneyPendingPanelState extends State<MobileMoneyPendingPanel> {
       key: const ValueKey('mobile-money-pending'),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.gold50,
+        color: Accent.tint,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.gold200),
+        border: Border.all(color: Accent.soft),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(LucideIcons.smartphone, size: 16, color: AppColors.gold700),
+              Icon(LucideIcons.smartphone, size: 16, color: Accent.deep),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
@@ -243,7 +244,7 @@ class _CopyRow extends StatelessWidget {
               iconSize: 14,
               tooltip: MaterialLocalizations.of(context).copyButtonLabel,
               onPressed: () => onCopy!(value),
-              icon: const Icon(LucideIcons.copy, color: AppColors.gold700),
+              icon: Icon(LucideIcons.copy, color: Accent.deep),
             ),
         ],
       ),

@@ -8,6 +8,7 @@ import '../theme/app_shadows.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_theme.dart';
 import 'spekooh_button.dart';
+import '../theme/accent.dart';
 
 /// AI-generated summary of a paper's own extracted text (apps.ai on the
 /// backend, Phase 1 — Gemini, cron-generated, cached per paper).
@@ -83,7 +84,7 @@ class _PaperSummaryCardState extends State<PaperSummaryCard> {
         children: [
           Row(
             children: [
-              const Icon(LucideIcons.sparkles, size: 16, color: AppColors.gold700),
+              Icon(LucideIcons.sparkles, size: 16, color: Accent.deep),
               const SizedBox(width: 8),
               Text(l10n.aiSummaryTitle, style: TextStyle(fontFamily: plusJakartaSansFamily, fontWeight: FontWeight.w700, fontSize: 13, color: AppColors.textPrimary)),
             ],

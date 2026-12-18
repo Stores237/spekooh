@@ -10,7 +10,6 @@ import '../../data/repositories/profile_repository.dart';
 import '../../data/repository_locator.dart';
 import '../../l10n/app_localizations.dart';
 import '../../theme/app_colors.dart';
-import '../../theme/app_gradients.dart';
 import '../../theme/app_shadows.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_theme.dart';
@@ -22,6 +21,7 @@ import '../common/circular_back_button.dart';
 import '../legal/faq_screen.dart';
 import '../legal/privacy_policy_screen.dart';
 import '../legal/terms_of_service_screen.dart';
+import '../../theme/accent.dart';
 
 /// Ported from ui_kits/spekooh-app/SettingsScreen.jsx. `onLogin` is called
 /// by the bottom "Log in" button (shown to guests); `onLogout` by "Log out"
@@ -104,7 +104,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       Container(
                         width: 44,
                         height: 44,
-                        decoration: BoxDecoration(color: AppColors.gold200, borderRadius: BorderRadius.circular(12)),
+                        decoration: BoxDecoration(color: Accent.soft, borderRadius: BorderRadius.circular(12)),
                         alignment: Alignment.center,
                         child: const Icon(LucideIcons.star, size: 20),
                       ),
@@ -236,7 +236,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     width: double.infinity,
                     padding: const EdgeInsets.symmetric(vertical: 15),
                     decoration: BoxDecoration(
-                      gradient: AppGradients.primary,
+                      gradient: Accent.gradient,
                       borderRadius: BorderRadius.circular(999),
                       boxShadow: AppShadows.button,
                     ),

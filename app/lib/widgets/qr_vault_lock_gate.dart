@@ -7,6 +7,7 @@ import '../l10n/app_localizations.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_theme.dart';
+import '../theme/accent.dart';
 
 /// Gates [child] behind a 4-digit PIN the user sets on first visit and
 /// enters on every visit after (owner request, 2026-09-16) -- see
@@ -227,9 +228,9 @@ class _QrVaultLockGateState extends State<QrVaultLockGate> {
                 child: Container(
                   width: 56,
                   height: 56,
-                  decoration: const BoxDecoration(color: AppColors.gold200, shape: BoxShape.circle),
+                  decoration: BoxDecoration(color: Accent.soft, shape: BoxShape.circle),
                   alignment: Alignment.center,
-                  child: const Icon(LucideIcons.lock, color: AppColors.gold700, size: 26),
+                  child: Icon(LucideIcons.lock, color: Accent.deep, size: 26),
                 ),
               ),
               const SizedBox(height: AppSpacing.space3),
@@ -307,8 +308,8 @@ class _PinDots extends StatelessWidget {
           margin: const EdgeInsets.symmetric(horizontal: 8),
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: isFilled ? AppColors.gold600 : Colors.transparent,
-            border: Border.all(color: AppColors.gold600, width: 1.5),
+            color: isFilled ? Accent.strong : Colors.transparent,
+            border: Border.all(color: Accent.strong, width: 1.5),
           ),
         );
       }),
@@ -380,7 +381,7 @@ class _Keypad extends StatelessWidget {
               onTap: hasInput ? onBackspace : (showFingerprint ? onFingerprint : null),
               child: hasInput
                   ? const Icon(LucideIcons.delete, size: 22, color: AppColors.textSecondary)
-                  : (showFingerprint ? const Icon(LucideIcons.fingerprint, size: 24, color: AppColors.gold700) : null),
+                  : (showFingerprint ? Icon(LucideIcons.fingerprint, size: 24, color: Accent.deep) : null),
             ),
           ],
         ),

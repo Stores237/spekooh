@@ -9,6 +9,7 @@ import '../theme/app_colors.dart';
 import '../theme/app_shadows.dart';
 import '../theme/app_theme.dart';
 import 'icon_chip.dart';
+import '../theme/accent.dart';
 
 /// The student's own recent pamphlet orders on Home — owner request,
 /// 2026-09-16. Same dismiss-and-remember shape as HouseAdCard
@@ -160,7 +161,7 @@ class _RecentShopItemsCardState extends State<RecentShopItemsCard> {
                               fontFamily: plusJakartaSansFamily,
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
-                              color: AppColors.gold500,
+                              color: Accent.primary,
                             ),
                           ),
                         ),

@@ -15,6 +15,7 @@ import '../../widgets/spekooh_button.dart';
 import '../../widgets/spekooh_loader.dart';
 import '../../widgets/icon_chip.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import '../../theme/accent.dart';
 
 /// Ported from ui_kits/spekooh-app/HomeScreen.jsx — the guest (logged-out)
 /// Home tab. Callbacks are optional so this screen previews standalone in
@@ -75,9 +76,9 @@ class HomeScreen extends StatelessWidget {
                         Container(
                           width: 38,
                           height: 38,
-                          decoration: const BoxDecoration(shape: BoxShape.circle, color: AppColors.gold200),
+                          decoration: BoxDecoration(shape: BoxShape.circle, color: Accent.soft),
                           alignment: Alignment.center,
-                          child: Text('G', style: TextStyle(fontFamily: plusJakartaSansFamily, fontWeight: FontWeight.w800, color: AppColors.gold700)),
+                          child: Text('G', style: TextStyle(fontFamily: plusJakartaSansFamily, fontWeight: FontWeight.w800, color: Accent.deep)),
                         ),
                         const SizedBox(width: 10),
                         Column(
@@ -185,7 +186,7 @@ class HomeScreen extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(l10n.partnerPamphletsTitle, style: TextStyle(fontFamily: plusJakartaSansFamily, fontWeight: FontWeight.w800, fontSize: 17, color: AppColors.textPrimary)),
-                  GestureDetector(onTap: onOpenShop, child: Text(l10n.shopTitle, style: TextStyle(fontFamily: plusJakartaSansFamily, fontWeight: FontWeight.w700, fontSize: 13, color: AppColors.gold700))),
+                  GestureDetector(onTap: onOpenShop, child: Text(l10n.shopTitle, style: TextStyle(fontFamily: plusJakartaSansFamily, fontWeight: FontWeight.w700, fontSize: 13, color: Accent.deep))),
                 ],
               ),
               const SizedBox(height: AppSpacing.space3),

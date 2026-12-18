@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_radii.dart';
 import '../theme/app_theme.dart';
+import '../theme/accent.dart';
 
 enum SpekoohBadgeTone { blue, amber, green, neutral, dark }
 
@@ -19,8 +20,8 @@ class SpekoohBadge extends StatelessWidget {
     late final Color fg;
     switch (tone) {
       case SpekoohBadgeTone.blue:
-        bg = AppColors.blue100;
-        fg = AppColors.blue600;
+        bg = Accent.tint;
+        fg = Accent.primary;
       case SpekoohBadgeTone.amber:
         bg = AppColors.amber100;
         fg = AppColors.amber600;
