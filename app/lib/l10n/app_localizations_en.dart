@@ -330,7 +330,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeReadingOpenNote =>
-      'Contributing a paper stays open to everyone, no account needed — reading requires a free account.';
+      'Contributing a paper stays open to everyone, no account needed. Reading requires a free account.';
 
   @override
   String get greetingMorning => 'Good morning';
@@ -1230,7 +1230,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get qrVaultSingleUseNote =>
-      'Single-use — show this to the bookshop to collect your order.';
+      'Single-use: show this to the bookshop to collect your order.';
 
   @override
   String get qrVaultPickupLocationLabel => 'PICKUP LOCATION';
@@ -1289,7 +1289,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get qrVaultEnterPinSubtitle =>
-      'Your pickup tickets are protected — enter your PIN to continue.';
+      'Your pickup tickets are protected. Enter your PIN to continue.';
 
   @override
   String get qrVaultPinMustBe4Digits => 'Enter exactly 4 digits.';
@@ -1337,7 +1337,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get qrVaultDeleteTicketConfirmBody =>
-      'This order is already picked up — deleting the ticket only removes it from this list, it never affects the order itself.';
+      'This order is already picked up. Deleting the ticket only removes it from this list, it never affects the order itself.';
 
   @override
   String get qrVaultDeleteTicketConfirmAction => 'Delete';
@@ -1829,4 +1829,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get copiedToClipboard => 'Copied';
+
+  @override
+  String get poweredBy => 'Powered by';
+
+  @override
+  String appVersion(String version, String build) {
+    return 'Version $version ($build)';
+  }
+
+  @override
+  String appVersionShort(String version) {
+    return 'Version $version';
+  }
 }

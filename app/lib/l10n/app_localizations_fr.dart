@@ -334,7 +334,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get homeReadingOpenNote =>
-      'Contribuer une épreuve reste ouvert à tous, sans compte — la lecture nécessite un compte gratuit.';
+      'Contribuer une épreuve reste ouvert à tous, sans compte. La lecture nécessite un compte gratuit.';
 
   @override
   String get greetingMorning => 'Bonjour';
@@ -1250,7 +1250,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get qrVaultSingleUseNote =>
-      'Usage unique — montrez ceci à la librairie pour récupérer votre commande.';
+      'Usage unique : montrez ceci à la librairie pour récupérer votre commande.';
 
   @override
   String get qrVaultPickupLocationLabel => 'LIEU DE RETRAIT';
@@ -1311,7 +1311,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get qrVaultEnterPinSubtitle =>
-      'Vos billets de retrait sont protégés — entrez votre code pour continuer.';
+      'Vos billets de retrait sont protégés. Entrez votre code pour continuer.';
 
   @override
   String get qrVaultPinMustBe4Digits => 'Entrez exactement 4 chiffres.';
@@ -1360,7 +1360,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get qrVaultDeleteTicketConfirmBody =>
-      'Cette commande a déjà été récupérée — supprimer le billet ne fait que le retirer de cette liste, cela n\'affecte jamais la commande elle-même.';
+      'Cette commande a déjà été récupérée. Supprimer le billet ne fait que le retirer de cette liste, cela n\'affecte jamais la commande elle-même.';
 
   @override
   String get qrVaultDeleteTicketConfirmAction => 'Supprimer';
@@ -1863,4 +1863,17 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get copiedToClipboard => 'Copié';
+
+  @override
+  String get poweredBy => 'Propulsé par';
+
+  @override
+  String appVersion(String version, String build) {
+    return 'Version $version ($build)';
+  }
+
+  @override
+  String appVersionShort(String version) {
+    return 'Version $version';
+  }
 }

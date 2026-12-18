@@ -159,7 +159,7 @@ TERMS_OF_SERVICE_SECTIONS = [
         "Cameroon. You must be able to form a binding agreement to use Spekooh; if you are under the age of "
         "majority where you live, you should have a parent or guardian's permission. You may also use Spekooh "
         "as a Guest, without a full account, for the limited features that remain open to Guests (currently: "
-        "contributing an exam paper or report) — most of Spekooh, including viewing papers, chatting with the "
+        "contributing an exam paper or report). Most of Spekooh, including viewing papers, chatting with the "
         "AI assistant, and unlocking content, requires a real, registered account."),
     ),
     (
@@ -239,15 +239,15 @@ TERMS_OF_SERVICE_SECTIONS = [
     ),
     (
         "9. Payments, subscriptions, and refunds",
-        ("Paid features — marking-guide unlocks, exam-paper downloads, the Spekooh Pro subscription, and pamphlet "
-        "purchases — are charged through the mobile money number you provide at the time (e.g. MTN Mobile Money "
+        ("Paid features (marking-guide unlocks, exam-paper downloads, the Spekooh Pro subscription, and pamphlet "
+        "purchases) are charged through the mobile money number you provide at the time (e.g. MTN Mobile Money "
         "or Orange Money); make sure it's correct, since Spekooh is not responsible for a charge sent to a "
         "wrong number you entered. Prices are shown in FCFA before you confirm a purchase and may change at any "
         "time for future purchases. A pamphlet order is held in escrow until you (or, for a delivery, the "
         "courier) confirm real handover by QR code, or it is auto-released after 3 days undisputed, or flagged "
         "for review if unredeemed after 30 days. Except where required by law, payments are generally final; if "
         "something has genuinely gone wrong with a charge, contact storefix237@gmail.com and we will look into "
-        "it case by case — Spekooh does not yet support automatic, self-service refunds."),
+        "it case by case. Spekooh does not yet support automatic, self-service refunds."),
     ),
     (
         "10. Advertising",

@@ -695,7 +695,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeReadingOpenNote.
   ///
   /// In en, this message translates to:
-  /// **'Contributing a paper stays open to everyone, no account needed — reading requires a free account.'**
+  /// **'Contributing a paper stays open to everyone, no account needed. Reading requires a free account.'**
   String get homeReadingOpenNote;
 
   /// No description provided for @greetingMorning.
@@ -2255,7 +2255,7 @@ abstract class AppLocalizations {
   /// No description provided for @qrVaultSingleUseNote.
   ///
   /// In en, this message translates to:
-  /// **'Single-use — show this to the bookshop to collect your order.'**
+  /// **'Single-use: show this to the bookshop to collect your order.'**
   String get qrVaultSingleUseNote;
 
   /// No description provided for @qrVaultPickupLocationLabel.
@@ -2363,7 +2363,7 @@ abstract class AppLocalizations {
   /// No description provided for @qrVaultEnterPinSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Your pickup tickets are protected — enter your PIN to continue.'**
+  /// **'Your pickup tickets are protected. Enter your PIN to continue.'**
   String get qrVaultEnterPinSubtitle;
 
   /// No description provided for @qrVaultPinMustBe4Digits.
@@ -2441,7 +2441,7 @@ abstract class AppLocalizations {
   /// No description provided for @qrVaultDeleteTicketConfirmBody.
   ///
   /// In en, this message translates to:
-  /// **'This order is already picked up — deleting the ticket only removes it from this list, it never affects the order itself.'**
+  /// **'This order is already picked up. Deleting the ticket only removes it from this list, it never affects the order itself.'**
   String get qrVaultDeleteTicketConfirmBody;
 
   /// No description provided for @qrVaultDeleteTicketConfirmAction.
@@ -3283,6 +3283,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Copied'**
   String get copiedToClipboard;
+
+  /// No description provided for @poweredBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Powered by'**
+  String get poweredBy;
+
+  /// No description provided for @appVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version} ({build})'**
+  String appVersion(String version, String build);
+
+  /// No description provided for @appVersionShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version}'**
+  String appVersionShort(String version);
 }
 
 class _AppLocalizationsDelegate
