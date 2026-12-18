@@ -1,14 +1,28 @@
 version: 2
 updates:
+  # Security fixes always arrive as their own PRs, straight away. Routine
+  # minor/patch bumps are grouped into one PR per ecosystem per week so they
+  # get merged instead of piling up (114 alerts were open by 2026-12-18).
+  # See SECURITY.md, "Dependency vulnerabilities".
   - package-ecosystem: "pip"
     directory: "/backend"
     schedule:
       interval: "weekly"
+    open-pull-requests-limit: 10
+    groups:
+      backend-minor-and-patch:
+        applies-to: version-updates
+        update-types: ["minor", "patch"]
 
   - package-ecosystem: "pub"
     directory: "/app"
     schedule:
       interval: "weekly"
+    open-pull-requests-limit: 10
+    groups:
+      app-minor-and-patch:
+        applies-to: version-updates
+        update-types: ["minor", "patch"]
     ignore:
       # 9.1.0+ ships a Release-build header regression (confirmed live,
       # 2026-09-22, PR #177's own iOS CI run: "Include of non-modular
