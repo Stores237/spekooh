@@ -47,13 +47,13 @@ Future<SubmissionFile?> showScanPagesSheet(BuildContext context) async {
 /// flow this replaces: a failed/cancelled scan is just retryable, not a
 /// distinct error state.
 Future<Uint8List?> _scanOnePage() async {
-  List<String>? paths;
+  ScanResult? result;
   try {
-    paths = await CunningDocumentScanner.getPictures(noOfPages: 1);
+    result = await CunningDocumentScanner.scanDocuments(noOfPages: 1);
   } catch (_) {
     return null;
   }
-  final path = paths?.firstOrNull;
+  final path = result?.images.firstOrNull;
   if (path == null) return null;
   return File(path).readAsBytes();
 }
