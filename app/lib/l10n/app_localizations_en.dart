@@ -1815,4 +1815,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accentInk => 'Ink';
+
+  @override
+  String get poweredBy => 'Powered by';
+
+  @override
+  String appVersion(String version, String build) {
+    return 'Version $version ($build)';
+  }
+
+  @override
+  String appVersionShort(String version) {
+    return 'Version $version';
+  }
 }

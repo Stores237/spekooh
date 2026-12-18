@@ -13,6 +13,7 @@ import '../../theme/app_colors.dart';
 import '../../theme/app_shadows.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/powered_by_footer.dart';
 import '../../widgets/icon_chip.dart';
 import '../../widgets/list_item_row.dart';
 import '../../sheets/password_reset_sheet.dart';
@@ -26,11 +27,15 @@ import '../../theme/accent.dart';
 /// by the bottom "Log in" button (shown to guests); `onLogout` by "Log out"
 /// (shown once actually logged in) — RootShell flips `isLoggedIn` for both.
 class SettingsScreen extends StatefulWidget {
-  SettingsScreen({super.key, this.onLogin, this.onLogout, this.onOpenPaywall, ProfileRepository? profileRepository})
+  SettingsScreen({super.key, this.onLogin, this.onLogout, this.onOpenPaywall, ProfileRepository? profileRepository, this.footer})
       : profileRepository = profileRepository ?? RepositoryLocator.instance.profile;
 
   final VoidCallback? onLogin;
   final VoidCallback? onLogout;
+
+  /// "Powered by STORES" + version footer. Injectable so tests don't need
+  /// the platform channel package_info_plus reads the version from.
+  final Widget? footer;
   final VoidCallback? onOpenPaywall;
   final ProfileRepository profileRepository;
 
@@ -239,6 +244,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     child: Text(l10n.logIn, style: TextStyle(fontFamily: plusJakartaSansFamily, color: AppColors.white, fontWeight: FontWeight.w700, fontSize: 15)),
                   ),
                 ),
+              const SizedBox(height: AppSpacing.space6),
+              widget.footer ?? PoweredByFooter(),
               const SizedBox(height: AppSpacing.space6),
             ],
           ),

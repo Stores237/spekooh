@@ -1848,4 +1848,17 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get accentInk => 'Encre';
+
+  @override
+  String get poweredBy => 'Propulsé par';
+
+  @override
+  String appVersion(String version, String build) {
+    return 'Version $version ($build)';
+  }
+
+  @override
+  String appVersionShort(String version) {
+    return 'Version $version';
+  }
 }

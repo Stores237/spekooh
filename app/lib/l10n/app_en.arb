@@ -720,5 +720,10 @@
   "accentBlue": "Blue",
   "accentTeal": "Teal",
   "accentGreen": "Green",
-  "accentInk": "Ink"
+  "accentInk": "Ink",
+  "poweredBy": "Powered by",
+  "appVersion": "Version {version} ({build})",
+  "@appVersion": {"placeholders": {"version": {"type": "String"}, "build": {"type": "String"}}},
+  "appVersionShort": "Version {version}",
+  "@appVersionShort": {"placeholders": {"version": {"type": "String"}}}
 }

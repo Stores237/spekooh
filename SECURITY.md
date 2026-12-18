@@ -396,7 +396,11 @@ and all were cleared in one pass with the steps below.
 2. **Is the package still used?** If nothing imports it and nothing
    depends on it, delete it from the requirements: cheapest fix there is.
 3. **Bump to the version the scan names**, nothing bigger.
-   `backend/requirements.txt` is fully pinned, so edit the `==` line; for
+   `backend/requirements.txt` is fully pinned, so edit the `==` line,
+   **and** raise the floor (and the ceiling, for a major bump) of the
+   same package in `backend/requirements/base.txt` if it's listed there:
+   CI installs its test environment from those ranges, so a stale range
+   means CI tests the vulnerable version, or can't resolve at all. For
    the app, raise the constraint in `pubspec.yaml` and run
    `flutter pub upgrade <package>`. Exception: certificate bundles
    (`certifi`) go to the newest release.

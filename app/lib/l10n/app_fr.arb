@@ -584,5 +584,8 @@
   "accentBlue": "Bleu",
   "accentTeal": "Bleu canard",
   "accentGreen": "Vert",
-  "accentInk": "Encre"
+  "accentInk": "Encre",
+  "poweredBy": "Propulsé par",
+  "appVersion": "Version {version} ({build})",
+  "appVersionShort": "Version {version}"
 }

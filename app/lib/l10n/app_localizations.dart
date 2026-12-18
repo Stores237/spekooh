@@ -3271,6 +3271,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Ink'**
   String get accentInk;
+
+  /// No description provided for @poweredBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Powered by'**
+  String get poweredBy;
+
+  /// No description provided for @appVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version} ({build})'**
+  String appVersion(String version, String build);
+
+  /// No description provided for @appVersionShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version}'**
+  String appVersionShort(String version);
 }
 
 class _AppLocalizationsDelegate
