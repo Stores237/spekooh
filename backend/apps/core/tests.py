@@ -625,6 +625,22 @@ def test_marketing_home_still_shows_announcements():
 
 # --- Website: download link, live counters, SEO basics, security headers ---
 
+def _tags_with_attrs(html: str) -> list[tuple[str, dict]]:
+    """Every start tag in the page, parsed properly (tag names lower-cased),
+    so checks like "every <script> carries the nonce" can't be fooled by
+    case or attribute order the way a regex can."""
+    from html.parser import HTMLParser
+
+    found = []
+
+    class _Collector(HTMLParser):
+        def handle_starttag(self, tag, attrs):
+            found.append((tag, dict(attrs)))
+
+    _Collector().feed(html)
+    return found
+
+
 _LOCMEM = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache", "LOCATION": "site-tests"}}
 
 
@@ -706,16 +722,17 @@ def test_home_sends_a_strict_csp_and_its_inline_scripts_carry_the_nonce():
     assert "frame-ancestors 'none'" in policy
     nonce = re.search(r"'nonce-([^']+)'", policy).group(1)
     html = response.content.decode()
-    scripts = re.findall(r"<script[^>]*>", html)
-    assert scripts and all(f'nonce="{nonce}"' in tag for tag in scripts)
-    assert 'style="' not in html  # inline styles would be blocked
+    tags = _tags_with_attrs(html)
+    scripts = [attrs for tag, attrs in tags if tag == "script"]
+    assert scripts and all(attrs.get("nonce") == nonce for attrs in scripts)
+    assert not any("style" in attrs for _, attrs in tags)  # inline styles would be blocked
 
 
 @pytest.mark.parametrize("path", ["/legal/privacy-policy/", "/legal/terms-of-service/"])
 def test_legal_pages_send_the_csp_and_have_no_inline_styles(path):
     response = Client().get(path)
     assert "default-src 'self'" in response["Content-Security-Policy"]
-    assert 'style="' not in response.content.decode()
+    assert not any("style" in attrs for _, attrs in _tags_with_attrs(response.content.decode()))
 
 
 def test_admin_and_api_are_left_without_the_site_csp():
