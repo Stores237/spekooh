@@ -1,0 +1,27 @@
+name: Dependency vulnerabilities
+
+# Fails when any pinned dependency (backend/requirements.txt, app/pubspec.lock)
+# has a known vulnerability in OSV, which includes GitHub's own advisories.
+# The weekly run matters most: advisories get published against versions we
+# already ship, with no code change on our side. A failed scheduled run
+# emails the repo owner. What to do then: SECURITY.md, "Dependency
+# vulnerabilities".
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "0 6 * * 1"  # Mondays 06:00 UTC (07:00 in Cameroon)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  osv-scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Scan pinned dependencies against OSV
+        run: python3 .github/scripts/osv_scan.py --json osv-findings.json
