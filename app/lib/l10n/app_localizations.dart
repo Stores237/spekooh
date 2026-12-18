@@ -3341,7 +3341,7 @@ abstract class AppLocalizations {
   /// No description provided for @mobileMoneyWaitingNote.
   ///
   /// In en, this message translates to:
-  /// **'Once we see your payment, this unlocks by itself. It usually takes a few minutes.'**
+  /// **'It unlocks as soon as our team confirms your payment. You\'ll get a notification, and this screen updates by itself.'**
   String get mobileMoneyWaitingNote;
 
   /// No description provided for @mobileMoneyCheckButton.
