@@ -1,12 +1,20 @@
 import hmac
 import os
 
+from django.conf import settings
+from django.core.cache import cache
 from django.core.management import call_command
-from django.http import HttpResponseForbidden, JsonResponse
-from django.shortcuts import render
+from django.http import HttpResponse, HttpResponseForbidden, JsonResponse
+from django.shortcuts import redirect, render
+from django.templatetags.static import static
+from django.urls import reverse
+from django.utils.csp import CSP
+from django.views.decorators.cache import cache_control
+from django.views.decorators.csp import csp_override
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 from drf_spectacular.utils import extend_schema
+from redis.exceptions import RedisError
 from rest_framework import permissions
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
@@ -38,6 +46,46 @@ def healthz(request):
     return JsonResponse({"status": "ok"})
 
 
+# Content-Security-Policy for the public pages: everything comes from this
+# server, inline scripts only with the per-request nonce, nothing may frame
+# them. The admin and API send none (SECURE_CSP is empty in settings).
+SITE_CSP = {
+    "default-src": [CSP.SELF],
+    "script-src": [CSP.SELF, CSP.NONCE],
+    "style-src": [CSP.SELF],
+    "img-src": [CSP.SELF, "data:"],
+    "font-src": [CSP.SELF],
+    "connect-src": [CSP.SELF],
+    "object-src": [CSP.NONE],
+    "base-uri": [CSP.SELF],
+    "form-action": [CSP.SELF],
+    "frame-ancestors": [CSP.NONE],
+}
+
+SITE_STATS_CACHE_KEY = "site:paper-stats"
+SITE_STATS_TTL_SECONDS = 300
+
+
+def site_paper_stats() -> dict[str, int]:
+    """The website's live counters: every paper ever submitted, and the ones
+    the review team approved and published. Cached for 5 minutes so a busy
+    home page doesn't count the table on every visit; if the cache is down
+    it just counts directly."""
+    from apps.papers.models import PaperStatus, PaperSubmission
+
+    def count():
+        return {
+            "submitted": PaperSubmission.objects.count(),
+            "published": PaperSubmission.objects.filter(status=PaperStatus.PUBLISHED).count(),
+        }
+
+    try:
+        return cache.get_or_set(SITE_STATS_CACHE_KEY, count, SITE_STATS_TTL_SECONDS)
+    except (RedisError, OSError):
+        return count()
+
+
+@csp_override(SITE_CSP)
 def marketing_home(request):
     """Public marketing site (2026-09-18, owner request) — replaces the
     old bare redirect to /api/docs/ at '/'. Announcements reuse the real
@@ -46,9 +94,51 @@ def marketing_home(request):
     from apps.promotions.models import Promotion
 
     announcements = Promotion.objects.filter(is_active=True).order_by("sort_order", "-created_at")
-    return render(request, "core/site/home.html", {"announcements": announcements})
+    return render(
+        request,
+        "core/site/home.html",
+        {
+            "announcements": announcements,
+            "stats": site_paper_stats(),
+            # Link previews (WhatsApp, Facebook) need absolute URLs.
+            "canonical_url": request.build_absolute_uri("/"),
+            "og_image_url": request.build_absolute_uri(static("core/site/og-image.jpg")),
+        },
+    )
 
 
+def download_beta(request):
+    """One stable link for "Download for Android": redirects to the current
+    beta APK (settings.BETA_APK_URL), so a new build changes an env var, not
+    the website."""
+    return redirect(settings.BETA_APK_URL)
+
+
+@cache_control(max_age=86400, public=True)
+def robots_txt(request):
+    lines = [
+        "User-agent: *",
+        "Disallow: /admin/",
+        "Disallow: /api/",
+        f"Sitemap: {request.build_absolute_uri(reverse('sitemap'))}",
+    ]
+    return HttpResponse("\n".join(lines) + "\n", content_type="text/plain")
+
+
+@cache_control(max_age=86400, public=True)
+def sitemap_xml(request):
+    urls = [request.build_absolute_uri(reverse(name)) for name in ("marketing-home", "privacy-policy", "terms-of-service")]
+    body = "".join(f"<url><loc>{u}</loc></url>" for u in urls)
+    xml = f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{body}</urlset>'
+    return HttpResponse(xml, content_type="application/xml")
+
+
+def favicon(request):
+    """Browsers and crawlers ask for /favicon.ico whatever the page says."""
+    return redirect(static("core/site/favicon.ico"), permanent=True)
+
+
+@csp_override(SITE_CSP)
 def privacy_policy_page(request):
     """A real, public URL for the Privacy Policy — 2026-09-14, owner
     request: Play Console's Store Listing requires one (a validated field,
@@ -68,6 +158,7 @@ def privacy_policy_page(request):
     )
 
 
+@csp_override(SITE_CSP)
 def terms_of_service_page(request):
     """Same reasoning as privacy_policy_page above — App Store Connect
     also asks for this as a URL, not just an in-app screen."""
