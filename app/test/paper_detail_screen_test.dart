@@ -8,6 +8,7 @@ import 'package:spekooh/data/offline_papers_store.dart';
 import 'package:spekooh/data/repositories/papers_repository.dart';
 import 'package:spekooh/data/repositories/profile_repository.dart';
 import 'package:spekooh/data/token_storage.dart';
+import 'package:spekooh/models/mobile_money.dart';
 import 'package:spekooh/models/paper_entry.dart';
 import 'package:spekooh/screens/papers/chat_screen.dart';
 import 'package:spekooh/screens/papers/paper_detail_screen.dart';
@@ -129,10 +130,10 @@ class _UnlockableReportRepository implements PapersRepository {
   Future<void> recordView(int paperId) async {}
 
   @override
-  Future<int> unlockPaper(int paperId, {required String phoneNumber, String? redeemCode}) async {
+  Future<UnlockResult> unlockPaper(int paperId, {required String phoneNumber, String? redeemCode, MobileMoneyOperator? operator}) async {
     unlockCalls++;
     paid = true;
-    return 500;
+    return const UnlockResult.unlocked(500);
   }
 
   @override
@@ -843,10 +844,10 @@ class _UnlockableDownloadRepository implements PapersRepository {
   Future<void> recordView(int paperId) async {}
 
   @override
-  Future<int> unlockPaperDownload(int paperId, {required String phoneNumber}) async {
+  Future<UnlockResult> unlockPaperDownload(int paperId, {required String phoneNumber, MobileMoneyOperator? operator}) async {
     unlockCalls++;
     paid = true;
-    return 75;
+    return const UnlockResult.unlocked(75);
   }
 
   @override

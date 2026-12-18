@@ -1,9 +1,10 @@
-from django.contrib import admin
+from django.contrib import admin, messages
 from django.utils import timezone
 from unfold.admin import ModelAdmin
-from unfold.decorators import display
+from unfold.decorators import action, display
 
 from .models import (
+    MobileMoneySettings,
     PaperUnlock,
     PaymentTransaction,
     PaymentTransactionStatus,
@@ -14,6 +15,7 @@ from .models import (
 TRANSACTION_STATUS_LABELS = {
     PaymentTransactionStatus.SUCCESS: "success",
     PaymentTransactionStatus.FAILED: "danger",
+    PaymentTransactionStatus.PENDING: "warning",
 }
 
 SUBSCRIPTION_STATUS_LABELS = {
@@ -24,14 +26,73 @@ SUBSCRIPTION_STATUS_LABELS = {
 
 @admin.register(PaymentTransaction)
 class PaymentTransactionAdmin(ModelAdmin):
-    list_display = ("user", "purpose", "amount_fcfa", "status_badge", "failure_reason", "created_at")
-    list_filter = ("purpose", "status")
-    search_fields = ("user__name", "provider_reference", "failure_reason")
+    """Mobile money paid by USSD lands here as "Waiting for confirmation".
+    Match it against the operator's SMS (sender number + amount), then use
+    the Confirm or Reject action."""
+
+    list_display = (
+        "user",
+        "purpose",
+        "amount_fcfa",
+        "operator",
+        "phone_number",
+        "status_badge",
+        "failure_reason",
+        "created_at",
+    )
+    list_filter = ("status", "operator", "purpose")
+    search_fields = ("user__name", "phone_number", "provider_reference", "failure_reason")
     ordering = ("-created_at",)
+    readonly_fields = ("reviewed_by", "reviewed_at")
+    actions = ["confirm_payments", "reject_payments"]
 
     @display(description="Status", label=TRANSACTION_STATUS_LABELS, ordering="status")
     def status_badge(self, obj):
         return obj.status
+
+    @action(description="Confirm payment received (unlocks the paper)")
+    def confirm_payments(self, request, queryset):
+        from .services import MobileMoneyError, confirm_mobile_money_payment
+
+        done = 0
+        for txn in queryset.filter(status=PaymentTransactionStatus.PENDING):
+            try:
+                confirm_mobile_money_payment(txn, reviewed_by=request.user)
+                done += 1
+            except MobileMoneyError as exc:
+                self.message_user(request, f"#{txn.pk}: {exc.detail}", messages.ERROR)
+        self.message_user(request, f"Confirmed {done} payment(s).", messages.SUCCESS)
+
+    @action(description="Reject: money not received")
+    def reject_payments(self, request, queryset):
+        from .services import reject_mobile_money_payment
+
+        done = 0
+        for txn in queryset.filter(status=PaymentTransactionStatus.PENDING):
+            reject_mobile_money_payment(txn, reviewed_by=request.user)
+            done += 1
+        self.message_user(request, f"Rejected {done} payment(s).", messages.WARNING)
+
+
+@admin.register(MobileMoneySettings)
+class MobileMoneySettingsAdmin(ModelAdmin):
+    fieldsets = (
+        (None, {"fields": ("enabled",)}),
+        ("Receiving numbers", {"fields": ("mtn_number", "orange_number")}),
+        (
+            "USSD codes",
+            {
+                "fields": ("mtn_ussd_template", "orange_ussd_template"),
+                "description": "Test each code by dialing it on a real phone of that operator before switching on.",
+            },
+        ),
+    )
+
+    def has_add_permission(self, request):
+        return not MobileMoneySettings.objects.exists()
+
+    def has_delete_permission(self, request, obj=None):
+        return False
 
 
 @admin.register(Subscription)

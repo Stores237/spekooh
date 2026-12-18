@@ -1,5 +1,6 @@
 import datetime
 
+from django.db import transaction as db_transaction
 from django.utils import timezone
 
 from apps.core.exceptions import SafeMessageError
@@ -8,6 +9,8 @@ from apps.credits.services import RedeemCodeError, award_referral_bonus, redeem_
 from apps.papers.services import paper_download_price_fcfa, report_download_is_free
 
 from .models import (
+    MobileMoneyOperator,
+    MobileMoneySettings,
     PaperDownloadUnlock,
     PaperUnlock,
     PaymentPurpose,
@@ -22,15 +25,40 @@ from .models import (
 _provider: PaymentProvider = MockPaymentProvider()
 
 
+def mobile_money_mode() -> bool:
+    """True once staff switch on paying by USSD in the admin (with at least
+    one receiving number). Real money then moves, but outside any API: it
+    lands on Spekooh's own MTN/Orange number and staff confirm it."""
+    return MobileMoneySettings.load().is_active
+
+
 def payments_are_live() -> bool:
-    """False while the mock provider is wired in: it reports success for every
-    charge without moving any money. Derived from the provider actually in
-    use, so the app's "test mode" notice disappears by itself the moment a
-    real provider replaces it, with nothing to remember to switch."""
-    return not isinstance(_provider, MockPaymentProvider)
+    """False while the mock provider is wired in and mobile money is off: the
+    mock reports success for every charge without moving any money. Derived
+    from what's actually in use, so the app's "test mode" notice disappears
+    by itself the moment real payments are switched on."""
+    return mobile_money_mode() or not isinstance(_provider, MockPaymentProvider)
+
+
+MOBILE_MONEY_ONLY_REASON = (
+    "This purchase can't be paid in the app yet. Contact Spekooh support on WhatsApp to complete it."
+)
 
 
 def charge(*, user, purpose: str, amount_fcfa: int, phone_number: str, description: str) -> PaymentTransaction:
+    if mobile_money_mode() and isinstance(_provider, MockPaymentProvider):
+        # The mock would hand this purchase out for free while real money is
+        # switched on for everything else. Only the paper screen has the USSD
+        # flow so far (subscription and pamphlet orders don't yet), so refuse
+        # honestly instead.
+        return PaymentTransaction.objects.create(
+            user=user,
+            purpose=purpose,
+            amount_fcfa=amount_fcfa,
+            phone_number=phone_number,
+            status=PaymentTransactionStatus.FAILED,
+            failure_reason=MOBILE_MONEY_ONLY_REASON,
+        )
     result = _provider.charge(amount_fcfa=amount_fcfa, phone_number=phone_number, description=description)
     return PaymentTransaction.objects.create(
         user=user,
@@ -91,11 +119,27 @@ def first_unlock_free_eligible(user) -> bool:
     return trial_days_remaining(user) > 0 and not PaperUnlock.objects.filter(user=user).exists()
 
 
-def unlock_paper(*, user, paper_submission, phone_number: str, redeem_code_str: str | None = None) -> PaperUnlock:
+def unlock_paper(
+    *,
+    user,
+    paper_submission,
+    phone_number: str,
+    redeem_code_str: str | None = None,
+    operator: str | None = None,
+) -> PaperUnlock | PaymentTransaction:
+    """Returns the PaperUnlock when it's settled right away (free trial
+    unlock, 100% code, or an instant provider), or a PENDING
+    PaymentTransaction when the student pays by USSD (mobile money mode)."""
     if report_download_is_free(paper_submission):
         raise PaperUnlockError("This report is already free to download.")
     if PaperUnlock.objects.has_unlocked(user, paper_submission):
         raise PaperUnlockError("Already unlocked.")
+    if mobile_money_mode():
+        pending = _pending_for(user, PaymentPurpose.PAPER_UNLOCK, paper_submission)
+        if pending is not None:
+            # Tapping pay again (or reopening the screen) shows the same
+            # payment instead of opening a second one for the same paper.
+            return pending
 
     applied_code = None
     if redeem_code_str:
@@ -117,6 +161,24 @@ def unlock_paper(*, user, paper_submission, phone_number: str, redeem_code_str: 
     amount = PAPER_UNLOCK_PRICE_FCFA
     if applied_code is not None:
         amount = round(amount * (1 - applied_code.value_percent / 100))
+
+    if amount == 0:
+        unlock = PaperUnlock.objects.create(
+            user=user, paper_submission=paper_submission, amount_paid=0, redeem_code_applied=applied_code
+        )
+        award_referral_bonus(user)
+        return unlock
+
+    if mobile_money_mode():
+        return start_mobile_money_payment(
+            user=user,
+            purpose=PaymentPurpose.PAPER_UNLOCK,
+            paper_submission=paper_submission,
+            amount_fcfa=amount,
+            phone_number=phone_number,
+            operator=operator,
+            redeem_code=applied_code,
+        )
 
     transaction = charge(
         user=user,
@@ -143,7 +205,9 @@ class PaperDownloadUnlockError(SafeMessageError):
     pass
 
 
-def unlock_paper_download(*, user, paper_submission, phone_number: str) -> PaperDownloadUnlock:
+def unlock_paper_download(
+    *, user, paper_submission, phone_number: str, operator: str | None = None
+) -> PaperDownloadUnlock | PaymentTransaction:
     """Exam papers only — reports already have their own free-view-then-
     pay-to-download gate (unlock_paper above handles that, keyed off
     report_download_is_free). No trial waiver, no redeem-code discount, no
@@ -156,6 +220,18 @@ def unlock_paper_download(*, user, paper_submission, phone_number: str) -> Paper
         raise PaperDownloadUnlockError("Already unlocked.")
 
     amount = paper_download_price_fcfa(paper_submission)
+    if mobile_money_mode():
+        pending = _pending_for(user, PaymentPurpose.PAPER_DOWNLOAD, paper_submission)
+        if pending is not None:
+            return pending
+        return start_mobile_money_payment(
+            user=user,
+            purpose=PaymentPurpose.PAPER_DOWNLOAD,
+            paper_submission=paper_submission,
+            amount_fcfa=amount,
+            phone_number=phone_number,
+            operator=operator,
+        )
     transaction = charge(
         user=user,
         purpose=PaymentPurpose.PAPER_DOWNLOAD,
@@ -169,3 +245,127 @@ def unlock_paper_download(*, user, paper_submission, phone_number: str) -> Paper
     return PaperDownloadUnlock.objects.create(
         user=user, paper_submission=paper_submission, amount_paid=amount, payment_transaction=transaction
     )
+
+
+# --- Mobile money paid by USSD -------------------------------------------
+
+
+class MobileMoneyError(SafeMessageError):
+    pass
+
+
+def _pending_for(user, purpose: str, paper_submission) -> PaymentTransaction | None:
+    return (
+        PaymentTransaction.objects.filter(
+            user=user,
+            purpose=purpose,
+            paper_submission=paper_submission,
+            status=PaymentTransactionStatus.PENDING,
+        )
+        .order_by("-created_at")
+        .first()
+    )
+
+
+def start_mobile_money_payment(
+    *,
+    user,
+    purpose: str,
+    paper_submission,
+    amount_fcfa: int,
+    phone_number: str,
+    operator: str | None,
+    redeem_code=None,
+) -> PaymentTransaction:
+    """Records a payment the student is about to make by USSD. Nothing is
+    unlocked until staff confirm the money arrived."""
+    settings_row = MobileMoneySettings.load()
+    if not operator:
+        # An app build from before USSD payments would read a pending reply
+        # as a finished unlock. Ask for the update instead.
+        raise MobileMoneyError("Update Spekooh to the latest version to pay with mobile money.")
+    if operator not in MobileMoneyOperator.values or not settings_row.number_for(operator):
+        raise MobileMoneyError("This mobile money operator isn't available right now. Choose the other one.")
+    return PaymentTransaction.objects.create(
+        user=user,
+        purpose=purpose,
+        amount_fcfa=amount_fcfa,
+        phone_number=phone_number,
+        status=PaymentTransactionStatus.PENDING,
+        operator=operator,
+        paper_submission=paper_submission,
+        redeem_code_applied=redeem_code,
+    )
+
+
+def _deliver(transaction: PaymentTransaction) -> None:
+    paper = transaction.paper_submission
+    if transaction.purpose == PaymentPurpose.PAPER_UNLOCK:
+        if not PaperUnlock.objects.has_unlocked(transaction.user, paper):
+            PaperUnlock.objects.create(
+                user=transaction.user,
+                paper_submission=paper,
+                amount_paid=transaction.amount_fcfa,
+                redeem_code_applied=transaction.redeem_code_applied,
+                payment_transaction=transaction,
+            )
+            award_referral_bonus(transaction.user)
+    elif transaction.purpose == PaymentPurpose.PAPER_DOWNLOAD:
+        if not PaperDownloadUnlock.objects.has_unlocked(transaction.user, paper):
+            PaperDownloadUnlock.objects.create(
+                user=transaction.user,
+                paper_submission=paper,
+                amount_paid=transaction.amount_fcfa,
+                payment_transaction=transaction,
+            )
+    else:
+        raise MobileMoneyError(f"Can't deliver a {transaction.get_purpose_display()} paid by mobile money.")
+
+
+def confirm_mobile_money_payment(transaction: PaymentTransaction, *, reviewed_by) -> PaymentTransaction:
+    """Staff saw the operator's SMS for this payment: mark it paid and
+    deliver what was bought. Safe to call twice; the second call is a no-op."""
+    from apps.notifications.services import notify
+
+    with db_transaction.atomic():
+        transaction = PaymentTransaction.objects.select_for_update().get(pk=transaction.pk)
+        if transaction.status != PaymentTransactionStatus.PENDING:
+            return transaction
+        if transaction.paper_submission is None:
+            raise MobileMoneyError("The paper for this payment no longer exists. Refund the student instead.")
+        transaction.status = PaymentTransactionStatus.SUCCESS
+        transaction.reviewed_by = reviewed_by
+        transaction.reviewed_at = timezone.now()
+        transaction.save(update_fields=["status", "reviewed_by", "reviewed_at", "updated_at"])
+        _deliver(transaction)
+
+    notify(
+        user=transaction.user,
+        title="Payment confirmed",
+        body=f"We received your {transaction.amount_fcfa} FCFA. {transaction.paper_submission} is unlocked.",
+    )
+    return transaction
+
+
+def reject_mobile_money_payment(
+    transaction: PaymentTransaction, *, reviewed_by, reason: str = ""
+) -> PaymentTransaction:
+    """No money arrived for this payment (or the wrong amount did)."""
+    from apps.notifications.services import notify
+
+    with db_transaction.atomic():
+        transaction = PaymentTransaction.objects.select_for_update().get(pk=transaction.pk)
+        if transaction.status != PaymentTransactionStatus.PENDING:
+            return transaction
+        transaction.status = PaymentTransactionStatus.FAILED
+        transaction.failure_reason = (reason or "We didn't receive this payment.")[:200]
+        transaction.reviewed_by = reviewed_by
+        transaction.reviewed_at = timezone.now()
+        transaction.save(update_fields=["status", "failure_reason", "reviewed_by", "reviewed_at", "updated_at"])
+
+    notify(
+        user=transaction.user,
+        title="Payment not received",
+        body=f"{transaction.failure_reason} Contact support on WhatsApp if you did pay.",
+    )
+    return transaction

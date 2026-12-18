@@ -1,3 +1,5 @@
+import '../../models/mobile_money.dart';
+
 class SubscriptionError implements Exception {
   SubscriptionError(this.message);
   final String message;
@@ -27,6 +29,19 @@ abstract class PaymentsRepository {
   /// truth for the cost/duration). Returns the new bonus expiry. Throws
   /// [InsufficientXPError] if the account doesn't have enough XP yet.
   Future<DateTime> redeemSlotBonus();
+
+  /// Which operators students can pay with by USSD right now.
+  /// [MobileMoneyConfig.off] when mobile money is switched off.
+  Future<MobileMoneyConfig> getMobileMoneyConfig();
+
+  /// The current state of a mobile money payment (polled until staff
+  /// confirm or reject it).
+  Future<MobileMoneyPayment> getMobileMoneyPayment(int id);
+
+  /// A payment for [paperId] still waiting for confirmation, so reopening
+  /// the paper picks it back up instead of asking to pay twice.
+  /// [purpose] is 'PAPER_UNLOCK' or 'PAPER_DOWNLOAD'.
+  Future<MobileMoneyPayment?> findPendingPayment({required int paperId, required String purpose});
 }
 
 class MockPaymentsRepository implements PaymentsRepository {
@@ -45,4 +60,23 @@ class MockPaymentsRepository implements PaymentsRepository {
     if (error != null) throw error;
     return DateTime.now().add(const Duration(days: 3));
   }
+
+  /// Off by default, so existing flows keep the instant test-mode unlock.
+  MobileMoneyConfig mobileMoneyConfig = MobileMoneyConfig.off;
+
+  /// What [getMobileMoneyPayment] returns next, keyed by payment id.
+  final Map<int, MobileMoneyPayment> payments = {};
+
+  /// What [findPendingPayment] returns, keyed by `'paperId/purpose'`.
+  final Map<String, MobileMoneyPayment> pendingByPaper = {};
+
+  @override
+  Future<MobileMoneyConfig> getMobileMoneyConfig() async => mobileMoneyConfig;
+
+  @override
+  Future<MobileMoneyPayment> getMobileMoneyPayment(int id) async => payments[id]!;
+
+  @override
+  Future<MobileMoneyPayment?> findPendingPayment({required int paperId, required String purpose}) async =>
+      pendingByPaper['$paperId/$purpose'];
 }

@@ -626,6 +626,7 @@ def test_marketing_home_still_shows_announcements():
 # --- feature status: what is really switched on (2026-09-28) ------------------
 
 
+@pytest.mark.django_db
 def test_feature_status_is_public_and_says_payments_are_not_live_while_the_mock_is_wired_in():
     response = Client().get("/api/status/features/")
 
@@ -633,6 +634,7 @@ def test_feature_status_is_public_and_says_payments_are_not_live_while_the_mock_
     assert response.json() == {"payments_live": False}  # MockPaymentProvider approves every charge for free
 
 
+@pytest.mark.django_db
 def test_payments_become_live_by_themselves_once_a_real_provider_replaces_the_mock(monkeypatch):
     from apps.core.payment_provider import PaymentProvider, PaymentResult
     from apps.payments import services
@@ -646,6 +648,7 @@ def test_payments_become_live_by_themselves_once_a_real_provider_replaces_the_mo
     assert Client().get("/api/status/features/").json()["payments_live"] is True
 
 
+@pytest.mark.django_db
 def test_feature_status_is_rate_limited_per_ip(monkeypatch):
     from rest_framework.throttling import SimpleRateThrottle
 
