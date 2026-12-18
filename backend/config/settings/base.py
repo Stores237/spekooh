@@ -223,12 +223,16 @@ DATABASES = {"default": env.db("DATABASE_URL", default="postgres://postgres@loca
 # free-view count) if that ever needs to stop being a live COUNT query.
 CACHES = {"default": env.cache("REDIS_URL", default="rediscache://localhost:6379/0")}
 
-# Where the website's "Download for Android" button sends people
-# (GET /download/ redirects here). Point it at each new beta build's APK:
-# one env var on Render, no code change. Defaults to beta build 6.
-BETA_APK_URL = env(
-    "BETA_APK_URL",
-    default="https://github.com/Stores237/spekooh/releases/download/beta-1.0.0-build6/spekooh-beta-1.0.0-build6.apk",
+# The website's "Download for Android" button (GET /download/) follows the
+# newest GitHub release that has an .apk attached, so publishing a new beta
+# build updates the site by itself (see apps.core.views.latest_beta_apk_url).
+# BETA_APK_URL, if set, pins one specific APK instead (e.g. to hold back a
+# bad build). BETA_APK_FALLBACK_URL is used only if GitHub can't be reached
+# and nothing has been cached yet.
+BETA_APK_URL = env("BETA_APK_URL", default="")
+BETA_APK_RELEASES_API = "https://api.github.com/repos/Stores237/spekooh/releases?per_page=20"
+BETA_APK_FALLBACK_URL = (
+    "https://github.com/Stores237/spekooh/releases/download/beta-1.0.0-build6/spekooh-beta-1.0.0-build6.apk"
 )
 
 AUTH_USER_MODEL = "accounts.User"
