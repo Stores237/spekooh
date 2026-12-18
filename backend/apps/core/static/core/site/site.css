@@ -160,12 +160,12 @@ h1,h2,h3{margin:0;letter-spacing:-.02em;line-height:1.08;color:var(--ink-900)}
 .announcement-cta{margin-left:auto;font-weight:700;white-space:nowrap}
 .announcements-empty{background:var(--surface-card);border-radius:20px;padding:22px;color:var(--text-secondary);box-shadow:var(--shadow)}
 .partners-section{padding-top:24px}
-.partners-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin:40px 0 0;padding:0;list-style:none}
-.partner{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:150px;padding:20px;background:var(--white);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);transition:transform .15s,box-shadow .15s}
+.partners-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:32px 0 0;padding:0;list-style:none}
+.partner{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:84px;padding:12px 14px;background:var(--white);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);transition:transform .15s,box-shadow .15s}
 .partner:hover{transform:translateY(-2px);box-shadow:var(--shadow-lift)}
-.partner img{width:auto;max-width:100%;height:92px;object-fit:contain}
-.partner-initials{width:56px;height:56px;border-radius:16px;background:var(--gold-50);color:var(--gold-700);display:grid;place-items:center;font-weight:800;font-size:17px;letter-spacing:.02em}
-.partner-name{font-weight:700;font-size:15px;color:var(--ink-900);text-align:center;line-height:1.3}
+.partner img{width:auto;max-width:min(100%,120px);height:40px;object-fit:contain}
+.partner-initials{width:30px;height:30px;border-radius:9px;background:var(--gold-50);color:var(--gold-700);display:grid;place-items:center;font-weight:800;font-size:11px;letter-spacing:.02em}
+.partner-name{font-weight:700;font-size:13px;color:var(--ink-900);text-align:center;line-height:1.25}
 
 /* --- Get the app card --------------------------------------------------- */
 #get-the-app{padding-top:24px}
@@ -230,8 +230,8 @@ a.project-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-lift);co
   .lede{font-size:18px}
   .card-grid.four,.stats,.steps{grid-template-columns:1fr}
   .partners-grid{grid-template-columns:repeat(2,1fr);gap:12px}
-  .partner{min-height:120px;padding:14px}
-  .partner img{height:72px}
+  .partner{min-height:72px;padding:10px}
+  .partner img{height:34px}
   .hero-visual{height:440px}
   .phone-front{width:210px;right:2%}
   .phone-back{width:180px;left:0;top:70px}
