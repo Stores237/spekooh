@@ -747,6 +747,23 @@ def test_production_settings_turn_on_hsts():
     assert "SECURE_HSTS_SECONDS = 31536000" in prod
 
 
+@pytest.mark.django_db
+def test_partners_come_last_with_logos_where_we_have_them_and_names_otherwise():
+    html = Client().get("/").content.decode()
+    partners_at = html.index('id="partners"')
+    assert partners_at > html.index('id="stores"')  # last section before the footer
+    assert partners_at < html.index("</main>")
+    for logo, name in (
+        ("kairos-system.webp", "Kairos Systems Ltd"),
+        ("afrist.webp", "Afrikafirst Longrich Dist Ltd (Afrist)"),
+        ("gsc-event.webp", "GSC Event Sarl (Généraux Sans Couronne)"),
+    ):
+        assert f"core/site/partners/{logo}" in html
+        assert f'alt="{name}"' in html  # the logo's alt text is the partner's name
+    for name in ("EBC Dist Sarl", "KC-Commercial Center"):
+        assert f'<span class="partner-name">{name}</span>' in html
+
+
 # --- feature status: what is really switched on (2026-09-28) ------------------
 
 
