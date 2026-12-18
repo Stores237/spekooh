@@ -5,12 +5,12 @@ boolean.py==5.0
 boto3==1.43.98
 botocore==1.43.98
 CacheControl==0.14.4
-certifi==2026.7.22
+certifi==2026.11.20
 charset-normalizer==3.5.1
 click==8.5.0
 cyclonedx-python-lib==11.12.0
 defusedxml==0.7.1
-Django==6.1.2
+Django==6.1.4
 django-cors-headers==4.4.0
 django-environ==0.12.1
 django-extensions==3.2.3
@@ -22,7 +22,7 @@ djangorestframework_simplejwt==5.5.1
 drf-spectacular==0.30.0
 factory_boy==3.3.3
 Faker==40.40.0
-filelock==4.0.3
+filelock==4.3.0
 gunicorn==26.2.0
 idna==3.20
 inflection==0.5.1
@@ -41,7 +41,7 @@ packageurl-python==0.17.6
 packaging==26.3
 pathspec==1.1.1
 pdf2image==1.17.0
-pillow==12.3.0
+pillow==13.0.0
 pip-api==0.0.35
 pip-requirements-parser==32.0.1
 pip_audit==2.10.1
@@ -53,7 +53,7 @@ py-serializable==2.1.0
 Pygments==2.21.0
 PyJWT==2.15.1
 pyparsing==3.3.3
-pypdf==6.19.0
+pypdf==6.21.4
 pytesseract==0.3.13
 pytest==9.1.1
 pytest-django==4.14.0
