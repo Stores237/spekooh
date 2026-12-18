@@ -1,3 +1,4 @@
+import '../../../models/mobile_money.dart';
 import '../../../models/exam_taxonomy.dart';
 import '../../../models/marking_guide.dart';
 import '../../../models/paper_entry.dart';
@@ -268,22 +269,31 @@ class HttpPapersRepository implements PapersRepository {
   }
 
   @override
-  Future<int> unlockPaper(int paperId, {required String phoneNumber, String? redeemCode}) async {
+  Future<UnlockResult> unlockPaper(int paperId, {required String phoneNumber, String? redeemCode, MobileMoneyOperator? operator}) async {
     final row = await _client.post('/payments/unlock/', body: {
       'paper_submission': paperId,
       'phone_number': phoneNumber,
       if (redeemCode != null && redeemCode.isNotEmpty) 'redeem_code': redeemCode,
+      if (operator != null) 'operator': operator.apiValue,
     });
-    return row['amount_paid'] as int;
+    return _unlockResult(row as Map<String, dynamic>);
   }
 
   @override
-  Future<int> unlockPaperDownload(int paperId, {required String phoneNumber}) async {
+  Future<UnlockResult> unlockPaperDownload(int paperId, {required String phoneNumber, MobileMoneyOperator? operator}) async {
     final row = await _client.post('/payments/unlock-download/', body: {
       'paper_submission': paperId,
       'phone_number': phoneNumber,
+      if (operator != null) 'operator': operator.apiValue,
     });
-    return row['amount_paid'] as int;
+    return _unlockResult(row as Map<String, dynamic>);
+  }
+
+  /// 201 returns the unlock itself (amount_paid); 202 returns the pending
+  /// mobile money payment (a transaction row with a status) instead.
+  UnlockResult _unlockResult(Map<String, dynamic> row) {
+    if (row.containsKey('amount_paid')) return UnlockResult.unlocked(row['amount_paid'] as int);
+    return UnlockResult.pending(MobileMoneyPayment.fromJson(row));
   }
 
   @override

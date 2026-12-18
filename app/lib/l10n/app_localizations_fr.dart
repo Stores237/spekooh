@@ -1802,4 +1802,65 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get submissionDeleteAction => 'Supprimer';
+
+  @override
+  String get mobileMoneyPayWith => 'Payer avec';
+
+  @override
+  String get mobileMoneyChooseOperator =>
+      'Choisissez MTN MoMo ou Orange Money.';
+
+  @override
+  String mobileMoneyPayTitle(int amount, String operator) {
+    return 'Payer $amount FCFA avec $operator';
+  }
+
+  @override
+  String get mobileMoneyDialHint =>
+      'Touchez ci-dessous : le clavier de votre téléphone s\'ouvre déjà rempli. Appuyez sur appeler, puis tapez seulement votre code PIN.';
+
+  @override
+  String get mobileMoneyOpenDialer => 'Ouvrir le clavier';
+
+  @override
+  String get mobileMoneyDialerFailed =>
+      'Le clavier ne s\'est pas ouvert. Suivez plutôt les étapes ci-dessous.';
+
+  @override
+  String get mobileMoneyManualFallbackTitle =>
+      'Le clavier n\'a pas marché ? Payez à la main :';
+
+  @override
+  String get mobileMoneyManualTitle => 'Payez depuis votre téléphone :';
+
+  @override
+  String get mobileMoneyManualDial => 'Composez';
+
+  @override
+  String get mobileMoneyManualSendTo => 'Envoyez à';
+
+  @override
+  String get mobileMoneyManualAmount => 'Montant';
+
+  @override
+  String get mobileMoneyWaitingNote =>
+      'Dès que nous voyons votre paiement, le contenu se débloque tout seul. Cela prend en général quelques minutes.';
+
+  @override
+  String get mobileMoneyCheckButton => 'J\'ai payé, vérifier';
+
+  @override
+  String get mobileMoneyStillWaiting =>
+      'Pas encore confirmé. Nous continuons à vérifier.';
+
+  @override
+  String get mobileMoneyConfirmed => 'Paiement confirmé. Débloqué !';
+
+  @override
+  String mobileMoneyRejected(String reason) {
+    return 'Paiement non reçu : $reason';
+  }
+
+  @override
+  String get copiedToClipboard => 'Copié';
 }

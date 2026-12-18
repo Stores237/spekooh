@@ -1769,4 +1769,64 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get submissionDeleteAction => 'Delete';
+
+  @override
+  String get mobileMoneyPayWith => 'Pay with';
+
+  @override
+  String get mobileMoneyChooseOperator => 'Choose MTN MoMo or Orange Money.';
+
+  @override
+  String mobileMoneyPayTitle(int amount, String operator) {
+    return 'Pay $amount FCFA with $operator';
+  }
+
+  @override
+  String get mobileMoneyDialHint =>
+      'Tap below: your phone\'s dialer opens with everything filled in. Press call, then type only your PIN.';
+
+  @override
+  String get mobileMoneyOpenDialer => 'Open the dialer';
+
+  @override
+  String get mobileMoneyDialerFailed =>
+      'The dialer didn\'t open. Follow the steps below instead.';
+
+  @override
+  String get mobileMoneyManualFallbackTitle =>
+      'Dialer didn\'t work? Pay by hand:';
+
+  @override
+  String get mobileMoneyManualTitle => 'Pay from your phone:';
+
+  @override
+  String get mobileMoneyManualDial => 'Dial';
+
+  @override
+  String get mobileMoneyManualSendTo => 'Send to';
+
+  @override
+  String get mobileMoneyManualAmount => 'Amount';
+
+  @override
+  String get mobileMoneyWaitingNote =>
+      'Once we see your payment, this unlocks by itself. It usually takes a few minutes.';
+
+  @override
+  String get mobileMoneyCheckButton => 'I\'ve paid, check now';
+
+  @override
+  String get mobileMoneyStillWaiting =>
+      'Not confirmed yet. We\'ll keep checking.';
+
+  @override
+  String get mobileMoneyConfirmed => 'Payment confirmed. Unlocked!';
+
+  @override
+  String mobileMoneyRejected(String reason) {
+    return 'Payment not received: $reason';
+  }
+
+  @override
+  String get copiedToClipboard => 'Copied';
 }

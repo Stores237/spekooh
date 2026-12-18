@@ -6,8 +6,16 @@ from rest_framework.views import APIView
 from apps.accounts.permissions import IsAuthenticatedNotGuest
 from apps.papers.models import PaperSubmission
 
-from .models import PaperDownloadUnlock, PaperUnlock, PaymentTransaction, Subscription
+from .models import (
+    MobileMoneyOperator,
+    MobileMoneySettings,
+    PaperDownloadUnlock,
+    PaperUnlock,
+    PaymentTransaction,
+    Subscription,
+)
 from .serializers import (
+    MobileMoneyConfigSerializer,
     PaperDownloadUnlockSerializer,
     PaperUnlockSerializer,
     PaymentTransactionSerializer,
@@ -17,6 +25,7 @@ from .serializers import (
     UnlockRequestSerializer,
 )
 from .services import (
+    MobileMoneyError,
     PaperDownloadUnlockError,
     PaperUnlockError,
     SubscriptionError,
@@ -26,14 +35,55 @@ from .services import (
 )
 
 
-class PaymentTransactionViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
+class PaymentTransactionViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.GenericViewSet):
+    """The student's own payments. ?status=PENDING&paper_submission=<id>
+    lets the paper screen pick a waiting mobile money payment back up after
+    the app was closed; retrieve is what it polls until staff confirm."""
+
     permission_classes = [IsAuthenticatedNotGuest]
     serializer_class = PaymentTransactionSerializer
 
     def get_queryset(self):
         if getattr(self, "swagger_fake_view", False):
             return PaymentTransaction.objects.none()
-        return PaymentTransaction.objects.filter(user=self.request.user)
+        qs = PaymentTransaction.objects.filter(user=self.request.user)
+        params = self.request.query_params
+        if params.get("status"):
+            qs = qs.filter(status=params["status"])
+        if params.get("paper_submission", "").isdigit():
+            qs = qs.filter(paper_submission_id=int(params["paper_submission"]))
+        if params.get("purpose"):
+            qs = qs.filter(purpose=params["purpose"])
+        return qs
+
+
+class MobileMoneyConfigView(APIView):
+    """Which operators a student can pay with by USSD right now. The USSD
+    template itself stays server-side and comes back already filled in on
+    each pending payment (PaymentTransactionSerializer.ussd_code)."""
+
+    permission_classes = [IsAuthenticatedNotGuest]
+
+    @extend_schema(responses=MobileMoneyConfigSerializer)
+    def get(self, request):
+        row = MobileMoneySettings.load()
+        operators = (
+            [
+                {"operator": op, "label": MobileMoneyOperator(op).label, "number": row.number_for(op)}
+                for op in row.available_operators()
+            ]
+            if row.is_active
+            else []
+        )
+        return Response(MobileMoneyConfigSerializer({"enabled": row.is_active, "operators": operators}).data)
+
+
+def _unlock_response(result, success_serializer):
+    """201 with the unlock when it's settled; 202 with the pending payment
+    when the student still has to pay by USSD and staff confirm it."""
+    if isinstance(result, PaymentTransaction):
+        return Response(PaymentTransactionSerializer(result).data, status=status.HTTP_202_ACCEPTED)
+    return Response(success_serializer(result).data, status=status.HTTP_201_CREATED)
 
 
 class SubscriptionViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
@@ -84,15 +134,16 @@ class UnlockPaperView(APIView):
             return Response({"detail": "Paper not found."}, status=status.HTTP_404_NOT_FOUND)
 
         try:
-            unlock = unlock_paper(
+            result = unlock_paper(
                 user=request.user,
                 paper_submission=paper,
                 phone_number=data["phone_number"],
                 redeem_code_str=data.get("redeem_code") or None,
+                operator=data.get("operator") or None,
             )
-        except PaperUnlockError as exc:
+        except (PaperUnlockError, MobileMoneyError) as exc:
             return Response({"detail": exc.detail}, status=status.HTTP_402_PAYMENT_REQUIRED)
-        return Response(PaperUnlockSerializer(unlock).data, status=status.HTTP_201_CREATED)
+        return _unlock_response(result, PaperUnlockSerializer)
 
 
 class PaperDownloadUnlockViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
@@ -124,7 +175,12 @@ class UnlockPaperDownloadView(APIView):
             return Response({"detail": "Paper not found."}, status=status.HTTP_404_NOT_FOUND)
 
         try:
-            unlock = unlock_paper_download(user=request.user, paper_submission=paper, phone_number=data["phone_number"])
-        except PaperDownloadUnlockError as exc:
+            result = unlock_paper_download(
+                user=request.user,
+                paper_submission=paper,
+                phone_number=data["phone_number"],
+                operator=data.get("operator") or None,
+            )
+        except (PaperDownloadUnlockError, MobileMoneyError) as exc:
             return Response({"detail": exc.detail}, status=status.HTTP_402_PAYMENT_REQUIRED)
-        return Response(PaperDownloadUnlockSerializer(unlock).data, status=status.HTTP_201_CREATED)
+        return _unlock_response(result, PaperDownloadUnlockSerializer)
