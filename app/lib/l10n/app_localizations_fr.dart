@@ -1890,7 +1890,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get mobileMoneyWaitingNote =>
-      'Dès que nous voyons votre paiement, le contenu se débloque tout seul. Cela prend en général quelques minutes.';
+      'Le contenu se débloque dès que notre équipe confirme votre paiement. Vous recevrez une notification, et cet écran se met à jour tout seul.';
 
   @override
   String get mobileMoneyCheckButton => 'J\'ai payé, vérifier';

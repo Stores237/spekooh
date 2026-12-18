@@ -733,7 +733,7 @@
   "mobileMoneyManualDial": "Dial",
   "mobileMoneyManualSendTo": "Send to",
   "mobileMoneyManualAmount": "Amount",
-  "mobileMoneyWaitingNote": "Once we see your payment, this unlocks by itself. It usually takes a few minutes.",
+  "mobileMoneyWaitingNote": "It unlocks as soon as our team confirms your payment. You'll get a notification, and this screen updates by itself.",
   "mobileMoneyCheckButton": "I've paid, check now",
   "mobileMoneyStillWaiting": "Not confirmed yet. We'll keep checking.",
   "mobileMoneyConfirmed": "Payment confirmed. Unlocked!",
