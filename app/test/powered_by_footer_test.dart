@@ -32,4 +32,25 @@ void main() {
     expect(find.text('STORES'), findsOneWidget);
     expect(find.byKey(const ValueKey('app-version')), findsNothing);
   });
+
+  testWidgets('stays centred on the screen inside a left-aligned column, like Settings', (tester) async {
+    tester.view.physicalSize = const Size(800, 800); // wide enough for one line in the test font
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(l10nTestApp(Scaffold(
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [PoweredByFooter(packageInfo: Future.value(_info(version: '1.0.0', build: '6')))],
+      ),
+    )));
+    await tester.pump();
+
+    final screenCentre = tester.view.physicalSize.width / 2;
+    final version = tester.getRect(find.text('Version 1.0.0 (6)'));
+    // The brand line's visible content and the version are both centred.
+    final brandLeft = tester.getTopLeft(find.text('Spekooh')).dx;
+    final brandRight = tester.getTopRight(find.text('STORES')).dx;
+    expect(((brandLeft + brandRight) / 2 - screenCentre).abs(), lessThan(2));
+    expect((version.center.dx - screenCentre).abs(), lessThan(2));
+  });
 }

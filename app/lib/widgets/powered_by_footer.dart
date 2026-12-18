@@ -25,9 +25,15 @@ class PoweredByFooter extends StatelessWidget {
     const ink = TextStyle(fontFamily: plusJakartaSansFamily, fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.textPrimary);
     final muted = TextStyle(fontFamily: plusJakartaSansFamily, fontSize: 15, fontWeight: FontWeight.w500, color: AppColors.textSecondary);
 
+    // Full width and centred on its own: Settings lays its content out
+    // left-aligned, which pushed this footer to the left edge (seen on
+    // beta build 6).
     return Semantics(
       container: true,
-      child: Column(
+      child: SizedBox(
+        width: double.infinity,
+        child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Wrap(
             alignment: WrapAlignment.center,
@@ -49,10 +55,11 @@ class PoweredByFooter extends StatelessWidget {
               final text = info.buildNumber.isEmpty
                   ? l10n.appVersionShort(info.version)
                   : l10n.appVersion(info.version, info.buildNumber);
-              return Text(text, key: const ValueKey('app-version'), style: muted.copyWith(fontSize: 14));
+              return Text(text, key: const ValueKey('app-version'), textAlign: TextAlign.center, style: muted.copyWith(fontSize: 14));
             },
           ),
         ],
+      ),
       ),
     );
   }
