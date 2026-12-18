@@ -107,11 +107,62 @@ def marketing_home(request):
     )
 
 
+BETA_APK_CACHE_KEY = "site:latest-beta-apk"
+BETA_APK_CACHE_SECONDS = 600
+
+
+def _newest_release_apk() -> str | None:
+    """The newest GitHub release (pre-releases included, drafts skipped)
+    that has an .apk attached. GitHub lists releases newest first."""
+    import requests
+
+    response = requests.get(
+        settings.BETA_APK_RELEASES_API,
+        headers={"Accept": "application/vnd.github+json"},
+        timeout=5,
+    )
+    response.raise_for_status()
+    for release in response.json():
+        if release.get("draft"):
+            continue
+        for asset in release.get("assets", []):
+            if asset.get("name", "").lower().endswith(".apk"):
+                return asset["browser_download_url"]
+    return None
+
+
+def latest_beta_apk_url() -> str:
+    """Where "Download for Android" points right now. Publishing a new
+    release with an APK attached is all it takes to move the website's
+    link: checked at most every 10 minutes (GitHub allows 60 anonymous
+    calls an hour). A pinned settings.BETA_APK_URL wins; if GitHub is
+    unreachable the last known link, then the built-in fallback, is used."""
+    import requests
+
+    if settings.BETA_APK_URL:
+        return settings.BETA_APK_URL
+    try:
+        cached = cache.get(BETA_APK_CACHE_KEY)
+    except (RedisError, OSError):
+        cached = None
+    if cached:
+        return cached
+    try:
+        url = _newest_release_apk()
+    except (requests.RequestException, ValueError):
+        url = None
+    url = url or settings.BETA_APK_FALLBACK_URL
+    try:
+        cache.set(BETA_APK_CACHE_KEY, url, BETA_APK_CACHE_SECONDS)
+    except (RedisError, OSError):
+        pass
+    return url
+
+
 def download_beta(request):
-    """One stable link for "Download for Android": redirects to the current
-    beta APK (settings.BETA_APK_URL), so a new build changes an env var, not
-    the website."""
-    return redirect(settings.BETA_APK_URL)
+    """One stable link for "Download for Android": always the newest beta
+    APK published on GitHub (see latest_beta_apk_url)."""
+    return redirect(latest_beta_apk_url())
 
 
 @cache_control(max_age=86400, public=True)
