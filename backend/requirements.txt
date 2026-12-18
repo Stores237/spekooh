@@ -53,7 +53,7 @@ py-serializable==2.2.0
 Pygments==2.21.0
 PyJWT==2.15.1
 pyparsing==3.3.3
-pypdf==6.21.4
+pypdf==7.4.0
 pytesseract==0.3.13
 pytest==9.2.0
 pytest-django==4.14.0
