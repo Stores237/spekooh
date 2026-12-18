@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 
 import 'locale_controller.dart';
 import 'token_storage.dart';
+import 'accent_controller.dart';
 
 /// Base URL for the auth endpoints specifically, since [AuthSession] can't
 /// depend on [ApiClient] (ApiClient depends on AuthSession for its bearer
@@ -291,6 +292,7 @@ class AuthSession extends ChangeNotifier {
     // default the first time we learn it — but not over a choice this
     // device already made explicitly (see LocaleController.syncFromAccount).
     await LocaleController.instance.syncFromAccount(user['language_pref'] as String?);
+    await AccentController.instance.syncFromAccount(user['accent_colors'] as List?);
     notifyListeners();
   }
 
@@ -384,6 +386,9 @@ class AuthSession extends ChangeNotifier {
     await _storage.delete(_accessKey);
     await _storage.delete(_refreshKey);
     await _storage.delete(_userIdKey);
+    // The next person on this phone starts in Spekooh gold, not in the
+    // previous student's colour.
+    await AccentController.instance.setColors(const []);
     notifyListeners();
   }
 }

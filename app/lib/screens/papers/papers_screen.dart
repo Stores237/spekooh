@@ -16,6 +16,7 @@ import '../../widgets/spekooh_badge.dart';
 import '../../widgets/spekooh_loader.dart';
 import '../../widgets/subject_card.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import '../../theme/accent.dart';
 
 /// A fully-resolved paper selection (subject + exam type + the real,
 /// already-submitted [PaperEntry]), handed to `onOpenPaper` when the user
@@ -141,13 +142,13 @@ class PapersScreenState extends State<PapersScreen> {
                   children: [
                     ListTile(
                       title: Text(l10n.filterAllYears, style: TextStyle(fontFamily: plusJakartaSansFamily, fontSize: 14, color: AppColors.textPrimary)),
-                      trailing: _yearFilter == null ? const Icon(LucideIcons.check, size: 18, color: AppColors.gold500) : null,
+                      trailing: _yearFilter == null ? Icon(LucideIcons.check, size: 18, color: Accent.primary) : null,
                       onTap: () => Navigator.of(context).pop(_allYearsSentinel),
                     ),
                     for (final year in years)
                       ListTile(
                         title: Text('$year', style: TextStyle(fontFamily: plusJakartaSansFamily, fontSize: 14, color: AppColors.textPrimary)),
-                        trailing: _yearFilter == year ? const Icon(LucideIcons.check, size: 18, color: AppColors.gold500) : null,
+                        trailing: _yearFilter == year ? Icon(LucideIcons.check, size: 18, color: Accent.primary) : null,
                         onTap: () => Navigator.of(context).pop(year),
                       ),
                   ],
@@ -490,7 +491,7 @@ class PapersScreenState extends State<PapersScreen> {
                         width: 44,
                         height: 44,
                         decoration: BoxDecoration(
-                          color: yearFilter != null ? AppColors.gold500 : AppColors.surfaceCard,
+                          color: yearFilter != null ? Accent.primary : AppColors.surfaceCard,
                           border: yearFilter != null ? null : Border.all(color: AppColors.borderSubtle),
                           shape: BoxShape.circle,
                         ),

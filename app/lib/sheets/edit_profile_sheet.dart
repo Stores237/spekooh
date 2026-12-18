@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../data/accent_controller.dart';
 import '../data/api_client.dart';
 import '../l10n/app_localizations.dart';
 import '../models/spekooh_user.dart';
@@ -6,6 +7,7 @@ import '../theme/app_colors.dart';
 import '../theme/app_shadows.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_theme.dart';
+import '../widgets/accent_picker.dart';
 import '../widgets/auth_form_field.dart';
 import '../widgets/spekooh_button.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -32,6 +34,12 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
   late final _emailController = TextEditingController(text: widget.user.email);
   late final _phoneController = TextEditingController(text: widget.user.phoneNumber);
 
+  /// App colour as it was when the sheet opened, and as being picked now.
+  /// Applied app-wide only on Save; Cancel leaves the app as it was.
+  final List<String> _initialAccent =
+      AccentController.instance.theme.isDefault ? const [] : AccentController.instance.theme.keys;
+  late List<String> _accent = _initialAccent;
+
   bool _isSaving = false;
   String? _error;
 
@@ -57,6 +65,10 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
         email: newEmail,
         phoneNumber: _phoneController.text.trim(),
       );
+      if (_accent.join(',') != _initialAccent.join(',')) {
+        await widget.repository.updateAccentColors(_accent);
+        await AccentController.instance.setColors(_accent);
+      }
       if (mounted) Navigator.of(context).pop(emailChanged);
     } catch (e) {
       if (mounted) setState(() => _error = l10n.editProfileError(apiErrorDetail(e) ?? l10n.authErrorUnknown));
@@ -113,6 +125,10 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
             AuthFieldLabel(l10n.editProfilePhoneLabel),
             const SizedBox(height: 6),
             AuthTextField(controller: _phoneController, hint: l10n.editProfilePhoneHint, keyboardType: TextInputType.phone, enabled: !_isSaving),
+            const SizedBox(height: AppSpacing.space4),
+            AuthFieldLabel(l10n.editProfileAccentTitle),
+            const SizedBox(height: 6),
+            AccentPicker(selected: _accent, enabled: !_isSaving, onChanged: (keys) => setState(() => _accent = keys)),
             if (_error != null) ...[
               const SizedBox(height: AppSpacing.space3),
               Text(_error!, style: const TextStyle(color: AppColors.red500, fontSize: 12)),

@@ -18,6 +18,7 @@ import '../../widgets/spekooh_avatar.dart';
 import '../../widgets/spekooh_toggle.dart';
 import '../../widgets/stat_row.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import '../../theme/accent.dart';
 
 /// Ported from ui_kits/spekooh-app/QuizzesScreen.jsx. One of the 5 bottom
 /// tabs. QuizDetail is in-tab local state (`_openQuiz`), not a pushed
@@ -143,9 +144,9 @@ class _QuizzesScreenState extends State<QuizzesScreen> {
                       Container(
                         width: 64,
                         height: 64,
-                        decoration: BoxDecoration(color: AppColors.gold50, borderRadius: BorderRadius.circular(16)),
+                        decoration: BoxDecoration(color: Accent.tint, borderRadius: BorderRadius.circular(16)),
                         alignment: Alignment.center,
-                        child: Text('Σ', style: TextStyle(fontFamily: plusJakartaSansFamily, fontWeight: FontWeight.w800, fontSize: 26, color: AppColors.gold700)),
+                        child: Text('Σ', style: TextStyle(fontFamily: plusJakartaSansFamily, fontWeight: FontWeight.w800, fontSize: 26, color: Accent.deep)),
                       ),
                       const SizedBox(height: AppSpacing.space2),
                       Text(quiz.title, style: TextStyle(fontFamily: plusJakartaSansFamily, fontWeight: FontWeight.w800, fontSize: 19, color: AppColors.textPrimary)),
@@ -200,8 +201,8 @@ class _QuizzesScreenState extends State<QuizzesScreen> {
                             width: double.infinity,
                             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                             decoration: BoxDecoration(
-                              color: selectedAnswers[qi] == ci ? AppColors.gold50 : AppColors.surfaceSunken,
-                              border: Border.all(color: selectedAnswers[qi] == ci ? AppColors.gold400 : AppColors.borderSubtle),
+                              color: selectedAnswers[qi] == ci ? Accent.tint : AppColors.surfaceSunken,
+                              border: Border.all(color: selectedAnswers[qi] == ci ? Accent.light : AppColors.borderSubtle),
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: Text(quiz.questions[qi].choices[ci], style: TextStyle(fontFamily: plusJakartaSansFamily, fontSize: 13, color: AppColors.textPrimary)),
@@ -234,7 +235,7 @@ class _QuizzesScreenState extends State<QuizzesScreen> {
                     width: double.infinity,
                     padding: const EdgeInsets.symmetric(vertical: 15),
                     decoration: BoxDecoration(
-                      color: quiz.questionCount == 0 ? AppColors.textTertiary : AppColors.gold500,
+                      color: quiz.questionCount == 0 ? AppColors.textTertiary : Accent.primary,
                       borderRadius: BorderRadius.circular(999),
                     ),
                     alignment: Alignment.center,
@@ -319,9 +320,9 @@ class _QuizzesScreenState extends State<QuizzesScreen> {
                                 padding: const EdgeInsets.only(bottom: 4),
                                 child: Row(
                                   children: [
-                                    const Icon(LucideIcons.flame, size: 14, color: AppColors.gold500),
+                                    Icon(LucideIcons.flame, size: 14, color: Accent.primary),
                                     const SizedBox(width: 4),
-                                    Text(l10n.dailyStreakLabel(streak), style: const TextStyle(color: AppColors.gold500, fontSize: 12, fontWeight: FontWeight.w700)),
+                                    Text(l10n.dailyStreakLabel(streak), style: TextStyle(color: Accent.primary, fontSize: 12, fontWeight: FontWeight.w700)),
                                   ],
                                 ),
                               );
@@ -332,7 +333,7 @@ class _QuizzesScreenState extends State<QuizzesScreen> {
                             width: double.infinity,
                             padding: const EdgeInsets.symmetric(vertical: 13),
                             decoration: BoxDecoration(
-                              color: playable ? AppColors.gold500 : AppColors.white.withValues(alpha: 0.12),
+                              color: playable ? Accent.primary : AppColors.white.withValues(alpha: 0.12),
                               borderRadius: BorderRadius.circular(999),
                             ),
                             alignment: Alignment.center,

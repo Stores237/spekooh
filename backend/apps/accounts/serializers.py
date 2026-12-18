@@ -38,6 +38,17 @@ class UserSerializer(serializers.ModelSerializer):
     # the URL directly.
     avatar = serializers.ImageField(write_only=True, required=False)
 
+    def validate_accent_colors(self, value):
+        from .models import ACCENT_COLOR_KEYS
+
+        if not isinstance(value, list) or len(value) > 2:
+            raise serializers.ValidationError("Pick one colour, or two for a gradient.")
+        if any(key not in ACCENT_COLOR_KEYS for key in value):
+            raise serializers.ValidationError("Unknown colour.")
+        if len(value) == 2 and value[0] == value[1]:
+            return value[:1]
+        return value
+
     class Meta:
         model = User
         fields = [
@@ -49,6 +60,7 @@ class UserSerializer(serializers.ModelSerializer):
             "education_level",
             "region",
             "language_pref",
+            "accent_colors",
             "created_at",
             "trial_days_remaining",
             "first_unlock_free_eligible",

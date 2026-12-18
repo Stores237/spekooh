@@ -41,6 +41,11 @@ abstract class ProfileRepository {
   /// email is never silently left looking verified.
   Future<void> updateProfile({required String name, required String email, required String phoneNumber});
 
+  /// Saves the app colour picked in Edit Profile on the account
+  /// (User.accent_colors): none for Spekooh gold, one key, or two for a
+  /// gradient. The device applies it itself via AccentController.
+  Future<void> updateAccentColors(List<String> keys);
+
   /// Whether this account must (re-)accept the Terms of Service, from
   /// GET /auth/me/ alone: cheap enough to run on every login and app start,
   /// unlike [getUser], which makes four requests.
@@ -109,4 +114,10 @@ class MockProfileRepository implements ProfileRepository {
 
   @override
   Future<void> updateProfile({required String name, required String email, required String phoneNumber}) async {}
+
+  /// Last colour saved through [updateAccentColors], for tests.
+  List<String>? savedAccentColors;
+
+  @override
+  Future<void> updateAccentColors(List<String> keys) async => savedAccentColors = keys;
 }

@@ -3,12 +3,12 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../theme/app_colors.dart';
-import '../../theme/app_gradients.dart';
 import '../../theme/app_shadows.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/icon_chip.dart';
 import '../../widgets/spekooh_button.dart';
+import '../../theme/accent.dart';
 
 /// Shown after a real submission goes through. Was a single checkmark +
 /// one paragraph — real, but told the contributor nothing about what a
@@ -102,7 +102,7 @@ class ContributionRewardScreen extends StatelessWidget {
           Container(
             width: 88,
             height: 88,
-            decoration: const BoxDecoration(gradient: AppGradients.primary, shape: BoxShape.circle, boxShadow: AppShadows.button),
+            decoration: BoxDecoration(gradient: Accent.gradient, shape: BoxShape.circle, boxShadow: AppShadows.button),
             alignment: Alignment.center,
             child: const Icon(LucideIcons.badgeCheck, color: AppColors.white, size: 42),
           ),
@@ -118,9 +118,9 @@ class ContributionRewardScreen extends StatelessWidget {
   Widget _floatingCoin(double size) => Container(
         width: size,
         height: size,
-        decoration: const BoxDecoration(shape: BoxShape.circle, color: AppColors.gold200, boxShadow: AppShadows.card),
+        decoration: BoxDecoration(shape: BoxShape.circle, color: Accent.soft, boxShadow: AppShadows.card),
         alignment: Alignment.center,
-        child: Icon(LucideIcons.coins, size: size * 0.55, color: AppColors.gold700),
+        child: Icon(LucideIcons.coins, size: size * 0.55, color: Accent.deep),
       );
 
   Widget _rewardRow({required IconData icon, required IconChipTint tint, required String title, required String body}) {

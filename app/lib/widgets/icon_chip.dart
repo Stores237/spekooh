@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_radii.dart';
+import '../theme/accent.dart';
 
 enum IconChipTint { blue, amber, green, purple, red, gold }
 
@@ -19,8 +20,8 @@ class IconChip extends StatelessWidget {
     late final Color fg;
     switch (tint) {
       case IconChipTint.blue:
-        bg = AppColors.blue100;
-        fg = AppColors.blue600;
+        bg = Accent.tint;
+        fg = Accent.primary;
       case IconChipTint.amber:
         bg = AppColors.amber100;
         fg = AppColors.amber600;
@@ -34,8 +35,8 @@ class IconChip extends StatelessWidget {
         bg = AppColors.red100;
         fg = AppColors.red500;
       case IconChipTint.gold:
-        bg = AppColors.gold200;
-        fg = AppColors.gold700;
+        bg = Accent.soft;
+        fg = Accent.deep;
     }
     return Container(
       width: size,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
+import '../theme/accent.dart';
 
 /// Circular avatar for the "Top players" leaderboard. Falls back to
 /// initials on a gold tint when no image. Rank 1 gets a small star above
@@ -64,9 +65,9 @@ class SpekoohAvatar extends StatelessWidget {
             ),
           ),
           if (isTop)
-            const Positioned(
+            Positioned(
               top: 0,
-              child: Text('★', style: TextStyle(fontSize: 14, color: AppColors.gold500)),
+              child: Text('★', style: TextStyle(fontSize: 14, color: Accent.primary)),
             ),
         ],
       ),

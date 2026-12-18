@@ -3181,6 +3181,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete'**
   String get submissionDeleteAction;
+
+  /// No description provided for @editProfileAccentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'App colour'**
+  String get editProfileAccentTitle;
+
+  /// No description provided for @accentPickerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a colour, or two to blend them into a gradient.'**
+  String get accentPickerHint;
+
+  /// No description provided for @accentPreviewButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get accentPreviewButton;
+
+  /// No description provided for @accentPreviewLink.
+  ///
+  /// In en, this message translates to:
+  /// **'A link'**
+  String get accentPreviewLink;
+
+  /// No description provided for @accentReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to Spekooh gold'**
+  String get accentReset;
+
+  /// No description provided for @accentGold.
+  ///
+  /// In en, this message translates to:
+  /// **'Gold'**
+  String get accentGold;
+
+  /// No description provided for @accentOrange.
+  ///
+  /// In en, this message translates to:
+  /// **'Orange'**
+  String get accentOrange;
+
+  /// No description provided for @accentCoral.
+  ///
+  /// In en, this message translates to:
+  /// **'Coral'**
+  String get accentCoral;
+
+  /// No description provided for @accentRose.
+  ///
+  /// In en, this message translates to:
+  /// **'Pink'**
+  String get accentRose;
+
+  /// No description provided for @accentMauve.
+  ///
+  /// In en, this message translates to:
+  /// **'Mauve'**
+  String get accentMauve;
+
+  /// No description provided for @accentIndigo.
+  ///
+  /// In en, this message translates to:
+  /// **'Indigo'**
+  String get accentIndigo;
+
+  /// No description provided for @accentBlue.
+  ///
+  /// In en, this message translates to:
+  /// **'Blue'**
+  String get accentBlue;
+
+  /// No description provided for @accentTeal.
+  ///
+  /// In en, this message translates to:
+  /// **'Teal'**
+  String get accentTeal;
+
+  /// No description provided for @accentGreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Green'**
+  String get accentGreen;
+
+  /// No description provided for @accentInk.
+  ///
+  /// In en, this message translates to:
+  /// **'Ink'**
+  String get accentInk;
 }
 
 class _AppLocalizationsDelegate

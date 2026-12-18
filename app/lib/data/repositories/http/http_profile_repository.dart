@@ -7,6 +7,7 @@ import '../../achievement_definitions.dart';
 import '../../api_client.dart';
 import '../papers_repository.dart' show SubmissionFile;
 import '../profile_repository.dart';
+import '../../accent_controller.dart';
 
 const _statusDisplay = {
   'PENDING_REVIEW': 'Pending review',
@@ -62,6 +63,9 @@ class HttpProfileRepository implements ProfileRepository {
     );
 
     final joinDate = DateTime.tryParse(me['created_at'] as String? ?? '');
+    final accentKeys = [for (final k in (me['accent_colors'] as List? ?? const [])) k.toString()];
+    // The account's colour follows the student to a new phone.
+    await AccentController.instance.syncFromAccount(accentKeys);
 
     return SpekoohUser(
       name: (me['name'] as String?)?.isNotEmpty == true ? me['name'] as String : 'Guest',
@@ -82,6 +86,7 @@ class HttpProfileRepository implements ProfileRepository {
       avatarUrl: me['avatar_url'] as String?,
       email: me['email'] as String? ?? '',
       phoneNumber: me['phone_number'] as String? ?? '',
+      accentColors: accentKeys,
     );
   }
 
@@ -102,6 +107,11 @@ class HttpProfileRepository implements ProfileRepository {
   @override
   Future<void> setLanguagePreference(String code) async {
     await _client.patch('/auth/me/', body: {'language_pref': code});
+  }
+
+  @override
+  Future<void> updateAccentColors(List<String> keys) async {
+    await _client.patch('/auth/me/', body: {'accent_colors': keys});
   }
 
   @override

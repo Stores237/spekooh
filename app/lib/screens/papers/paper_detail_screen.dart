@@ -30,6 +30,7 @@ import 'chat_screen.dart';
 import 'papers_screen.dart';
 import 'marking_guide_screen.dart';
 import 'report_viewer_screen.dart';
+import '../../theme/accent.dart';
 
 /// Reports have no Subject taxonomy (subjectTitle is null/absent), so
 /// without this guard the title duplicated the exam type: "Internship
@@ -550,7 +551,7 @@ class _PaperDetailScreenState extends State<PaperDetailScreen> {
                                                 if (_savingOffline)
                                                   const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2))
                                                 else
-                                                  Icon(saved ? LucideIcons.checkCircle : LucideIcons.download, size: 14, color: saved ? AppColors.green600 : AppColors.gold700),
+                                                  Icon(saved ? LucideIcons.checkCircle : LucideIcons.download, size: 14, color: saved ? AppColors.green600 : Accent.deep),
                                                 const SizedBox(width: 6),
                                                 Text(
                                                   saved ? l10n.offlineSaved : l10n.saveOffline,
@@ -558,7 +559,7 @@ class _PaperDetailScreenState extends State<PaperDetailScreen> {
                                                     fontFamily: plusJakartaSansFamily,
                                                     fontSize: 12,
                                                     fontWeight: FontWeight.w700,
-                                                    color: saved ? AppColors.green600 : AppColors.gold700,
+                                                    color: saved ? AppColors.green600 : Accent.deep,
                                                   ),
                                                 ),
                                               ],
@@ -711,7 +712,7 @@ class _PaperDetailScreenState extends State<PaperDetailScreen> {
                                     const SizedBox(width: 12),
                                     GestureDetector(
                                       onTap: () => setState(() => _showRedeemField = !_showRedeemField),
-                                      child: Text(l10n.haveRedeemCode, style: TextStyle(fontFamily: plusJakartaSansFamily, color: AppColors.gold700, fontWeight: FontWeight.w700, fontSize: 12)),
+                                      child: Text(l10n.haveRedeemCode, style: TextStyle(fontFamily: plusJakartaSansFamily, color: Accent.deep, fontWeight: FontWeight.w700, fontSize: 12)),
                                     ),
                                   ],
                                 ),

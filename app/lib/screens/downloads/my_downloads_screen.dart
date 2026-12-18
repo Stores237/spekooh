@@ -17,6 +17,7 @@ import '../../theme/app_spacing.dart';
 import '../../theme/app_theme.dart';
 import '../papers/marking_guide_screen.dart';
 import '../papers/report_viewer_screen.dart';
+import '../../theme/accent.dart';
 
 /// My Downloads (owner-provided mockup, 2026-09-11): saved papers and
 /// saved corrections (marking guides) shown as two tabs, each capped at
@@ -192,7 +193,7 @@ class _MyDownloadsScreenState extends State<MyDownloadsScreen> {
                 Expanded(
                   child: Container(
                     height: 6,
-                    decoration: BoxDecoration(color: i < clamped ? AppColors.gold500 : AppColors.surfaceSunken, borderRadius: BorderRadius.circular(999)),
+                    decoration: BoxDecoration(color: i < clamped ? Accent.primary : AppColors.surfaceSunken, borderRadius: BorderRadius.circular(999)),
                   ),
                 ),
               ],
@@ -302,9 +303,9 @@ class _MyDownloadsScreenState extends State<MyDownloadsScreen> {
           Container(
             width: 40,
             height: 40,
-            decoration: BoxDecoration(color: AppColors.gold50, borderRadius: BorderRadius.circular(12)),
+            decoration: BoxDecoration(color: Accent.tint, borderRadius: BorderRadius.circular(12)),
             alignment: Alignment.center,
-            child: const Icon(LucideIcons.sparkles, size: 18, color: AppColors.gold700),
+            child: Icon(LucideIcons.sparkles, size: 18, color: Accent.deep),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -324,7 +325,7 @@ class _MyDownloadsScreenState extends State<MyDownloadsScreen> {
               onTap: canRedeem ? () => _redeemSlotBonus(l10n) : null,
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                decoration: BoxDecoration(color: canRedeem ? AppColors.gold500 : AppColors.surfaceSunken, borderRadius: BorderRadius.circular(999)),
+                decoration: BoxDecoration(color: canRedeem ? Accent.primary : AppColors.surfaceSunken, borderRadius: BorderRadius.circular(999)),
                 child: _redeeming
                     ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2))
                     : Text(
@@ -351,7 +352,7 @@ class _MyDownloadsScreenState extends State<MyDownloadsScreen> {
               height: 40,
               decoration: BoxDecoration(color: AppColors.white.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(12)),
               alignment: Alignment.center,
-              child: const Icon(LucideIcons.star, size: 18, color: AppColors.gold500),
+              child: Icon(LucideIcons.star, size: 18, color: Accent.primary),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -365,7 +366,7 @@ class _MyDownloadsScreenState extends State<MyDownloadsScreen> {
             ),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              decoration: BoxDecoration(color: AppColors.gold500, borderRadius: BorderRadius.circular(999)),
+              decoration: BoxDecoration(color: Accent.primary, borderRadius: BorderRadius.circular(999)),
               child: Text(l10n.spekoohPlusPriceLabel, style: TextStyle(fontFamily: plusJakartaSansFamily, fontWeight: FontWeight.w800, fontSize: 12, color: AppColors.ink900)),
             ),
           ],

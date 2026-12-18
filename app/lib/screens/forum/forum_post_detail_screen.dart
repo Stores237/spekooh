@@ -10,6 +10,7 @@ import '../../widgets/spekooh_avatar.dart';
 import '../../widgets/spekooh_badge.dart';
 import '../common/circular_back_button.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import '../../theme/accent.dart';
 
 /// Post detail + reply thread — reached by tapping a [ForumPost] card.
 class ForumPostDetailScreen extends StatefulWidget {
@@ -114,7 +115,7 @@ class _ForumPostDetailScreenState extends State<ForumPostDetailScreen> {
                         GestureDetector(
                           onTap: _toggleUpvote,
                           child: Row(children: [
-                            Icon(_post.hasUpvoted ? LucideIcons.arrowUp : LucideIcons.arrowUp, size: 16, color: _post.hasUpvoted ? AppColors.gold700 : AppColors.textTertiary),
+                            Icon(_post.hasUpvoted ? LucideIcons.arrowUp : LucideIcons.arrowUp, size: 16, color: _post.hasUpvoted ? Accent.deep : AppColors.textTertiary),
                             const SizedBox(width: 4),
                             Text('${_post.upvotes}', style: const TextStyle(fontSize: 12, color: AppColors.textTertiary)),
                           ]),

@@ -16,7 +16,6 @@ import '../../sheets/achievements_sheet.dart';
 import '../../sheets/edit_profile_sheet.dart';
 import '../../shell/route_observers.dart';
 import '../../theme/app_colors.dart';
-import '../../theme/app_gradients.dart';
 import '../../theme/app_shadows.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_theme.dart';
@@ -28,6 +27,7 @@ import '../../widgets/user_avatar.dart';
 import '../../widgets/vault_shortcut_badge.dart';
 import '../common/circular_back_button.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import '../../theme/accent.dart';
 
 /// Ported from ui_kits/spekooh-app/ProfileScreen.jsx.
 class ProfileScreen extends StatefulWidget {
@@ -277,7 +277,7 @@ class _ProfileScreenState extends State<ProfileScreen> with RouteAware {
     return Container(
       width: 52,
       height: 52,
-      decoration: const BoxDecoration(shape: BoxShape.circle, color: AppColors.gold200),
+      decoration: BoxDecoration(shape: BoxShape.circle, color: Accent.soft),
       alignment: Alignment.center,
       clipBehavior: Clip.antiAlias,
       child: Stack(
@@ -398,7 +398,7 @@ class _ProfileScreenState extends State<ProfileScreen> with RouteAware {
                               flex: 3,
                               child: Container(
                                 padding: const EdgeInsets.all(18),
-                                decoration: BoxDecoration(gradient: AppGradients.primary, borderRadius: BorderRadius.circular(18)),
+                                decoration: BoxDecoration(gradient: Accent.gradient, borderRadius: BorderRadius.circular(18)),
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   mainAxisAlignment: MainAxisAlignment.center,
@@ -460,7 +460,7 @@ class _ProfileScreenState extends State<ProfileScreen> with RouteAware {
                                       if (user.redeemCode.isNotEmpty && user.redeemCodeExpiresAt != null)
                                         Text(
                                           l10n.redeemCodeExpires(user.redeemCodeExpiresAt!.difference(DateTime.now()).inDays.clamp(0, 9999)),
-                                          style: TextStyle(fontFamily: plusJakartaSansFamily, fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.gold700),
+                                          style: TextStyle(fontFamily: plusJakartaSansFamily, fontSize: 12, fontWeight: FontWeight.w600, color: Accent.deep),
                                         ),
                                     ],
                                   ),
@@ -486,7 +486,7 @@ class _ProfileScreenState extends State<ProfileScreen> with RouteAware {
                                         l10n.shareRedeemCodeMessage(user.redeemCode, user.redeemCodeSubtitle),
                                         subject: l10n.shareRedeemCodeSubject,
                                       ),
-                                      child: Text(l10n.shareLabel, style: TextStyle(fontFamily: plusJakartaSansFamily, color: AppColors.gold700, fontWeight: FontWeight.w700, fontSize: 12)),
+                                      child: Text(l10n.shareLabel, style: TextStyle(fontFamily: plusJakartaSansFamily, color: Accent.deep, fontWeight: FontWeight.w700, fontSize: 12)),
                                     ),
                                   ],
                                 ),
@@ -539,7 +539,7 @@ class _ProfileScreenState extends State<ProfileScreen> with RouteAware {
                                         l10n.shareReferralMessage(user.referralCode),
                                         subject: l10n.shareReferralSubject,
                                       ),
-                                      child: Text(l10n.shareLabel, style: TextStyle(fontFamily: plusJakartaSansFamily, color: AppColors.gold700, fontWeight: FontWeight.w700, fontSize: 12)),
+                                      child: Text(l10n.shareLabel, style: TextStyle(fontFamily: plusJakartaSansFamily, color: Accent.deep, fontWeight: FontWeight.w700, fontSize: 12)),
                                     ),
                                   ],
                                 ),
@@ -572,7 +572,7 @@ class _ProfileScreenState extends State<ProfileScreen> with RouteAware {
                       },
                       child: Text(
                         l10n.badgesSectionCount(achievementDefinitions.length),
-                        style: TextStyle(fontFamily: plusJakartaSansFamily, fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.gold700),
+                        style: TextStyle(fontFamily: plusJakartaSansFamily, fontSize: 12, fontWeight: FontWeight.w700, color: Accent.deep),
                       ),
                     ),
                   ],
@@ -621,7 +621,7 @@ class _ProfileScreenState extends State<ProfileScreen> with RouteAware {
                 borderRadius: BorderRadius.circular(18),
                 child: Container(
                   padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(gradient: AppGradients.primary, borderRadius: BorderRadius.circular(18)),
+                  decoration: BoxDecoration(gradient: Accent.gradient, borderRadius: BorderRadius.circular(18)),
                   child: Row(
                     children: [
                       Container(

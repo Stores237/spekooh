@@ -8,6 +8,7 @@ import '../../theme/app_spacing.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/spekooh_button.dart';
 import '../common/circular_back_button.dart';
+import '../../theme/accent.dart';
 
 /// Reads one summary note. Opened from a row on [NotesScreen]. The list row
 /// already knows the title and the "Subject · Level" line, so those show at
@@ -126,7 +127,7 @@ class _NoteDetailScreenState extends State<NoteDetailScreen> {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('•  ', style: TextStyle(fontSize: 15, color: AppColors.gold600, height: 1.5)),
+              Text('•  ', style: TextStyle(fontSize: 15, color: Accent.strong, height: 1.5)),
               Expanded(
                 child: Text(block.text, style: TextStyle(fontFamily: plusJakartaSansFamily, fontSize: 15, color: AppColors.textPrimary, height: 1.5)),
               ),

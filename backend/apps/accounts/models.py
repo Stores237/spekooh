@@ -20,6 +20,10 @@ class AccountType(models.TextChoices):
     REGISTERED = "registered", "Registered"
 
 
+# Mirrors the app's curated palette (app/lib/theme/accent.dart).
+ACCENT_COLOR_KEYS = ("gold", "orange", "coral", "rose", "mauve", "indigo", "blue", "teal", "green", "ink")
+
+
 class LanguagePreference(models.TextChoices):
     ENGLISH = "en", "English"
     FRENCH = "fr", "French"
@@ -101,6 +105,12 @@ class User(AbstractBaseUser, PermissionsMixin, TimeStampedModel):
     education_level = models.CharField(max_length=80, blank=True)
     region = models.CharField(max_length=80, blank=True)
     language_pref = models.CharField(max_length=2, choices=LanguagePreference.choices, default=LanguagePreference.ENGLISH)
+    # The student's own app colour, picked in Edit Profile: one palette key
+    # for a solid accent, two for a gradient between them, empty for the
+    # default Spekooh gold. Keys only (see ACCENT_COLOR_KEYS); the actual
+    # shades live in the app, so the palette can be retuned without a
+    # data migration.
+    accent_colors = models.JSONField(default=list, blank=True)
 
     is_active = models.BooleanField(default=True)
     is_staff = models.BooleanField(default=False)

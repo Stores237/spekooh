@@ -12,6 +12,7 @@ import '../../widgets/spekooh_avatar.dart';
 import '../../widgets/spekooh_badge.dart';
 import 'forum_post_detail_screen.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import '../../theme/accent.dart';
 
 /// Ported from ui_kits/spekooh-app/ForumScreen.jsx. One of the 5 bottom
 /// tabs — lives directly in RootShell's IndexedStack, not pushed.
@@ -186,8 +187,8 @@ class _ForumScreenState extends State<ForumScreen> {
                 onTap: _openAsk,
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [AppColors.gold400, AppColors.gold700],
+                    gradient: LinearGradient(
+                      colors: [Accent.light, Accent.deep],
                     ),
                     borderRadius: BorderRadius.circular(999),
                     boxShadow: AppShadows.button,

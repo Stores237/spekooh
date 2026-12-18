@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../theme/app_colors.dart';
+import '../theme/accent.dart';
 
 /// The one branded loading treatment for "this page/section's data hasn't
 /// arrived yet" (a screen's initial `FutureBuilder`, a document/page
@@ -25,7 +25,7 @@ class SpekoohLoader extends StatelessWidget {
       child: SizedBox(
         width: size,
         height: size,
-        child: const CircularProgressIndicator(strokeWidth: 2.5, color: AppColors.gold500),
+        child: CircularProgressIndicator(strokeWidth: 2.5, color: Accent.primary),
       ),
     );
   }

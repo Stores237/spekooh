@@ -19,6 +19,7 @@ import '../../widgets/icon_chip.dart';
 import '../../widgets/spekooh_banner.dart';
 import '../../widgets/spekooh_button.dart';
 import 'contribution_reward_screen.dart';
+import '../../theme/accent.dart';
 
 enum _SubmitType { paper, report }
 
@@ -537,8 +538,8 @@ class _SubmitScreenState extends State<SubmitScreen> {
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 26),
           decoration: BoxDecoration(
-            color: AppColors.gold50,
-            border: Border.all(color: AppColors.gold400, width: 1.5),
+            color: Accent.tint,
+            border: Border.all(color: Accent.light, width: 1.5),
             borderRadius: BorderRadius.circular(18),
           ),
           child: Column(
@@ -606,8 +607,8 @@ class _SubmitScreenState extends State<SubmitScreen> {
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 26),
           decoration: BoxDecoration(
-            color: AppColors.gold50,
-            border: Border.all(color: AppColors.gold400, width: 1.5),
+            color: Accent.tint,
+            border: Border.all(color: Accent.light, width: 1.5),
             borderRadius: BorderRadius.circular(18),
           ),
           child: Column(
@@ -806,8 +807,8 @@ class _SubjectPickerSheetState extends State<_SubjectPickerSheet> {
               const Divider(height: 1),
               if (!_addingCustom)
                 ListTile(
-                  leading: const Icon(LucideIcons.plus, size: 18, color: AppColors.gold700),
-                  title: Text(l10n.addCustomSubject, style: TextStyle(fontFamily: plusJakartaSansFamily, fontWeight: FontWeight.w700, fontSize: 14, color: AppColors.gold700)),
+                  leading: Icon(LucideIcons.plus, size: 18, color: Accent.deep),
+                  title: Text(l10n.addCustomSubject, style: TextStyle(fontFamily: plusJakartaSansFamily, fontWeight: FontWeight.w700, fontSize: 14, color: Accent.deep)),
                   onTap: () => setState(() => _addingCustom = true),
                 )
               else

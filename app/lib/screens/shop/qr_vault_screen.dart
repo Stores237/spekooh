@@ -15,6 +15,7 @@ import '../../theme/app_spacing.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/qr_vault_lock_gate.dart';
 import '../common/circular_back_button.dart';
+import '../../theme/accent.dart';
 
 /// QR Vault (owner request, 2026-09-16): the student's real pickup tickets,
 /// gated behind a local PIN (QrVaultLockGate) since a single-use QR code is
@@ -292,10 +293,10 @@ class _QrVaultScreenState extends State<QrVaultScreen> {
                 onTap: () => _viewOnMap(order.partnerLocation),
                 child: Row(
                   children: [
-                    const Icon(LucideIcons.mapPin, size: 14, color: AppColors.gold700),
+                    Icon(LucideIcons.mapPin, size: 14, color: Accent.deep),
                     const SizedBox(width: 4),
                     Expanded(child: Text(order.partnerLocation, style: TextStyle(fontFamily: plusJakartaSansFamily, fontSize: 12, color: AppColors.textSecondary))),
-                    Text(l10n.pamphletViewOnMap, style: TextStyle(fontFamily: plusJakartaSansFamily, fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.gold700)),
+                    Text(l10n.pamphletViewOnMap, style: TextStyle(fontFamily: plusJakartaSansFamily, fontSize: 12, fontWeight: FontWeight.w700, color: Accent.deep)),
                   ],
                 ),
               ),
@@ -426,7 +427,7 @@ class _VaultSettingsSheetState extends State<_VaultSettingsSheet> {
                       onChanged: _busy ? null : _toggle,
                       title: Text(l10n.qrVaultBiometricSettingLabel, style: TextStyle(fontFamily: plusJakartaSansFamily, fontWeight: FontWeight.w700, fontSize: 14, color: AppColors.textPrimary)),
                       subtitle: Text(l10n.qrVaultBiometricSettingSubtitle, style: TextStyle(fontFamily: plusJakartaSansFamily, fontSize: 12, color: AppColors.textSecondary)),
-                      activeThumbColor: AppColors.gold600,
+                      activeThumbColor: Accent.strong,
                     )
             else
               Text(l10n.qrVaultBiometricNotSupported, style: TextStyle(fontFamily: plusJakartaSansFamily, fontSize: 12, color: AppColors.textSecondary)),

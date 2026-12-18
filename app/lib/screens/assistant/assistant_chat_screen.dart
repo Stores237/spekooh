@@ -7,7 +7,6 @@ import '../../data/repositories/assistant_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/assistant_session.dart';
 import '../../theme/app_colors.dart';
-import '../../theme/app_gradients.dart';
 import '../../theme/app_shadows.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_theme.dart';
@@ -15,6 +14,7 @@ import '../../widgets/chat_message_text.dart';
 import '../../widgets/spekooh_banner.dart';
 import '../common/circular_back_button.dart';
 import 'assistant_history_screen.dart';
+import '../../theme/accent.dart';
 
 /// "Spekooh Assistant" — the real, general-purpose counterpart to
 /// PapersScreen's per-paper ChatScreen (apps.ai.views.AssistantChatView,
@@ -208,7 +208,7 @@ class _AssistantChatScreenState extends State<AssistantChatScreen> {
                   Container(
                     width: 36,
                     height: 36,
-                    decoration: BoxDecoration(gradient: AppGradients.primary, borderRadius: BorderRadius.circular(12)),
+                    decoration: BoxDecoration(gradient: Accent.gradient, borderRadius: BorderRadius.circular(12)),
                     alignment: Alignment.center,
                     child: const Icon(LucideIcons.sparkles, color: AppColors.white, size: 16),
                   ),
@@ -284,7 +284,7 @@ class _AssistantChatScreenState extends State<AssistantChatScreen> {
                       ? null
                       : GestureDetector(
                           onTap: widget.onOpenPaywall,
-                          child: Text(l10n.chatUpgradeButton, style: TextStyle(fontFamily: plusJakartaSansFamily, fontWeight: FontWeight.w800, fontSize: 12, color: AppColors.blue600)),
+                          child: Text(l10n.chatUpgradeButton, style: TextStyle(fontFamily: plusJakartaSansFamily, fontWeight: FontWeight.w800, fontSize: 12, color: Accent.primary)),
                         ),
                 ),
               ),
@@ -319,7 +319,7 @@ class _AssistantChatScreenState extends State<AssistantChatScreen> {
                     child: Container(
                       width: 44,
                       height: 44,
-                      decoration: BoxDecoration(color: _quotaExceeded ? AppColors.borderSubtle : AppColors.gold500, shape: BoxShape.circle),
+                      decoration: BoxDecoration(color: _quotaExceeded ? AppColors.borderSubtle : Accent.primary, shape: BoxShape.circle),
                       alignment: Alignment.center,
                       child: _sending
                           ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.white))
@@ -350,7 +350,7 @@ class _AssistantMessageBubble extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.78),
         decoration: BoxDecoration(
-          color: isUser ? AppColors.gold500 : AppColors.surfaceCard,
+          color: isUser ? Accent.primary : AppColors.surfaceCard,
           borderRadius: BorderRadius.circular(16),
           boxShadow: isUser ? null : AppShadows.card,
         ),
