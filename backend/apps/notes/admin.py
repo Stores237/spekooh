@@ -86,7 +86,7 @@ class NoteAdmin(ModelAdmin):
             "Note",
             {
                 "fields": ("title", "subject", "level", "subtitle", "sort_order"),
-                "description": "Subject proposes from the app's own subject list — use the '+' beside it if the "
+                "description": "Subject proposes from the app's own subject list. Use the '+' beside it if the "
                 "one you need isn't there yet. Academic level is one of the app's six browse categories.",
             },
         ),
