@@ -569,5 +569,8 @@
   "submissionDeleteTooltip": "Supprimer la soumission",
   "submissionDeleteTitle": "Supprimer cette soumission ?",
   "submissionDeleteBody": "Cela la retire seulement de votre liste. Une épreuve publiée reste disponible pour les autres élèves, et vos points ne changent pas.",
-  "submissionDeleteAction": "Supprimer"
+  "submissionDeleteAction": "Supprimer",
+  "poweredBy": "Propulsé par",
+  "appVersion": "Version {version} ({build})",
+  "appVersionShort": "Version {version}"
 }
