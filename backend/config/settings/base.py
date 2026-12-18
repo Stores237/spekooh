@@ -183,7 +183,12 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    # Sends a Content-Security-Policy only where a view sets one (the public
+    # website and legal pages, see apps.core.views.SITE_CSP); SECURE_CSP
+    # below stays empty so the admin and the API are unaffected.
+    "django.middleware.csp.ContentSecurityPolicyMiddleware",
 ]
+SECURE_CSP = {}
 
 ROOT_URLCONF = "config.urls"
 
@@ -200,6 +205,8 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                # {{ csp_nonce }} for the website's own inline scripts.
+                "django.template.context_processors.csp",
             ],
         },
     },
@@ -215,6 +222,14 @@ DATABASES = {"default": env.db("DATABASE_URL", default="postgres://postgres@loca
 # obvious place to move any future hot-path counter (e.g. the daily
 # free-view count) if that ever needs to stop being a live COUNT query.
 CACHES = {"default": env.cache("REDIS_URL", default="rediscache://localhost:6379/0")}
+
+# Where the website's "Download for Android" button sends people
+# (GET /download/ redirects here). Point it at each new beta build's APK:
+# one env var on Render, no code change. Defaults to beta build 6.
+BETA_APK_URL = env(
+    "BETA_APK_URL",
+    default="https://github.com/Stores237/spekooh/releases/download/beta-1.0.0-build6/spekooh-beta-1.0.0-build6.apk",
+)
 
 AUTH_USER_MODEL = "accounts.User"
 

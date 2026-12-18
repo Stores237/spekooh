@@ -623,6 +623,113 @@ def test_marketing_home_still_shows_announcements():
     assert "Exam season sale" in html
 
 
+# --- Website: download link, live counters, SEO basics, security headers ---
+
+_LOCMEM = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache", "LOCATION": "site-tests"}}
+
+
+@pytest.mark.django_db
+@override_settings(CACHES=_LOCMEM)
+def test_home_counters_show_real_submitted_and_published_counts():
+    from django.core.cache import cache
+
+    from apps.papers.factories import PaperSubmissionFactory
+    from apps.papers.models import PaperStatus
+
+    cache.clear()
+    PaperSubmissionFactory.create_batch(2, status=PaperStatus.PENDING_REVIEW)
+    PaperSubmissionFactory(status=PaperStatus.PUBLISHED)
+
+    html = Client().get("/").content.decode()
+    assert 'data-count="3"' in html
+    assert 'data-count="1"' in html
+
+
+@pytest.mark.django_db
+@override_settings(CACHES=_LOCMEM)
+def test_home_counters_are_cached_for_a_few_minutes():
+    from django.core.cache import cache
+
+    from apps.papers.factories import PaperSubmissionFactory
+
+    from .views import site_paper_stats
+
+    cache.clear()
+    assert site_paper_stats()["submitted"] == 0
+    PaperSubmissionFactory()
+    assert site_paper_stats()["submitted"] == 0  # cached
+    cache.clear()
+    assert site_paper_stats()["submitted"] == 1
+
+
+@override_settings(BETA_APK_URL="https://example.com/spekooh-beta.apk")
+def test_download_redirects_to_the_current_beta_apk():
+    response = Client().get("/download/")
+    assert response.status_code == 302
+    assert response["Location"] == "https://example.com/spekooh-beta.apk"
+
+
+@pytest.mark.django_db
+def test_home_download_buttons_use_the_stable_download_link():
+    html = Client().get("/").content.decode()
+    assert html.count('href="/download/"') >= 2
+
+
+def test_robots_sitemap_and_favicon_exist():
+    robots = Client().get("/robots.txt")
+    assert robots.status_code == 200
+    body = robots.content.decode()
+    assert "Disallow: /admin/" in body and "Sitemap: http://testserver/sitemap.xml" in body
+
+    sitemap = Client().get("/sitemap.xml").content.decode()
+    for path in ("/", "/legal/privacy-policy/", "/legal/terms-of-service/"):
+        assert f"<loc>http://testserver{path}</loc>" in sitemap
+
+    assert Client().get("/favicon.ico").status_code == 301
+
+
+@pytest.mark.django_db
+def test_link_previews_use_absolute_urls():
+    html = Client().get("/").content.decode()
+    assert '<link rel="canonical" href="http://testserver/">' in html
+    assert '<meta property="og:url" content="http://testserver/">' in html
+    assert '<meta property="og:image" content="http://testserver/static/core/site/og-image.jpg">' in html
+
+
+@pytest.mark.django_db
+def test_home_sends_a_strict_csp_and_its_inline_scripts_carry_the_nonce():
+    import re
+
+    response = Client().get("/")
+    policy = response["Content-Security-Policy"]
+    assert "default-src 'self'" in policy
+    assert "frame-ancestors 'none'" in policy
+    nonce = re.search(r"'nonce-([^']+)'", policy).group(1)
+    html = response.content.decode()
+    scripts = re.findall(r"<script[^>]*>", html)
+    assert scripts and all(f'nonce="{nonce}"' in tag for tag in scripts)
+    assert 'style="' not in html  # inline styles would be blocked
+
+
+@pytest.mark.parametrize("path", ["/legal/privacy-policy/", "/legal/terms-of-service/"])
+def test_legal_pages_send_the_csp_and_have_no_inline_styles(path):
+    response = Client().get(path)
+    assert "default-src 'self'" in response["Content-Security-Policy"]
+    assert 'style="' not in response.content.decode()
+
+
+def test_admin_and_api_are_left_without_the_site_csp():
+    assert "Content-Security-Policy" not in Client().get("/admin/login/")
+    assert "Content-Security-Policy" not in Client().get("/healthz/")
+
+
+def test_production_settings_turn_on_hsts():
+    from pathlib import Path
+
+    prod = (Path(__file__).resolve().parents[2] / "config" / "settings" / "prod.py").read_text()
+    assert "SECURE_HSTS_SECONDS = 31536000" in prod
+
+
 # --- feature status: what is really switched on (2026-09-28) ------------------
 
 

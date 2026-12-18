@@ -23,10 +23,14 @@ from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 from apps.accounts.views import staff_set_password_view
 from apps.core.views import (
     FeatureStatusView,
+    download_beta,
+    favicon,
     healthz,
     marketing_home,
     privacy_policy_page,
+    robots_txt,
     run_task,
+    sitemap_xml,
     terms_of_service_page,
 )
 from apps.pamphlets.views import redeem_page
@@ -35,6 +39,10 @@ urlpatterns = [
     # Public marketing site (2026-09-18) — was a bare redirect to
     # api/docs/; that's still reachable directly for API consumers.
     path('', marketing_home, name='marketing-home'),
+    path('download/', download_beta, name='download-beta'),
+    path('robots.txt', robots_txt, name='robots'),
+    path('sitemap.xml', sitemap_xml, name='sitemap'),
+    path('favicon.ico', favicon, name='favicon'),
     path('admin/', admin.site.urls),
     # Plain HTML, not under api/auth/ — same reasoning as redeem/<token>/
     # below: whoever opens this link isn't logged in yet, so it's not an

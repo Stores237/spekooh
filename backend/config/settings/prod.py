@@ -5,6 +5,10 @@ from .base import *
 DEBUG = False
 
 SECURE_SSL_REDIRECT = True
+# HSTS: browsers that have visited once refuse plain HTTP for a year, so a
+# network can't downgrade the connection. Not includeSubDomains/preload:
+# the host is a shared onrender.com subdomain; revisit on a custom domain.
+SECURE_HSTS_SECONDS = 31536000
 SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True
 

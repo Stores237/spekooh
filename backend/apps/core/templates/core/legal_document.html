@@ -1,17 +1,29 @@
-<!doctype html>
+{% load static %}<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>{{ title }} · Spekooh</title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title }} · Spekooh</title>
+  <meta name="description" content="{{ title }} for Spekooh, the past exam papers app for Cameroon.">
+  <meta name="theme-color" content="#F7F4EE">
+  <link rel="icon" href="{% static 'core/site/spekooh-icon-128.png' %}" type="image/png">
+  <link rel="stylesheet" href="{% static 'core/site/tokens.css' %}">
+  <link rel="stylesheet" href="{% static 'core/site/legal.css' %}">
 </head>
-<body style="font-family: -apple-system, BlinkMacSystemFont, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 20px; line-height: 1.6; color: #241A08;">
-  <h1 style="margin-bottom: 4px;">{{ title }}</h1>
-  <p style="color: #6B6155; font-size: 13px;">Last updated: {{ last_updated }}</p>
-  <p>{{ intro }}</p>
-  {% for heading, body in sections %}
-    <h2 style="font-size: 17px; margin-top: 32px;">{{ heading }}</h2>
-    <p style="white-space: pre-line;">{{ body }}</p>
-  {% endfor %}
+<body>
+  <header class="legal-header">
+    <a class="legal-brand" href="{% url 'marketing-home' %}"><img src="{% static 'core/site/spekooh-icon-128.png' %}" alt="" width="32" height="32">
+      Spekooh</a>
+  </header>
+  <main class="legal">
+    <h1>{{ title }}</h1>
+    <p class="updated">Last updated: {{ last_updated }}</p>
+    <p class="intro">{{ intro }}</p>
+    {% for heading, body in sections %}
+      <h2>{{ heading }}</h2>
+      <p class="body">{{ body }}</p>
+    {% endfor %}
+    <p class="back"><a href="{% url 'marketing-home' %}">&larr; Back to Spekooh</a></p>
+  </main>
 </body>
 </html>
