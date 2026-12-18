@@ -39,7 +39,11 @@ permissions:
 jobs:
   build:
     name: build (no codesign)
-    runs-on: macos-14
+    # macos-14 was retired: since 2026-12 every job asking for it is
+    # cancelled before starting ("The configuration
+    # 'macos-14-arm64-us-default' is not supported"), which failed this
+    # check on every app PR. macos-15 is the supported image with Xcode 16.
+    runs-on: macos-15
 
     defaults:
       run:
@@ -56,9 +60,11 @@ jobs:
       # GADAppOpenAd.h and friends). 16.2 is already installed on this
       # same runner image, just not selected by default -- this only
       # needs picking it, not a different runner.
+      # Pinned to the 16 line (see above for why 16+ is needed); 16.4 is
+      # on the macos-15 image.
       - uses: maxim-lobanov/setup-xcode@v1
         with:
-          xcode-version: "16.2"
+          xcode-version: "16.4"
 
       - uses: subosito/flutter-action@v2
         with:

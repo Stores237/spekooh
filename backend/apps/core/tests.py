@@ -595,6 +595,34 @@ def test_marketing_home_does_not_repeat_the_brand_name_or_rely_on_color_alone():
     assert 'class="inline-link"' in html
 
 
+@pytest.mark.django_db
+def test_marketing_home_ships_every_string_in_english_and_french():
+    """The FR/EN switch hides one language with CSS, so each translatable
+    string must carry both versions or switching leaves a gap."""
+    html = Client().get("/").content.decode()
+    assert html.count('class="t" lang="en"') == html.count('class="t" lang="fr"')
+    assert 'data-set-lang="fr"' in html and 'data-set-lang="en"' in html
+    assert 'html[data-lang="en"] .t[lang="fr"]' in _site_css()
+
+
+@pytest.mark.django_db
+def test_marketing_home_is_powered_by_stores_and_lists_the_sibling_projects():
+    html = Client().get("/").content.decode()
+    assert "Powered by" in html and "Propulsé par" in html
+    assert 'href="https://store-s.vercel.app/"' in html
+    for url in ("https://msg-staging.onrender.com/", "https://s-learn-beta.vercel.app/", "https://emergensis.vercel.app/"):
+        assert f'href="{url}"' in html
+
+
+@pytest.mark.django_db
+def test_marketing_home_still_shows_announcements():
+    from apps.promotions.models import Promotion
+
+    Promotion.objects.create(title="Exam season sale", subtitle="All guides", is_active=True)
+    html = Client().get("/").content.decode()
+    assert "Exam season sale" in html
+
+
 # --- feature status: what is really switched on (2026-09-28) ------------------
 
 
