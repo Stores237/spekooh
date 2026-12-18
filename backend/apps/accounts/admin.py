@@ -98,7 +98,7 @@ def _assignable_roles():
 class StaffAccountAddForm(forms.ModelForm):
     role = forms.ModelChoiceField(
         queryset=_assignable_roles(),
-        help_text="What this person will be able to do — see Staff Roles for what each one covers.",
+        help_text="What this person will be able to do. See Staff Roles for what each one covers.",
     )
 
     class Meta:
