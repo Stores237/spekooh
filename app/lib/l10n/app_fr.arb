@@ -596,7 +596,7 @@
   "mobileMoneyManualDial": "Composez",
   "mobileMoneyManualSendTo": "Envoyez à",
   "mobileMoneyManualAmount": "Montant",
-  "mobileMoneyWaitingNote": "Dès que nous voyons votre paiement, le contenu se débloque tout seul. Cela prend en général quelques minutes.",
+  "mobileMoneyWaitingNote": "Le contenu se débloque dès que notre équipe confirme votre paiement. Vous recevrez une notification, et cet écran se met à jour tout seul.",
   "mobileMoneyCheckButton": "J'ai payé, vérifier",
   "mobileMoneyStillWaiting": "Pas encore confirmé. Nous continuons à vérifier.",
   "mobileMoneyConfirmed": "Paiement confirmé. Débloqué !",

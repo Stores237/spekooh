@@ -1856,7 +1856,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mobileMoneyWaitingNote =>
-      'Once we see your payment, this unlocks by itself. It usually takes a few minutes.';
+      'It unlocks as soon as our team confirms your payment. You\'ll get a notification, and this screen updates by itself.';
 
   @override
   String get mobileMoneyCheckButton => 'I\'ve paid, check now';
