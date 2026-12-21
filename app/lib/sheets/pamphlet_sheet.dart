@@ -1,14 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../data/api_client.dart';
+import '../data/repositories/payments_repository.dart';
 import '../data/repositories/shop_repository.dart';
 import '../data/repository_locator.dart';
 import '../l10n/app_localizations.dart';
+import '../models/mobile_money.dart';
 import '../models/pamphlet.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_shadows.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_theme.dart';
 import '../widgets/auth_form_field.dart';
+import '../widgets/mobile_money_pay.dart';
 import '../widgets/payments_test_mode_notice.dart';
 import '../widgets/phone_number_field.dart';
 import '../widgets/spekooh_button.dart';
@@ -19,11 +23,14 @@ import '../theme/accent.dart';
 /// summary+pay, then a QR pickup ticket. Shown via
 /// `showModalBottomSheet(isScrollControlled: true, ...)`.
 class PamphletSheet extends StatefulWidget {
-  PamphletSheet({super.key, required this.pamphlet, ShopRepository? repository})
-      : repository = repository ?? RepositoryLocator.instance.shop;
+  PamphletSheet({super.key, required this.pamphlet, ShopRepository? repository, PaymentsRepository? paymentsRepository, this.ussdLauncher = launchUssdDialer})
+      : repository = repository ?? RepositoryLocator.instance.shop,
+        paymentsRepository = paymentsRepository ?? RepositoryLocator.instance.payments;
 
   final Pamphlet pamphlet;
   final ShopRepository repository;
+  final PaymentsRepository paymentsRepository;
+  final UssdLauncher ussdLauncher;
 
   @override
   State<PamphletSheet> createState() => _PamphletSheetState();
@@ -39,6 +46,54 @@ class _PamphletSheetState extends State<PamphletSheet> {
   final _deliveryAddressController = TextEditingController();
   int _quantity = 1;
   bool _isDelivery = false;
+
+  // Mobile money by USSD: off (instant test-mode payment) unless the server
+  // says otherwise. While a payment waits for staff, its panel replaces the
+  // order form.
+  MobileMoneyConfig _mobileMoney = MobileMoneyConfig.off;
+  MobileMoneyOperator? _operator;
+  MobileMoneyPayment? _pending;
+  String? _pendingMessage;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadMobileMoney();
+  }
+
+  Future<void> _loadMobileMoney() async {
+    try {
+      final config = await widget.paymentsRepository.getMobileMoneyConfig();
+      if (!mounted || !config.enabled) return;
+      setState(() => _mobileMoney = config);
+      final pending = await widget.paymentsRepository.findPendingBookletPayment(pamphletId: widget.pamphlet.id);
+      if (mounted && pending != null) setState(() => _pending ??= pending);
+    } catch (_) {
+      // Can't reach the server right now: _pay loads this again.
+    }
+  }
+
+  /// The chip the student tapped, else a guess from their number.
+  MobileMoneyOperator? _operatorFor(String phone) {
+    final available = _mobileMoney.options.map((o) => o.operator).toSet();
+    if (_operator != null && available.contains(_operator)) return _operator;
+    final guess = MobileMoneyOperator.guessFromPhone(phone);
+    if (guess != null && available.contains(guess)) return guess;
+    return available.length == 1 ? available.single : null;
+  }
+
+  void _onSettled(MobileMoneyPayment payment) {
+    final l10n = AppLocalizations.of(context)!;
+    setState(() {
+      _pending = null;
+      _pendingMessage = null;
+      if (payment.status == MobileMoneyStatus.success) {
+        _paid = true;
+      } else {
+        _error = l10n.mobileMoneyRejected(payment.failureReason);
+      }
+    });
+  }
 
   @override
   void dispose() {
@@ -70,25 +125,52 @@ class _PamphletSheetState extends State<PamphletSheet> {
       setState(() => _deliveryAddressError = l10n.pamphletDeliveryAddressRequired);
       return;
     }
+    final phone = _phoneController.text.trim();
     setState(() {
       _isPaying = true;
       _error = null;
       _deliveryAddressError = null;
     });
     try {
+      if (!_mobileMoney.enabled) {
+        // Opening the sheet may have missed this (slow or no network then).
+        final config = await widget.paymentsRepository.getMobileMoneyConfig();
+        if (!mounted) return;
+        setState(() => _mobileMoney = config);
+      }
+      final operator = _mobileMoney.enabled ? _operatorFor(phone) : null;
+      if (_mobileMoney.enabled && phone.isEmpty) {
+        // Staff match the payment to this number, so it can't be left out.
+        setState(() => _error = l10n.paywallEnterPhoneError);
+        return;
+      }
+      if (_mobileMoney.enabled && operator == null) {
+        setState(() => _error = l10n.mobileMoneyChooseOperator);
+        return;
+      }
       final result = await widget.repository.placeOrder(
         pamphletId: widget.pamphlet.id,
         isDelivery: _isDelivery,
-        phoneNumber: _phoneController.text.trim().isEmpty ? '000000000' : _phoneController.text.trim(),
+        phoneNumber: phone.isEmpty ? '000000000' : phone,
         quantity: _quantity,
         deliveryAddress: _isDelivery ? _deliveryAddressController.text.trim() : '',
+        operator: operator,
       );
+      if (!mounted) return;
+      final pending = result.pendingPayment;
+      if (pending != null) {
+        setState(() => _pending = pending);
+        if (canOpenUssdDialer && pending.ussdCode.isNotEmpty) await widget.ussdLauncher(pending.ussdCode);
+        return;
+      }
       setState(() {
         _qrToken = result.qrToken;
         _paid = true;
       });
-    } catch (_) {
-      if (mounted) setState(() => _error = l10n.paymentFailedGeneric);
+    } catch (e) {
+      // The server's own reason when it gave one; "check your connection"
+      // only when we never got an answer.
+      if (mounted) setState(() => _error = apiErrorDetail(e) ?? l10n.paymentFailedGeneric);
     } finally {
       if (mounted) setState(() => _isPaying = false);
     }
@@ -113,16 +195,45 @@ class _PamphletSheetState extends State<PamphletSheet> {
           children: [
             Container(width: 40, height: 4, decoration: BoxDecoration(color: AppColors.borderSubtle, borderRadius: BorderRadius.circular(2))),
             const SizedBox(height: AppSpacing.space4),
-            if (!_paid) ..._summary(l10n) else ..._ticket(l10n),
+            if (_paid) ..._ticket(l10n) else if (_pending != null) ..._waiting(l10n, _pending!) else ..._summary(l10n),
           ],
         ),
       ),
     );
   }
 
-  List<Widget> _summary(AppLocalizations l10n) {
+  List<Widget> _waiting(AppLocalizations l10n, MobileMoneyPayment payment) {
     return [
-      Row(
+      _header(l10n),
+      const SizedBox(height: AppSpacing.space4),
+      MobileMoneyPendingPanel(
+        key: ValueKey('booklet-payment-${payment.id}'),
+        payment: payment,
+        repository: widget.paymentsRepository,
+        onSettled: _onSettled,
+        launcher: widget.ussdLauncher,
+        waitingNote: l10n.mobileMoneyBookletWaitingNote,
+        onMessage: (message) => setState(() => _pendingMessage = message),
+      ),
+      if (_pendingMessage != null) ...[
+        const SizedBox(height: 8),
+        Text(_pendingMessage!, textAlign: TextAlign.center, style: TextStyle(fontFamily: plusJakartaSansFamily, fontSize: 12, color: AppColors.textSecondary)),
+      ],
+      const SizedBox(height: AppSpacing.space3),
+      SpekoohButton(
+        key: const ValueKey('booklet-change-order'),
+        variant: SpekoohButtonVariant.secondary,
+        onPressed: () => setState(() {
+          _pending = null;
+          _pendingMessage = null;
+        }),
+        child: Text(l10n.mobileMoneyChangeOrder),
+      ),
+    ];
+  }
+
+  Widget _header(AppLocalizations l10n) {
+    return Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(width: 56, height: 56, decoration: BoxDecoration(gradient: Accent.deepGradient, borderRadius: BorderRadius.circular(12))),
@@ -138,7 +249,12 @@ class _PamphletSheetState extends State<PamphletSheet> {
             ),
           ),
         ],
-      ),
+      );
+  }
+
+  List<Widget> _summary(AppLocalizations l10n) {
+    return [
+      _header(l10n),
       const SizedBox(height: AppSpacing.space4),
       Text(
         l10n.escrowExplanation,
@@ -219,6 +335,14 @@ class _PamphletSheetState extends State<PamphletSheet> {
       ),
       const SizedBox(height: AppSpacing.space4),
       const PaymentsTestModeNotice(),
+      if (_mobileMoney.enabled) ...[
+        MobileMoneyOperatorPicker(
+          options: _mobileMoney.options,
+          selected: _operator,
+          onSelected: (op) => setState(() => _operator = op),
+        ),
+        const SizedBox(height: AppSpacing.space3),
+      ],
       PhoneNumberField(controller: _phoneController, error: _error),
       const SizedBox(height: AppSpacing.space4),
       SizedBox(

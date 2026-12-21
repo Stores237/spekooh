@@ -56,6 +56,15 @@ class PaymentTransaction(TimeStampedModel):
     redeem_code_applied = models.ForeignKey(
         "credits.RedeemCode", on_delete=models.SET_NULL, null=True, blank=True, related_name="payment_transactions"
     )
+    # The same, for a booklet order. The PamphletOrder itself is only
+    # created on confirmation: that table is the escrow ledger, and a row in
+    # it means the money is really held.
+    pamphlet = models.ForeignKey(
+        "pamphlets.Pamphlet", on_delete=models.SET_NULL, null=True, blank=True, related_name="payment_transactions"
+    )
+    order_quantity = models.PositiveIntegerField(default=1)
+    order_is_delivery = models.BooleanField(default=False)
+    order_delivery_address = models.CharField(max_length=255, blank=True)
     reviewed_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,

@@ -1,12 +1,21 @@
 import 'dart:math';
 
+import '../../models/mobile_money.dart';
 import '../../models/pamphlet.dart';
 import '../mock/mock_pamphlets.dart';
 
 class PamphletOrderResult {
-  const PamphletOrderResult({required this.qrToken, required this.status});
-  final String qrToken;
+  const PamphletOrderResult({required String this.qrToken, required this.status}) : pendingPayment = null;
+
+  /// Mobile money: the student still has to pay by USSD, and the ticket is
+  /// only created once staff confirm the money arrived.
+  const PamphletOrderResult.pending(MobileMoneyPayment this.pendingPayment)
+      : qrToken = null,
+        status = 'PENDING';
+
+  final String? qrToken;
   final String status;
+  final MobileMoneyPayment? pendingPayment;
 }
 
 abstract class ShopRepository {
@@ -18,6 +27,7 @@ abstract class ShopRepository {
     required String phoneNumber,
     int quantity = 1,
     String deliveryAddress = '',
+    MobileMoneyOperator? operator,
   });
 
   /// The requesting student's own past orders, most recent first — backs
@@ -39,6 +49,7 @@ class MockShopRepository implements ShopRepository {
     required String phoneNumber,
     int quantity = 1,
     String deliveryAddress = '',
+    MobileMoneyOperator? operator,
   }) async {
     final token = 'mock-qr-${Random().nextInt(999999)}';
     return PamphletOrderResult(qrToken: token, status: 'QR_ISSUED');

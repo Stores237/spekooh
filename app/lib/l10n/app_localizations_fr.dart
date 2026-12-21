@@ -1893,6 +1893,13 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le contenu se débloque dès que notre équipe confirme votre paiement. Vous recevrez une notification, et cet écran se met à jour tout seul.';
 
   @override
+  String get mobileMoneyBookletWaitingNote =>
+      'Votre ticket de retrait est créé dès que notre équipe confirme votre paiement. Vous recevrez une notification, et cet écran se met à jour tout seul.';
+
+  @override
+  String get mobileMoneyChangeOrder => 'Modifier ma commande';
+
+  @override
   String get mobileMoneyCheckButton => 'J\'ai payé, vérifier';
 
   @override

@@ -42,6 +42,9 @@ abstract class PaymentsRepository {
   /// the paper picks it back up instead of asking to pay twice.
   /// [purpose] is 'PAPER_UNLOCK' or 'PAPER_DOWNLOAD'.
   Future<MobileMoneyPayment?> findPendingPayment({required int paperId, required String purpose});
+
+  /// Same, for a booklet order.
+  Future<MobileMoneyPayment?> findPendingBookletPayment({required int pamphletId});
 }
 
 class MockPaymentsRepository implements PaymentsRepository {
@@ -79,4 +82,10 @@ class MockPaymentsRepository implements PaymentsRepository {
   @override
   Future<MobileMoneyPayment?> findPendingPayment({required int paperId, required String purpose}) async =>
       pendingByPaper['$paperId/$purpose'];
+
+  /// What [findPendingBookletPayment] returns, keyed by pamphlet id.
+  final Map<int, MobileMoneyPayment> pendingByPamphlet = {};
+
+  @override
+  Future<MobileMoneyPayment?> findPendingBookletPayment({required int pamphletId}) async => pendingByPamphlet[pamphletId];
 }

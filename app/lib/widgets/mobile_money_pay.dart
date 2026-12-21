@@ -87,6 +87,8 @@ class MobileMoneyPendingPanel extends StatefulWidget {
     this.launcher = launchUssdDialer,
     this.showDialButton,
     this.pollInterval = const Duration(seconds: 15),
+    this.waitingNote,
+    this.onMessage,
   });
 
   final MobileMoneyPayment payment;
@@ -99,6 +101,13 @@ class MobileMoneyPendingPanel extends StatefulWidget {
   /// Defaults to [canOpenUssdDialer]; injectable for tests.
   final bool? showDialButton;
   final Duration pollInterval;
+
+  /// What happens once staff confirm. Defaults to the paper wording.
+  final String? waitingNote;
+
+  /// Where short messages go. Defaults to a SnackBar, which a bottom sheet
+  /// would hide behind itself, so sheets show them inline instead.
+  final ValueChanged<String>? onMessage;
 
   @override
   State<MobileMoneyPendingPanel> createState() => _MobileMoneyPendingPanelState();
@@ -132,7 +141,7 @@ class _MobileMoneyPendingPanelState extends State<MobileMoneyPendingPanel> {
         _timer?.cancel();
         widget.onSettled(latest);
       } else if (!silent) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context)!.mobileMoneyStillWaiting)));
+        _say(AppLocalizations.of(context)!.mobileMoneyStillWaiting);
       }
     } catch (_) {
       // A dropped connection just means we check again on the next tick.
@@ -141,16 +150,25 @@ class _MobileMoneyPendingPanelState extends State<MobileMoneyPendingPanel> {
     }
   }
 
+  void _say(String message) {
+    final onMessage = widget.onMessage;
+    if (onMessage != null) {
+      onMessage(message);
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    }
+  }
+
   Future<void> _dial() async {
     final opened = await widget.launcher(widget.payment.ussdCode);
     if (!opened && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context)!.mobileMoneyDialerFailed)));
+      _say(AppLocalizations.of(context)!.mobileMoneyDialerFailed);
     }
   }
 
   void _copy(String text) {
     Clipboard.setData(ClipboardData(text: text));
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context)!.copiedToClipboard)));
+    _say(AppLocalizations.of(context)!.copiedToClipboard);
   }
 
   @override
@@ -204,7 +222,7 @@ class _MobileMoneyPendingPanelState extends State<MobileMoneyPendingPanel> {
           _CopyRow(label: l10n.mobileMoneyManualSendTo, value: payment.payToNumber, onCopy: _copy),
           _CopyRow(label: l10n.mobileMoneyManualAmount, value: '${payment.amountFcfa} FCFA', onCopy: null),
           const SizedBox(height: 8),
-          Text(l10n.mobileMoneyWaitingNote, style: small),
+          Text(widget.waitingNote ?? l10n.mobileMoneyWaitingNote, style: small),
           const SizedBox(height: 8),
           SpekoohButton(
             key: const ValueKey('mm-check'),

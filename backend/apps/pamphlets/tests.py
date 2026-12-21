@@ -829,3 +829,104 @@ def test_featured_endpoint_includes_a_real_absolute_cover_image_url(api_client):
     response = api_client.get("/api/pamphlets/catalog/featured/")
     assert response.status_code == 200
     assert response.data["cover_image_url"].startswith("http")
+
+
+# --- Booklets paid by mobile money (USSD, confirmed by staff) -------------
+
+
+@pytest.fixture
+def mobile_money_on():
+    from apps.payments.models import MobileMoneySettings
+
+    row = MobileMoneySettings.load()
+    row.enabled = True
+    row.mtn_number = "670000001"
+    row.orange_number = "690000001"
+    row.save()
+    return row
+
+
+def _pay_for(pamphlet, user=None, **overrides):
+    details = {"is_delivery": False, "phone_number": "670123456", "operator": "MTN", **overrides}
+    return place_order(user=user or UserFactory(), pamphlet=pamphlet, **details)
+
+
+@pytest.mark.django_db
+def test_ordering_in_mobile_money_mode_returns_a_payment_to_dial_not_an_error(api_client, mobile_money_on):
+    """Owner-reported 2026-12-21: the booklet sheet said "Payment failed"."""
+    pamphlet = PamphletFactory(price_fcfa=1500)
+    api_client.force_authenticate(user=UserFactory())
+    response = api_client.post(
+        "/api/pamphlets/orders/place/",
+        {"pamphlet": pamphlet.id, "is_delivery": False, "phone_number": "690123456", "operator": "ORANGE"},
+        format="json",
+    )
+    assert response.status_code == 202
+    assert response.data["status"] == "PENDING"
+    assert response.data["ussd_code"] == "#150*1*1*690000001*1500#"
+    assert PamphletOrder.objects.count() == 0  # no ticket before the money is confirmed
+
+    listed = api_client.get(f"/api/payments/transactions/?status=PENDING&purpose=PAMPHLET_ORDER&pamphlet={pamphlet.id}")
+    assert [row["id"] for row in listed.data] == [response.data["id"]]
+    other = api_client.get(f"/api/payments/transactions/?status=PENDING&pamphlet={PamphletFactory().id}")
+    assert list(other.data) == []
+
+
+@pytest.mark.django_db
+def test_confirming_a_booklet_payment_creates_the_exact_order_once(mobile_money_on):
+    from apps.notifications.models import Notification
+    from apps.payments.services import confirm_mobile_money_payment
+
+    buyer = UserFactory()
+    pamphlet = PamphletFactory(price_fcfa=1500, delivery_fee_fcfa=500)
+    payment = _pay_for(pamphlet, buyer, quantity=2, is_delivery=True, delivery_address="Molyko")
+    pamphlet.price_fcfa = 9000  # a later price change must not touch what was paid
+    pamphlet.save()
+
+    confirm_mobile_money_payment(payment, reviewed_by=UserFactory())
+    confirm_mobile_money_payment(payment, reviewed_by=UserFactory())
+
+    order = PamphletOrder.objects.get()
+    assert (order.user, order.quantity, order.is_delivery, order.delivery_address) == (buyer, 2, True, "Molyko")
+    assert order.amount_paid == 3500
+    assert order.status == PamphletOrderStatus.QR_ISSUED and order.qr_token
+    assert [n.title for n in Notification.objects.filter(user=buyer)] == ["Your pickup ticket is ready"]
+
+
+@pytest.mark.django_db
+def test_paying_twice_for_the_same_booklet_order_reuses_the_payment(mobile_money_on):
+    buyer, pamphlet = UserFactory(), PamphletFactory()
+    first = _pay_for(pamphlet, buyer)
+    assert _pay_for(pamphlet, buyer).pk == first.pk
+    assert _pay_for(pamphlet, buyer, quantity=2).pk != first.pk
+    assert _pay_for(pamphlet, buyer, operator="ORANGE").pk != first.pk
+
+
+@pytest.mark.django_db
+def test_rejecting_a_booklet_payment_creates_no_order(mobile_money_on):
+    from apps.payments.services import reject_mobile_money_payment
+
+    rejected = reject_mobile_money_payment(_pay_for(PamphletFactory()), reviewed_by=UserFactory())
+    assert rejected.status == "FAILED"
+    assert PamphletOrder.objects.count() == 0
+
+
+@pytest.mark.django_db
+def test_an_old_app_ordering_a_booklet_is_told_to_update(api_client, mobile_money_on):
+    api_client.force_authenticate(user=UserFactory())
+    response = api_client.post(
+        "/api/pamphlets/orders/place/", {"pamphlet": PamphletFactory().id, "phone_number": "670123456"}, format="json"
+    )
+    assert response.status_code == 402
+    assert "Update Spekooh" in response.data["detail"]
+
+
+@pytest.mark.django_db
+def test_staff_see_what_was_bought_and_can_confirm_it_in_the_admin(mobile_money_on):
+    payment = _pay_for(PamphletFactory(title="Bio Pack"), quantity=3)
+    client = Client()
+    client.force_login(UserFactory(is_staff=True, is_superuser=True))
+    url = "/admin/payments/paymenttransaction/"
+    assert "Bio Pack x3 (pickup)" in client.get(url).content.decode()
+    client.post(url, {"action": "confirm_payments", "_selected_action": [payment.pk]})
+    assert PamphletOrder.objects.get().payment_transaction_id == payment.pk

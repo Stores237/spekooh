@@ -6,6 +6,7 @@ import 'package:spekooh/data/qr_vault_dismissed_tickets.dart';
 import 'package:spekooh/data/qr_vault_pin.dart';
 import 'package:spekooh/data/repositories/shop_repository.dart';
 import 'package:spekooh/data/token_storage.dart';
+import 'package:spekooh/models/mobile_money.dart';
 import 'package:spekooh/models/pamphlet.dart';
 import 'package:spekooh/screens/shop/qr_vault_screen.dart';
 
@@ -46,6 +47,7 @@ class _FakeShopRepository implements ShopRepository {
     required String phoneNumber,
     int quantity = 1,
     String deliveryAddress = '',
+    MobileMoneyOperator? operator,
   }) => throw UnimplementedError();
 }
 

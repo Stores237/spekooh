@@ -3344,6 +3344,18 @@ abstract class AppLocalizations {
   /// **'It unlocks as soon as our team confirms your payment. You\'ll get a notification, and this screen updates by itself.'**
   String get mobileMoneyWaitingNote;
 
+  /// No description provided for @mobileMoneyBookletWaitingNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Your pickup ticket is created as soon as our team confirms your payment. You\'ll get a notification, and this screen updates by itself.'**
+  String get mobileMoneyBookletWaitingNote;
+
+  /// No description provided for @mobileMoneyChangeOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Change my order'**
+  String get mobileMoneyChangeOrder;
+
   /// No description provided for @mobileMoneyCheckButton.
   ///
   /// In en, this message translates to:

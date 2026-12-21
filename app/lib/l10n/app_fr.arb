@@ -597,6 +597,8 @@
   "mobileMoneyManualSendTo": "Envoyez à",
   "mobileMoneyManualAmount": "Montant",
   "mobileMoneyWaitingNote": "Le contenu se débloque dès que notre équipe confirme votre paiement. Vous recevrez une notification, et cet écran se met à jour tout seul.",
+  "mobileMoneyBookletWaitingNote": "Votre ticket de retrait est créé dès que notre équipe confirme votre paiement. Vous recevrez une notification, et cet écran se met à jour tout seul.",
+  "mobileMoneyChangeOrder": "Modifier ma commande",
   "mobileMoneyCheckButton": "J'ai payé, vérifier",
   "mobileMoneyStillWaiting": "Pas encore confirmé. Nous continuons à vérifier.",
   "mobileMoneyConfirmed": "Paiement confirmé. Débloqué !",
