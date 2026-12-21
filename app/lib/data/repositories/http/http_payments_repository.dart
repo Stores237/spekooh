@@ -1,4 +1,5 @@
 import '../../../models/mobile_money.dart';
+import '../../../models/payment_record.dart';
 import '../../api_client.dart';
 import '../payments_repository.dart';
 
@@ -51,6 +52,17 @@ class HttpPaymentsRepository implements PaymentsRepository {
   @override
   Future<MobileMoneyPayment?> findPendingBookletPayment({required int pamphletId}) =>
       _firstPending('pamphlet=$pamphletId&purpose=PAMPHLET_ORDER');
+
+  @override
+  Future<List<PaymentRecord>> getPaymentHistory() async {
+    final rows = await _client.get('/payments/transactions/');
+    final list = rows is List ? rows : (rows as Map<String, dynamic>)['results'] as List? ?? const [];
+    return [for (final row in list) PaymentRecord.fromJson(row as Map<String, dynamic>)];
+  }
+
+  @override
+  Future<void> reportPaymentProblem(int paymentId, {required PaymentProblemReason reason, String message = ''}) =>
+      _client.post('/payments/transactions/$paymentId/report/', body: {'reason': reason.apiValue, 'message': message});
 
   Future<MobileMoneyPayment?> _firstPending(String filter) async {
     final rows = await _client.get('/payments/transactions/?status=PENDING&$filter');

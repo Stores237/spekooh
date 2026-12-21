@@ -17,6 +17,7 @@ class FlagCategory(models.TextChoices):
     PAMPHLET_EXPIRED = "PAMPHLET_EXPIRED", "Pamphlet ticket expired unredeemed"
     WITHDRAWAL_APPROVAL = "WITHDRAWAL_APPROVAL", "Instructor withdrawal needs KYC/payout approval"
     WEBHOOK_ANOMALY = "WEBHOOK_ANOMALY", "Instructor webhook contradicted local state"
+    PAYMENT_PROBLEM = "PAYMENT_PROBLEM", "Student reported a payment problem"
     OTHER = "OTHER", "Other"
 
 

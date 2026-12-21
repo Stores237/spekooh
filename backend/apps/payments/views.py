@@ -1,9 +1,14 @@
+from django.contrib.contenttypes.models import ContentType
+from django.db.models import CharField, OuterRef, Subquery
+from django.db.models.functions import Cast
 from drf_spectacular.utils import extend_schema
 from rest_framework import mixins, status, viewsets
+from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.accounts.permissions import IsAuthenticatedNotGuest
+from apps.admin_queue.models import AdminFlagQueue, FlagCategory
 from apps.papers.models import PaperSubmission
 
 from .models import (
@@ -19,6 +24,7 @@ from .serializers import (
     PaperDownloadUnlockSerializer,
     PaperUnlockSerializer,
     PaymentTransactionSerializer,
+    ReportProblemRequestSerializer,
     SubscribeRequestSerializer,
     SubscriptionSerializer,
     UnlockPaperDownloadRequestSerializer,
@@ -28,7 +34,9 @@ from .services import (
     MobileMoneyError,
     PaperDownloadUnlockError,
     PaperUnlockError,
+    PaymentProblemError,
     SubscriptionError,
+    report_payment_problem,
     subscribe,
     unlock_paper,
     unlock_paper_download,
@@ -46,7 +54,16 @@ class PaymentTransactionViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin
     def get_queryset(self):
         if getattr(self, "swagger_fake_view", False):
             return PaymentTransaction.objects.none()
-        qs = PaymentTransaction.objects.filter(user=self.request.user)
+        latest_problem = AdminFlagQueue.objects.filter(
+            content_type=ContentType.objects.get_for_model(PaymentTransaction),
+            object_id=Cast(OuterRef("pk"), CharField()),
+            category=FlagCategory.PAYMENT_PROBLEM,
+        ).order_by("-created_at")
+        qs = (
+            PaymentTransaction.objects.filter(user=self.request.user)
+            .select_related("pamphlet", "paper_submission__exam_type", "paper_submission__subject")
+            .annotate(latest_problem=Subquery(latest_problem.values("status")[:1]))
+        )
         params = self.request.query_params
         if params.get("status"):
             qs = qs.filter(status=params["status"])
@@ -57,6 +74,19 @@ class PaymentTransactionViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin
         if params.get("purpose"):
             qs = qs.filter(purpose=params["purpose"])
         return qs
+
+    @extend_schema(request=ReportProblemRequestSerializer, responses=PaymentTransactionSerializer)
+    @action(detail=True, methods=["post"])
+    def report(self, request, pk=None):
+        """The student says something went wrong with this payment."""
+        payment = self.get_object()
+        serializer = ReportProblemRequestSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        try:
+            report_payment_problem(payment, **serializer.validated_data)
+        except PaymentProblemError as exc:
+            return Response({"detail": exc.detail}, status=status.HTTP_409_CONFLICT)
+        return Response(self.get_serializer(self.get_object()).data, status=status.HTTP_201_CREATED)
 
 
 class MobileMoneyConfigView(APIView):

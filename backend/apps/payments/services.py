@@ -1,8 +1,12 @@
 import datetime
 
+from django.contrib.contenttypes.models import ContentType
+from django.db import models
 from django.db import transaction as db_transaction
 from django.utils import timezone
 
+from apps.admin_queue.models import AdminFlagQueue, FlagCategory, FlagStatus
+from apps.admin_queue.services import flag
 from apps.core.exceptions import SafeMessageError
 from apps.core.payment_provider import MockPaymentProvider, PaymentProvider
 from apps.credits.services import RedeemCodeError, award_referral_bonus, redeem_code
@@ -366,6 +370,7 @@ def confirm_mobile_money_payment(transaction: PaymentTransaction, *, reviewed_by
             user=transaction.user,
             title="Payment confirmed",
             body=f"We received your {transaction.amount_fcfa} FCFA. {transaction.paper_submission} is unlocked.",
+            link="payments",
         )
     return transaction
 
@@ -389,6 +394,60 @@ def reject_mobile_money_payment(
     notify(
         user=transaction.user,
         title="Payment not received",
-        body=f"{transaction.failure_reason} Contact support on WhatsApp if you did pay.",
+        body=f"{transaction.failure_reason} If you did pay, report a problem from Transaction history.",
+        link="payments",
     )
     return transaction
+
+
+# --- Problems reported by students ----------------------------------------
+
+
+class PaymentProblemError(SafeMessageError):
+    pass
+
+
+class PaymentProblemReason(models.TextChoices):
+    NOT_CONFIRMED = "NOT_CONFIRMED", "I sent the money but it isn't confirmed"
+    NOT_DELIVERED = "NOT_DELIVERED", "I paid but didn't get what I bought"
+    WRONG_AMOUNT = "WRONG_AMOUNT", "The amount is wrong"
+    OTHER = "OTHER", "Something else"
+
+
+def problem_flags_for(transaction: PaymentTransaction):
+    return AdminFlagQueue.objects.filter(
+        content_type=ContentType.objects.get_for_model(PaymentTransaction),
+        object_id=str(transaction.pk),
+        category=FlagCategory.PAYMENT_PROBLEM,
+    )
+
+
+def report_payment_problem(transaction: PaymentTransaction, *, reason: str, message: str = "") -> None:
+    """Puts the student's complaint in the same staff queue as every other
+    report. One open report per payment; once staff resolve it the student
+    can report again."""
+    with db_transaction.atomic():
+        # Locked so a double tap can't open two tickets.
+        transaction = PaymentTransaction.objects.select_for_update().get(pk=transaction.pk)
+        if problem_flags_for(transaction).exclude(status=FlagStatus.RESOLVED).exists():
+            raise PaymentProblemError("You've already reported this payment. Our team is looking into it.")
+        label = PaymentProblemReason(reason).label
+        flag(
+            subject=transaction,
+            category=FlagCategory.PAYMENT_PROBLEM,
+            reason=f"{label}{f': {message}' if message else ''}\n\n"
+            f"User #{transaction.user_id}, {transaction.amount_fcfa} FCFA, paid from {transaction.phone_number}, "
+            f"payment status when reported: {transaction.get_status_display()}",
+        )
+
+
+def notify_problem_resolved(transaction: PaymentTransaction) -> None:
+    from apps.notifications.services import notify
+
+    notify(
+        user=transaction.user,
+        title="We've looked into your payment problem",
+        body=f"Your report about the {transaction.amount_fcfa} FCFA payment has been handled. "
+        "If something is still wrong, report it again from Transaction history.",
+        link="payments",
+    )

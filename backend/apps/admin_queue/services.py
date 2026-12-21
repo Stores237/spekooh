@@ -1,4 +1,4 @@
-from .models import AdminFlagQueue
+from .models import AdminFlagQueue, FlagCategory
 
 
 def flag(*, subject, category: str, reason: str) -> AdminFlagQueue:
@@ -27,4 +27,8 @@ def resolve(flag_entry: AdminFlagQueue, *, resolved_by, notes: str = "") -> Admi
     flag_entry.resolved_at = timezone.now()
     flag_entry.resolution_notes = notes
     flag_entry.save(update_fields=["status", "resolved_by", "resolved_at", "resolution_notes", "updated_at"])
+    if flag_entry.category == FlagCategory.PAYMENT_PROBLEM and flag_entry.subject is not None:
+        from apps.payments.services import notify_problem_resolved
+
+        notify_problem_resolved(flag_entry.subject)
     return flag_entry

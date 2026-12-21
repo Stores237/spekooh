@@ -1,5 +1,7 @@
 from rest_framework import serializers
 
+from apps.admin_queue.models import FlagStatus
+
 from .models import (
     MobileMoneyOperator,
     MobileMoneySettings,
@@ -8,6 +10,7 @@ from .models import (
     PaymentTransaction,
     Subscription,
 )
+from .services import PaymentProblemReason, problem_flags_for
 
 
 class PaymentTransactionSerializer(serializers.ModelSerializer):
@@ -15,6 +18,11 @@ class PaymentTransactionSerializer(serializers.ModelSerializer):
     # what the app needs to open the dialer and show the manual fallback.
     pay_to_number = serializers.SerializerMethodField()
     ussd_code = serializers.SerializerMethodField()
+    # What was bought, for the student's payment history. Blank for a
+    # subscription, which the app names itself (in the student's language).
+    item_title = serializers.SerializerMethodField()
+    # "", "OPEN" (staff are looking at it) or "RESOLVED".
+    problem_status = serializers.SerializerMethodField()
 
     class Meta:
         model = PaymentTransaction
@@ -30,9 +38,27 @@ class PaymentTransactionSerializer(serializers.ModelSerializer):
             "pamphlet",
             "pay_to_number",
             "ussd_code",
+            "item_title",
+            "phone_number",
+            "problem_status",
             "created_at",
         ]
         read_only_fields = fields
+
+    def get_item_title(self, obj) -> str:
+        if obj.pamphlet:
+            return f"{obj.pamphlet.title} x{obj.order_quantity}" if obj.order_quantity > 1 else obj.pamphlet.title
+        return str(obj.paper_submission) if obj.paper_submission else ""
+
+    def get_problem_status(self, obj) -> str:
+        # Annotated by the history endpoint so a long list stays one query.
+        if hasattr(obj, "latest_problem"):
+            latest = obj.latest_problem
+        else:
+            latest = problem_flags_for(obj).order_by("-created_at").values_list("status", flat=True).first()
+        if latest is None:
+            return ""
+        return "RESOLVED" if latest == FlagStatus.RESOLVED else "OPEN"
 
     def _settings(self) -> MobileMoneySettings:
         cached = self.context.get("_mobile_money_settings")
@@ -99,3 +125,13 @@ class UnlockPaperDownloadRequestSerializer(serializers.Serializer):
     paper_submission = serializers.IntegerField()
     phone_number = serializers.CharField(max_length=20)
     operator = serializers.ChoiceField(choices=MobileMoneyOperator.choices, required=False)
+
+
+class ReportProblemRequestSerializer(serializers.Serializer):
+    reason = serializers.ChoiceField(choices=PaymentProblemReason.choices)
+    message = serializers.CharField(max_length=500, required=False, allow_blank=True, default="")
+
+    def validate(self, attrs):
+        if attrs["reason"] == PaymentProblemReason.OTHER and not attrs["message"].strip():
+            raise serializers.ValidationError({"message": "Tell us what went wrong."})
+        return attrs

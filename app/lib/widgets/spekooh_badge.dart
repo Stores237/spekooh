@@ -4,7 +4,7 @@ import '../theme/app_radii.dart';
 import '../theme/app_theme.dart';
 import '../theme/accent.dart';
 
-enum SpekoohBadgeTone { blue, amber, green, neutral, dark }
+enum SpekoohBadgeTone { blue, amber, green, red, neutral, dark }
 
 /// Uppercase pill label for metadata tags ("MOCK", "PAPER 2", "TRENDING").
 /// Ported from components/core/Badge.jsx.
@@ -28,6 +28,9 @@ class SpekoohBadge extends StatelessWidget {
       case SpekoohBadgeTone.green:
         bg = AppColors.green100;
         fg = AppColors.green600;
+      case SpekoohBadgeTone.red:
+        bg = AppColors.red100;
+        fg = AppColors.red500;
       case SpekoohBadgeTone.neutral:
         bg = AppColors.surfaceSunken;
         fg = AppColors.textSecondary;

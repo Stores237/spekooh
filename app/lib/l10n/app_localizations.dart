@@ -3380,6 +3380,216 @@ abstract class AppLocalizations {
   /// **'Payment not received: {reason}'**
   String mobileMoneyRejected(String reason);
 
+  /// No description provided for @transactionHistoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction history'**
+  String get transactionHistoryTitle;
+
+  /// No description provided for @transactionHistorySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check a payment or report a problem'**
+  String get transactionHistorySubtitle;
+
+  /// No description provided for @transactionHistoryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'You haven\'t made any payments yet.'**
+  String get transactionHistoryEmpty;
+
+  /// No description provided for @transactionHistoryLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t load your payments. Check your connection and try again.'**
+  String get transactionHistoryLoadError;
+
+  /// No description provided for @transactionHistoryRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get transactionHistoryRetry;
+
+  /// No description provided for @paymentStatusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get paymentStatusPending;
+
+  /// No description provided for @paymentStatusConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed'**
+  String get paymentStatusConfirmed;
+
+  /// No description provided for @paymentStatusRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get paymentStatusRejected;
+
+  /// No description provided for @paymentKindBooklet.
+  ///
+  /// In en, this message translates to:
+  /// **'Booklet'**
+  String get paymentKindBooklet;
+
+  /// No description provided for @paymentKindPro.
+  ///
+  /// In en, this message translates to:
+  /// **'Spekooh Pro'**
+  String get paymentKindPro;
+
+  /// No description provided for @paymentKindDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Paper download'**
+  String get paymentKindDownload;
+
+  /// No description provided for @paymentKindUnlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Paper unlock'**
+  String get paymentKindUnlock;
+
+  /// No description provided for @paymentDetailAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get paymentDetailAmount;
+
+  /// No description provided for @paymentDetailFor.
+  ///
+  /// In en, this message translates to:
+  /// **'For'**
+  String get paymentDetailFor;
+
+  /// No description provided for @paymentDetailDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get paymentDetailDate;
+
+  /// No description provided for @paymentDetailOperator.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid with'**
+  String get paymentDetailOperator;
+
+  /// No description provided for @paymentDetailPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Your number'**
+  String get paymentDetailPhone;
+
+  /// No description provided for @paymentDetailReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Reference'**
+  String get paymentDetailReference;
+
+  /// No description provided for @paymentDetailReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get paymentDetailReason;
+
+  /// No description provided for @paymentNowConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment confirmed.'**
+  String get paymentNowConfirmed;
+
+  /// No description provided for @paymentProblemButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Report a problem'**
+  String get paymentProblemButton;
+
+  /// No description provided for @paymentProblemQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'What went wrong with this payment?'**
+  String get paymentProblemQuestion;
+
+  /// No description provided for @paymentProblemNotConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'I sent the money but it isn\'t confirmed'**
+  String get paymentProblemNotConfirmed;
+
+  /// No description provided for @paymentProblemNotDelivered.
+  ///
+  /// In en, this message translates to:
+  /// **'I paid but didn\'t get what I bought'**
+  String get paymentProblemNotDelivered;
+
+  /// No description provided for @paymentProblemWrongAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'The amount is wrong'**
+  String get paymentProblemWrongAmount;
+
+  /// No description provided for @paymentProblemOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Something else'**
+  String get paymentProblemOther;
+
+  /// No description provided for @paymentProblemMessageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Details, e.g. the transaction ID in your SMS'**
+  String get paymentProblemMessageHint;
+
+  /// No description provided for @paymentProblemChooseReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose what went wrong.'**
+  String get paymentProblemChooseReason;
+
+  /// No description provided for @paymentProblemMessageRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us what went wrong.'**
+  String get paymentProblemMessageRequired;
+
+  /// No description provided for @paymentProblemSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send to our team'**
+  String get paymentProblemSend;
+
+  /// No description provided for @paymentProblemSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent. Our team will look into it and you\'ll get a notification.'**
+  String get paymentProblemSent;
+
+  /// No description provided for @paymentProblemSendError.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t send your report. Check your connection and try again.'**
+  String get paymentProblemSendError;
+
+  /// No description provided for @paymentProblemOpenShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Problem reported'**
+  String get paymentProblemOpenShort;
+
+  /// No description provided for @paymentProblemOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'You reported a problem. Our team is looking into it.'**
+  String get paymentProblemOpen;
+
+  /// No description provided for @paymentProblemResolved.
+  ///
+  /// In en, this message translates to:
+  /// **'Your last report was handled. Still wrong? You can report it again.'**
+  String get paymentProblemResolved;
+
   /// No description provided for @copiedToClipboard.
   ///
   /// In en, this message translates to:

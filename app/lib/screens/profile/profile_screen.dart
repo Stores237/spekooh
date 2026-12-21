@@ -20,6 +20,7 @@ import '../../theme/app_shadows.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/responsive.dart';
+import '../../widgets/icon_chip.dart';
 import '../../widgets/pro_badge.dart';
 import '../../widgets/spekooh_badge.dart';
 import '../../widgets/spekooh_button.dart';
@@ -31,7 +32,7 @@ import '../../theme/accent.dart';
 
 /// Ported from ui_kits/spekooh-app/ProfileScreen.jsx.
 class ProfileScreen extends StatefulWidget {
-  ProfileScreen({super.key, ProfileRepository? repository, this.onOpenSettings, this.onLogin, this.onOpenPaywall, this.onOpenQrVault})
+  ProfileScreen({super.key, ProfileRepository? repository, this.onOpenSettings, this.onLogin, this.onOpenPaywall, this.onOpenQrVault, this.onOpenPayments})
       : repository = repository ?? RepositoryLocator.instance.profile;
 
   final ProfileRepository repository;
@@ -48,6 +49,10 @@ class ProfileScreen extends StatefulWidget {
   /// 2026-09-16) — the second of two places it's reachable from, alongside
   /// Recent Shop Items on Home.
   final VoidCallback? onOpenQrVault;
+
+  /// Transaction history (owner request, 2026-12-21): its own row right under the
+  /// points and QR Vault cards, with the other money-related items.
+  final VoidCallback? onOpenPayments;
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
@@ -303,6 +308,33 @@ class _ProfileScreenState extends State<ProfileScreen> with RouteAware {
     );
   }
 
+  Widget _paymentsRow(AppLocalizations l10n) {
+    return GestureDetector(
+      key: const ValueKey('profile-transaction-history'),
+      onTap: widget.onOpenPayments,
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(color: AppColors.surfaceCard, borderRadius: BorderRadius.circular(18), boxShadow: AppShadows.card),
+        child: Row(
+          children: [
+            const IconChip(icon: LucideIcons.receipt, tint: IconChipTint.gold),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l10n.transactionHistoryTitle, style: TextStyle(fontFamily: plusJakartaSansFamily, fontWeight: FontWeight.w700, fontSize: 14, color: AppColors.textPrimary)),
+                  Text(l10n.transactionHistorySubtitle, style: TextStyle(fontFamily: plusJakartaSansFamily, fontSize: 12, color: AppColors.textSecondary)),
+                ],
+              ),
+            ),
+            const Icon(LucideIcons.chevronRight, size: 18, color: AppColors.textTertiary),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -435,6 +467,7 @@ class _ProfileScreenState extends State<ProfileScreen> with RouteAware {
                         ),
                       ),
                       const SizedBox(height: AppSpacing.space4),
+                      if (widget.onOpenPayments != null) _paymentsRow(l10n),
                       const SizedBox(height: AppSpacing.space4),
                       Container(
                         padding: const EdgeInsets.all(16),

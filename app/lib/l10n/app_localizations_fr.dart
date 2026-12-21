@@ -1915,6 +1915,122 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get transactionHistoryTitle => 'Historique des transactions';
+
+  @override
+  String get transactionHistorySubtitle =>
+      'Suivre un paiement ou signaler un problème';
+
+  @override
+  String get transactionHistoryEmpty =>
+      'Vous n\'avez encore fait aucun paiement.';
+
+  @override
+  String get transactionHistoryLoadError =>
+      'Impossible de charger vos paiements. Vérifiez votre connexion et réessayez.';
+
+  @override
+  String get transactionHistoryRetry => 'Réessayer';
+
+  @override
+  String get paymentStatusPending => 'En attente';
+
+  @override
+  String get paymentStatusConfirmed => 'Confirmé';
+
+  @override
+  String get paymentStatusRejected => 'Rejeté';
+
+  @override
+  String get paymentKindBooklet => 'Fascicule';
+
+  @override
+  String get paymentKindPro => 'Spekooh Pro';
+
+  @override
+  String get paymentKindDownload => 'Téléchargement d\'épreuve';
+
+  @override
+  String get paymentKindUnlock => 'Déblocage d\'épreuve';
+
+  @override
+  String get paymentDetailAmount => 'Montant';
+
+  @override
+  String get paymentDetailFor => 'Pour';
+
+  @override
+  String get paymentDetailDate => 'Date';
+
+  @override
+  String get paymentDetailOperator => 'Payé avec';
+
+  @override
+  String get paymentDetailPhone => 'Votre numéro';
+
+  @override
+  String get paymentDetailReference => 'Référence';
+
+  @override
+  String get paymentDetailReason => 'Motif';
+
+  @override
+  String get paymentNowConfirmed => 'Paiement confirmé.';
+
+  @override
+  String get paymentProblemButton => 'Signaler un problème';
+
+  @override
+  String get paymentProblemQuestion =>
+      'Quel est le problème avec ce paiement ?';
+
+  @override
+  String get paymentProblemNotConfirmed =>
+      'J\'ai envoyé l\'argent mais ce n\'est pas confirmé';
+
+  @override
+  String get paymentProblemNotDelivered =>
+      'J\'ai payé mais je n\'ai pas reçu mon achat';
+
+  @override
+  String get paymentProblemWrongAmount => 'Le montant est incorrect';
+
+  @override
+  String get paymentProblemOther => 'Autre chose';
+
+  @override
+  String get paymentProblemMessageHint =>
+      'Détails, ex. l\'ID de transaction dans votre SMS';
+
+  @override
+  String get paymentProblemChooseReason => 'Choisissez le problème.';
+
+  @override
+  String get paymentProblemMessageRequired => 'Dites-nous ce qui ne va pas.';
+
+  @override
+  String get paymentProblemSend => 'Envoyer à notre équipe';
+
+  @override
+  String get paymentProblemSent =>
+      'Envoyé. Notre équipe va vérifier et vous recevrez une notification.';
+
+  @override
+  String get paymentProblemSendError =>
+      'Impossible d\'envoyer votre signalement. Vérifiez votre connexion et réessayez.';
+
+  @override
+  String get paymentProblemOpenShort => 'Problème signalé';
+
+  @override
+  String get paymentProblemOpen =>
+      'Vous avez signalé un problème. Notre équipe s\'en occupe.';
+
+  @override
+  String get paymentProblemResolved =>
+      'Votre dernier signalement a été traité. Toujours un problème ? Vous pouvez le signaler à nouveau.';
+
+  @override
   String get copiedToClipboard => 'Copié';
 
   @override

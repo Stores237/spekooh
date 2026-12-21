@@ -1,4 +1,5 @@
 import '../../models/mobile_money.dart';
+import '../../models/payment_record.dart';
 
 class SubscriptionError implements Exception {
   SubscriptionError(this.message);
@@ -43,6 +44,13 @@ abstract class PaymentsRepository {
   /// [purpose] is 'PAPER_UNLOCK' or 'PAPER_DOWNLOAD'.
   Future<MobileMoneyPayment?> findPendingPayment({required int paperId, required String purpose});
 
+  /// Every payment this student has made, newest first.
+  Future<List<PaymentRecord>> getPaymentHistory();
+
+  /// Sends a complaint about a payment to staff. One open report per
+  /// payment: the server refuses a second until the first is resolved.
+  Future<void> reportPaymentProblem(int paymentId, {required PaymentProblemReason reason, String message = ''});
+
   /// Same, for a booklet order.
   Future<MobileMoneyPayment?> findPendingBookletPayment({required int pamphletId});
 }
@@ -82,6 +90,19 @@ class MockPaymentsRepository implements PaymentsRepository {
   @override
   Future<MobileMoneyPayment?> findPendingPayment({required int paperId, required String purpose}) async =>
       pendingByPaper['$paperId/$purpose'];
+
+  /// What [getPaymentHistory] returns.
+  List<PaymentRecord> history = [];
+
+  /// Every [reportPaymentProblem] call, in order.
+  final List<({int paymentId, PaymentProblemReason reason, String message})> reports = [];
+
+  @override
+  Future<List<PaymentRecord>> getPaymentHistory() async => history;
+
+  @override
+  Future<void> reportPaymentProblem(int paymentId, {required PaymentProblemReason reason, String message = ''}) async =>
+      reports.add((paymentId: paymentId, reason: reason, message: message));
 
   /// What [findPendingBookletPayment] returns, keyed by pamphlet id.
   final Map<int, MobileMoneyPayment> pendingByPamphlet = {};

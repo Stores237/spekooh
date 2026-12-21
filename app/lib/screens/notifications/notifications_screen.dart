@@ -12,7 +12,7 @@ import '../common/circular_back_button.dart';
 
 /// Ported from ui_kits/spekooh-app/NotificationsScreen.jsx.
 class NotificationsScreen extends StatefulWidget {
-  NotificationsScreen({super.key, NotificationsRepository? repository, this.onOpenQrVault})
+  NotificationsScreen({super.key, NotificationsRepository? repository, this.onOpenQrVault, this.onOpenPayments})
       : repository = repository ?? RepositoryLocator.instance.notifications;
 
   final NotificationsRepository repository;
@@ -22,6 +22,10 @@ class NotificationsScreen extends StatefulWidget {
   /// the repository, since the repository shouldn't need to know what any
   /// particular app screen does with a link.
   final ValueChanged<int>? onOpenQrVault;
+
+  /// A "payments" link: a payment was confirmed, rejected, or a reported
+  /// problem was handled.
+  final VoidCallback? onOpenPayments;
 
   @override
   State<NotificationsScreen> createState() => _NotificationsScreenState();
@@ -77,7 +81,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                         return GestureDetector(
                           onTap: n.link.startsWith('qr-vault/')
                               ? () => widget.onOpenQrVault?.call(int.parse(n.link.substring('qr-vault/'.length)))
-                              : null,
+                              : n.link == 'payments'
+                                  ? widget.onOpenPayments
+                                  : null,
                           child: Container(
                           padding: const EdgeInsets.all(14),
                           decoration: BoxDecoration(
