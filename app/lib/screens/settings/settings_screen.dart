@@ -279,7 +279,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         padding: const EdgeInsets.symmetric(vertical: 13),
         child: Row(
           children: [
-            const Icon(LucideIcons.globe),
+            const Icon(LucideIcons.languages),
             const SizedBox(width: 12),
             Expanded(child: Text(label, style: TextStyle(fontFamily: plusJakartaSansFamily, fontWeight: FontWeight.w700, fontSize: 14, color: AppColors.textPrimary))),
             if (active) const Icon(LucideIcons.check),

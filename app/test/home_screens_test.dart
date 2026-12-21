@@ -23,6 +23,7 @@ import 'package:spekooh/screens/notes/notes_screen.dart';
 import 'package:spekooh/main.dart';
 import 'package:spekooh/shell/root_shell.dart';
 import 'package:spekooh/widgets/heritage_pattern_strip.dart';
+import 'package:spekooh/widgets/notification_bell.dart';
 import 'package:spekooh/widgets/user_avatar.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -35,6 +36,24 @@ void main() {
     OfflineGuidesStore.debugSetInstance(OfflineGuidesStore());
     LocaleController.debugSetInstance(LocaleController(storage: InMemoryTokenStorage()));
     HouseAdVisibility.debugSetInstance(HouseAdVisibility(storage: InMemoryTokenStorage()));
+  });
+
+  testWidgets('the bell counter stays on a small screen even with a long student name', (tester) async {
+    tester.view.physicalSize = const Size(360, 740);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final original = RepositoryLocator.instance;
+    addTearDown(() => RepositoryLocator.debugSetInstance(original));
+    RepositoryLocator.debugSetInstance(buildMockRepositoryLocator(profile: _LongNameProfileRepository()));
+
+    await tester.pumpWidget(l10nTestApp(LoggedInHomeScreen()));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+
+    expect(find.text(_LongNameProfileRepository.name), findsOneWidget);
+    expect(tester.getRect(find.byType(NotificationBell)).right, lessThanOrEqualTo(360 - 16));
+    expect(tester.getRect(find.byKey(const Key('notificationBellCount'))).right, lessThanOrEqualTo(360));
+    tester.takeException(); // the test font is far wider than the real one, which overflows cards further down
   });
 
   testWidgets('HomeScreen (guest) shows an honest empty state when nothing is published yet', (tester) async {
@@ -443,4 +462,18 @@ void main() {
       expect(find.text('Introduction to Algorithms & Complexity'), findsOneWidget); // University
     });
   });
+}
+
+class _LongNameProfileRepository extends MockProfileRepository {
+  static const name = 'Marie-Claire Ngo Bassong Tchoumi';
+
+  @override
+  Future<SpekoohUser> getUser() async => const SpekoohUser(
+        name: name,
+        joinDate: '',
+        submissionsCount: 0,
+        quizzesCount: 0,
+        redeemCode: '',
+        redeemCodeSubtitle: '',
+      );
 }

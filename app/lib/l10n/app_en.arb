@@ -385,6 +385,8 @@
   "academicLevelFilterLabel": "Level",
   "notificationsTitle": "Notifications",
   "allCaughtUp": "All caught up",
+  "notificationsUnreadCount": "{count, plural, =1{1 unread notification} other{{count} unread notifications}}",
+  "@notificationsUnreadCount": {"placeholders": {"count": {"type": "int"}}},
 
   "adNotCompletedError": "Ad not completed. No view granted.",
   "adLoadError": "Could not load an ad: {error}",

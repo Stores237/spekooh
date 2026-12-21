@@ -985,6 +985,17 @@ class AppLocalizationsFr extends AppLocalizations {
   String get allCaughtUp => 'Tout est à jour';
 
   @override
+  String notificationsUnreadCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count notifications non lues',
+      one: '1 notification non lue',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get adNotCompletedError =>
       'Publicité non terminée. Aucune consultation accordée.';
 

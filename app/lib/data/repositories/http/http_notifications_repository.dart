@@ -53,5 +53,11 @@ class HttpNotificationsRepository implements NotificationsRepository {
   }
 
   @override
+  Future<int> getUnreadCount() async {
+    final row = await _client.get('/notifications/unread-count/') as Map<String, dynamic>;
+    return row['unread'] as int;
+  }
+
+  @override
   Future<void> markAllRead() => _client.post('/notifications/mark-all-read/');
 }

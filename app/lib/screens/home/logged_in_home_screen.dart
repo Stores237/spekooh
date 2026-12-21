@@ -26,6 +26,7 @@ import '../../widgets/heritage_pattern_strip.dart';
 import '../../widgets/house_ad_card.dart';
 import '../../widgets/featured_pamphlet_card.dart';
 import '../../widgets/icon_chip.dart';
+import '../../widgets/notification_bell.dart';
 import '../../widgets/pickup_ready_banner.dart';
 import '../../widgets/spekooh_button.dart';
 import '../../widgets/user_avatar.dart';
@@ -130,7 +131,9 @@ class LoggedInHomeScreen extends StatelessWidget {
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                GestureDetector(
+                                // A long name shortens instead of pushing the
+                                // bell and its counter off a small screen.
+                                Expanded(child: GestureDetector(
                                   onTap: onOpenProfile,
                                   child: Row(
                                     children: [
@@ -142,16 +145,17 @@ class LoggedInHomeScreen extends StatelessWidget {
                                       // checking avatarUrl at all.
                                       UserAvatar(name: user?.name ?? '', avatarUrl: user?.avatarUrl, size: 38),
                                       const SizedBox(width: 10),
-                                      Column(
+                                      Flexible(child: Column(
                                         crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
-                                          Text(_greeting(l10n), style: TextStyle(color: AppColors.textOnDarkMuted, fontSize: 12)),
-                                          Text(user?.name ?? '…', style: TextStyle(fontFamily: plusJakartaSansFamily, fontWeight: FontWeight.w800, fontSize: 15, color: AppColors.white)),
+                                          Text(_greeting(l10n), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: AppColors.textOnDarkMuted, fontSize: 12)),
+                                          Text(user?.name ?? '…', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: plusJakartaSansFamily, fontWeight: FontWeight.w800, fontSize: 15, color: AppColors.white)),
                                         ],
-                                      ),
+                                      )),
                                     ],
                                   ),
-                                ),
+                                )),
+                                const SizedBox(width: 8),
                                 Row(
                                   children: [
                                     Container(
@@ -167,7 +171,7 @@ class LoggedInHomeScreen extends StatelessWidget {
                                     const SizedBox(width: 8),
                                     _darkIconButton(LucideIcons.settings, onOpenSettings),
                                     const SizedBox(width: 8),
-                                    _darkIconButton(LucideIcons.bell, onOpenNotifications),
+                                    NotificationBell(repository: notificationsRepository, onTap: onOpenNotifications),
                                   ],
                                 ),
                               ],

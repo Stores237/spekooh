@@ -215,3 +215,19 @@ def test_notify_sms_true_still_creates_the_in_app_notification_even_when_twilio_
         notification = notify(user=user, title="Paper approved", body="Your submission is live.", sms=True)
 
     assert Notification.objects.filter(pk=notification.pk).exists()
+
+
+@pytest.mark.django_db
+def test_unread_count_is_only_my_own_unread_and_drops_to_zero_once_read():
+    user = UserFactory()
+    NotificationFactory.create_batch(2, user=user, is_read=False)
+    NotificationFactory(user=user, is_read=True)
+    NotificationFactory(is_read=False)  # someone else's
+
+    client = APIClient()
+    assert client.get("/api/notifications/unread-count/").status_code == 401
+
+    client.force_authenticate(user)
+    assert client.get("/api/notifications/unread-count/").json() == {"unread": 2}
+    client.post("/api/notifications/mark-all-read/")
+    assert client.get("/api/notifications/unread-count/").json() == {"unread": 0}
