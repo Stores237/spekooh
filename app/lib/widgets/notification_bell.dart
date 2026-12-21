@@ -8,21 +8,25 @@ import '../l10n/app_localizations.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 
-/// The Home header's bell, with a red counter while there are unread
+/// The bell on Home and Forum, with a red counter while there are unread
 /// notifications (owner request, 2026-12-21).
 ///
-/// The app has no push messages, so the count is asked for when Home opens,
-/// whenever Home is the visible screen again (e.g. back from Notifications,
-/// which marks everything read), when the app returns to the foreground, and
-/// every [refreshInterval] while Home is showing. A failed check keeps the
+/// The app has no push messages, so the count is asked for when its screen or
+/// tab opens or is shown again (e.g. back from Notifications, which marks
+/// everything read), when the app returns to the foreground, and every
+/// [refreshInterval] while it is showing. The tab behind it stays built, so a
+/// bell on a hidden tab must not keep asking. A failed check keeps the
 /// last known count.
 class NotificationBell extends StatefulWidget {
-  const NotificationBell({super.key, required this.repository, this.onTap});
+  const NotificationBell({super.key, required this.repository, this.onTap, this.onLight = false});
 
   static const refreshInterval = Duration(minutes: 1);
 
   final NotificationsRepository repository;
   final VoidCallback? onTap;
+
+  /// For a light screen background (Forum) rather than Home's dark header.
+  final bool onLight;
 
   @override
   State<NotificationBell> createState() => _NotificationBellState();
@@ -54,9 +58,9 @@ class _NotificationBellState extends State<NotificationBell> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    // Depends on the route, so this runs again when a screen or sheet opens
-    // over Home and when it closes.
-    final visible = ModalRoute.of(context)?.isCurrent ?? true;
+    // Depends on the route and on the bottom tab, so this runs again when a
+    // screen or sheet opens over this one or closes, and when tabs change.
+    final visible = (ModalRoute.of(context)?.isCurrent ?? true) & Visibility.of(context);
     if (visible == _screenVisible) return;
     _screenVisible = visible;
     _update();
@@ -104,9 +108,13 @@ class _NotificationBellState extends State<NotificationBell> {
             Container(
               width: 32,
               height: 32,
-              decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withValues(alpha: 0.12)),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: widget.onLight ? AppColors.white : Colors.white.withValues(alpha: 0.12),
+                border: widget.onLight ? Border.all(color: AppColors.borderSubtle) : null,
+              ),
               alignment: Alignment.center,
-              child: const Icon(LucideIcons.bell, size: 15, color: AppColors.white),
+              child: Icon(LucideIcons.bell, size: 15, color: widget.onLight ? AppColors.textPrimary : AppColors.white),
             ),
             if (_unread > 0)
               Positioned(
@@ -121,7 +129,7 @@ class _NotificationBellState extends State<NotificationBell> {
                   decoration: BoxDecoration(
                     color: AppColors.flameInferno,
                     borderRadius: BorderRadius.circular(999),
-                    border: Border.all(color: AppColors.ink900, width: 1.5),
+                    border: Border.all(color: widget.onLight ? AppColors.surfaceBg : AppColors.ink900, width: 1.5),
                   ),
                   child: Text(
                     _unread > 9 ? '9+' : '$_unread',

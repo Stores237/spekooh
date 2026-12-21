@@ -137,13 +137,15 @@ void main() {
   });
 
   testWidgets('Quizzes: daily challenge shows a real computed reset countdown, not a hardcoded one', (tester) async {
+    // A fixed clock: against the real one, the check below failed whenever
+    // the suite ran at 16:37, when 7h 23m is the right answer.
+    QuizzesScreen.debugNow = () => DateTime(2026, 9, 8, 20, 30);
     final repo = MockQuizzesRepository();
     await tester.pumpWidget(l10nTestApp(QuizzesScreen(repository: repo)));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
 
-    expect(find.textContaining('Resets in'), findsOneWidget);
-    expect(find.text('Resets in 7h 23m'), findsNothing); // the old hardcoded literal
+    expect(find.text('Resets in 3h 30m'), findsOneWidget);
   });
 
   testWidgets('Quizzes: the reset countdown actually ticks down live, not just correct-once-per-build', (tester) async {
