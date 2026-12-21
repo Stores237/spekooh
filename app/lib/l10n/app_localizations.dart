@@ -1808,6 +1808,12 @@ abstract class AppLocalizations {
   /// **'All caught up'**
   String get allCaughtUp;
 
+  /// No description provided for @notificationsUnreadCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 unread notification} other{{count} unread notifications}}'**
+  String notificationsUnreadCount(int count);
+
   /// No description provided for @adNotCompletedError.
   ///
   /// In en, this message translates to:

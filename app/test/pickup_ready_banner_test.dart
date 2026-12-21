@@ -18,6 +18,9 @@ class _FakeNotifications implements NotificationsRepository {
   Future<List<NotificationItem>> getNotifications() => Future.value(items);
 
   @override
+  Future<int> getUnreadCount() async => items.where((i) => !i.isRead).length;
+
+  @override
   Future<void> markAllRead() async {}
 }
 

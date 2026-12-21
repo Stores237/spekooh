@@ -133,13 +133,13 @@ class _WidgetGalleryScreenState extends State<WidgetGalleryScreen> {
                 child: Column(
                   children: [
                     ListItemRow(
-                      icon: const IconChip(icon: LucideIcons.globe, tint: IconChipTint.blue),
+                      icon: const IconChip(icon: LucideIcons.languages, tint: IconChipTint.blue),
                       title: 'English',
                       trailing: const Icon(LucideIcons.check, size: 18),
                     ),
                     const Divider(height: 1),
                     ListItemRow(
-                      icon: const IconChip(icon: LucideIcons.globe, tint: IconChipTint.blue),
+                      icon: const IconChip(icon: LucideIcons.languages, tint: IconChipTint.blue),
                       title: 'Français',
                     ),
                   ],

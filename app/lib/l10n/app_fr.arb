@@ -306,6 +306,7 @@
   "academicLevelFilterLabel": "Niveau",
   "notificationsTitle": "Notifications",
   "allCaughtUp": "Tout est à jour",
+  "notificationsUnreadCount": "{count, plural, =1{1 notification non lue} other{{count} notifications non lues}}",
 
   "adNotCompletedError": "Publicité non terminée. Aucune consultation accordée.",
   "adLoadError": "Impossible de charger la publicité : {error}",

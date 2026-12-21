@@ -7,7 +7,7 @@ from rest_framework.views import APIView
 from apps.accounts.permissions import IsAuthenticatedNotGuest
 
 from .models import Notification
-from .serializers import NotificationSerializer
+from .serializers import NotificationSerializer, UnreadCountSerializer
 
 
 class NotificationViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
@@ -25,6 +25,17 @@ class NotificationViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
         notification.is_read = True
         notification.save(update_fields=["is_read", "updated_at"])
         return Response(NotificationSerializer(notification).data)
+
+
+class UnreadCountView(APIView):
+    """Only the number, for the counter on the app's bell: it is asked for
+    about once a minute, so it must not cost the student the whole list."""
+
+    permission_classes = [IsAuthenticatedNotGuest]
+
+    @extend_schema(responses=UnreadCountSerializer)
+    def get(self, request):
+        return Response({"unread": Notification.objects.filter(user=request.user, is_read=False).count()})
 
 
 class MarkAllReadView(APIView):

@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:spekooh/data/auth_session.dart';
 import 'package:spekooh/data/locale_controller.dart';
 import 'package:spekooh/data/repositories/profile_repository.dart';
@@ -29,6 +30,7 @@ void main() {
 
     expect(find.text('Paramètres'), findsOneWidget);
     expect(find.text('LANGUE'), findsOneWidget); // _sectionLabel uppercases it
+    expect(find.byIcon(LucideIcons.languages), findsNWidgets(2)); // one per language, not a globe
     expect(find.text('Settings'), findsNothing);
   });
 
