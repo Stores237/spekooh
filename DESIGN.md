@@ -117,6 +117,7 @@ The admin wears the same brand: site title "Spekooh Admin", subheader "Review an
 - **One catalogue.** `backend/apps/core/admin_catalog.py` holds every page's category, plain name, icon and one-line description; the sidebar, home page, list headers and search all read it. A new admin model goes there (a test fails otherwise).
 - **One colour per category**, from the app's accent palette (`tint` behind icons, `strong` for icons and bars; `light` shades on dark), defined in `admin-theme.css`: Review queue coral, Exam papers blue, Notes & quizzes mauve, Payments green, Bookshop orange, Instructors teal, Students & community indigo, Points & discounts rose, App settings ink, Team & access gold. Colour never stands alone: always with the icon and name. Icons are Material Symbols Outlined.
 - **Analysis dashboards** (`/admin/insights/<category>/`, `admin_insights.py`): figures compared with the period before, columns over time, ranked bars. One measure per chart, in the category's colour, with a "Show the numbers" table. Figures are counted from real data; simulated payments are left out of money and the page says so. A figure from a page the person can't open is not queried.
+- **Team chart** (`/admin/team/` and the home page, `admin_team.py`): Owner on top, one branch per staff role, people under it. Drawn from the staff accounts, refreshed every 15 seconds while open. Only for those who manage staff (Owner, IT Helpdesk). Roles borrow category colours: Reviewer blue, Support green, Integration Ops orange, IT Helpdesk indigo, no role coral.
 
 ## Working on UI
 
@@ -146,6 +147,7 @@ The admin wears the same brand: site title "Spekooh Admin", subheader "Review an
 | 2026-09-29 | Android adaptive launcher icon added (Play Store requires one). Background layer color `#F5E0B2`, sampled from the corners of the existing app icon's gradient — Android's adaptive background must be a flat color, not a gradient bitmap. Foreground reuses the existing maskable PWA icon (`web/icons/Icon-maskable-512.png`) as-is. Launcher label also capitalized to `Spekooh` (was lowercase). |
 | 2026-09-29 | Summary notes' Subject and Academic level are picked from the app's own taxonomy (the `Subject`/`ExamCategory` tables every other screen already uses), not typed free text. Subject keeps a '+' to add a missing one; Academic level doesn't — the six categories are already a complete, fixed set. Summary text is compulsory: a note with nothing to read can no longer be saved. |
 | 2026-12-21 | Admin reorganised into ten colour-coded categories with plain names, icons and descriptions; new home page (needs attention, key figures, all pages) and an analysis dashboard for seven of the categories. Same palette and font; admin cards use an 18px radius and one soft shadow. |
+| 2026-12-21 | Team chart added to the admin: branches coloured by role, connector lines `#C2B294` (light) and `#85745D` (dark), a coral "No role yet" branch so nobody is forgotten. |
 
 ## Known gaps
 

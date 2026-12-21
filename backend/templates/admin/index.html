@@ -3,7 +3,7 @@
 
 {% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title|default:_('Django site admin') }}{% endblock %}
 {% block branding %}{% include "unfold/helpers/site_branding.html" %}{% endblock %}
-{% block extrahead %}{{ block.super }}<script src="{% static 'core/admin-charts.js' %}" defer></script>{% endblock %}
+{% block extrahead %}{{ block.super }}<script src="{% static 'core/admin-charts.js' %}" defer></script><script src="{% static 'core/admin-team.js' %}" defer></script>{% endblock %}
 
 {% block content %}
 {% with d=spekooh_dashboard %}
@@ -41,6 +41,14 @@
         {% include "core/admin/period.html" with periods=d.periods period=d.period %}
     </div>
     {% include "core/admin/board.html" with board=d.board test_payments=d.test_payments %}
+    {% endif %}
+
+    {% if d.team %}
+    <div class="sp-title-row">
+        <h2 class="sp-title">Team chart</h2>
+        <a href="{% url 'admin:team' %}" class="sp-chip"><span class="material-symbols-outlined">lan</span>Open full page</a>
+    </div>
+    {% include "core/admin/team_live.html" with team=d.team %}
     {% endif %}
 
     {% if d.sections %}

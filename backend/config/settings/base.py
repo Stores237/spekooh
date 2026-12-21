@@ -561,6 +561,7 @@ UNFOLD = {
     },
     "SITE_VIEWS": [
         ("insights/<slug:section>/", "insights", "apps.core.admin_insights.InsightsView"),
+        ("team/", "team", "apps.core.admin_team.TeamChartView"),
     ],
     "STYLES": [
         lambda request: f"/{STATIC_URL}core/admin-theme.css",

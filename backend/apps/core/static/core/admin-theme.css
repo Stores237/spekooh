@@ -184,3 +184,49 @@ a.sp-card:hover, .sp-link:hover { box-shadow: 0 0 0 1.5px var(--sp-strong); }
   .sp-tabs a { flex: none; }
   .sp-find, .sp-find input { width: 100%; }
 }
+
+/* Team chart. A tree across when there is room, a list down when not. */
+.sp [data-sp-team] { container-type: inline-size; }
+.sp-org-live { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
+.sp-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--sp-good); }
+.is-offline .sp-dot { background: var(--sp-bad); }
+.sp-org { display: flex; flex-direction: column; }
+.sp-org-node { background: var(--sp-surface); border: 1px solid var(--sp-line); border-top: 4px solid var(--sp-strong); border-radius: 14px; padding: 12px; }
+.sp-org-node header { display: flex; align-items: start; gap: 10px; margin-bottom: 6px; }
+.sp-org-node header p { font-size: 12px; line-height: 1.35; }
+.sp-org-count { display: inline-block; min-width: 20px; padding: 0 6px; border-radius: 999px; font-size: 11px; line-height: 18px; text-align: center; background: var(--sp-tint); }
+.sp-person { display: flex; align-items: center; gap: 9px; padding: 6px; border-radius: 10px; }
+a.sp-person:hover { background: var(--sp-tint); }
+.sp-person > span:last-child { min-width: 0; }
+.sp-person b { display: block; font-size: 13px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.sp-person small { display: block; font-size: 11px; line-height: 1.3; }
+.sp-avatar { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; font-size: 11px; font-weight: 800; background: var(--sp-tint); color: var(--sp-ink); }
+.sp-person.is-new { background: var(--sp-tint); box-shadow: inset 0 0 0 1.5px var(--sp-strong); }
+.sp .sp-org-empty { padding: 6px; font-size: 12px; }
+.sp .sp-org-add { display: flex; align-items: center; gap: 6px; margin-top: 4px; padding: 6px; font-size: 12px; font-weight: 700; }
+.sp-org-add .material-symbols-outlined { font-size: 17px; color: var(--sp-strong); }
+.sp-org-add:hover { text-decoration: underline; }
+.sp .sp-org-hidden { margin-top: 12px; font-size: 12px; }
+.sp-org-row { position: relative; display: flex; flex-direction: column; gap: 12px; padding: 12px 0 0 22px; }
+.sp-org-row > li { position: relative; }
+.sp-org-row > li::before { content: ""; position: absolute; left: -12px; top: 28px; width: 12px; border-top: 2px solid var(--sp-org-line); }
+.sp-org-row > li::after { content: ""; position: absolute; left: -12px; top: -12px; bottom: -12px; border-left: 2px solid var(--sp-org-line); }
+.sp-org-row > li:last-child::after { bottom: auto; height: 42px; }
+.sp-org { --sp-org-line: #C2B294; }
+.dark .sp-org { --sp-org-line: #85745D; }
+@container (min-width: 880px) {
+  .sp-org { overflow-x: auto; padding-bottom: 4px; }
+  .sp-org-top { align-self: center; width: 250px; }
+  .sp-org-row { flex-direction: row; justify-content: center; gap: 0; min-width: max-content; padding: 20px 0 0; }
+  /* The trunk down from the Owner, then a rail across to every branch. */
+  .sp-org-row::before { content: ""; position: absolute; top: 0; left: 50%; height: 20px; border-left: 2px solid var(--sp-org-line); }
+  .sp-org-row > li { flex: 1 1 0; width: 0; min-width: 175px; padding: 20px 6px 0; }
+  .sp-org-row > li::before { left: 50%; top: 0; width: 0; height: 20px; border-top: 0; border-left: 2px solid var(--sp-org-line); }
+  .sp-org-row > li::after { left: 0; right: 0; top: 0; bottom: auto; border-left: 0; border-top: 2px solid var(--sp-org-line); }
+  .sp-org-row > li:first-child::after { left: 50%; }
+  .sp-org-row > li:last-child::after { right: 50%; height: auto; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sp-person.is-new { animation: sp-arrive .5s ease-out; }
+  @keyframes sp-arrive { from { transform: translateY(-6px); opacity: 0; } }
+}
