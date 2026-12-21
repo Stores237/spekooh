@@ -1881,6 +1881,120 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get transactionHistoryTitle => 'Transaction history';
+
+  @override
+  String get transactionHistorySubtitle =>
+      'Check a payment or report a problem';
+
+  @override
+  String get transactionHistoryEmpty => 'You haven\'t made any payments yet.';
+
+  @override
+  String get transactionHistoryLoadError =>
+      'We couldn\'t load your payments. Check your connection and try again.';
+
+  @override
+  String get transactionHistoryRetry => 'Try again';
+
+  @override
+  String get paymentStatusPending => 'Pending';
+
+  @override
+  String get paymentStatusConfirmed => 'Confirmed';
+
+  @override
+  String get paymentStatusRejected => 'Rejected';
+
+  @override
+  String get paymentKindBooklet => 'Booklet';
+
+  @override
+  String get paymentKindPro => 'Spekooh Pro';
+
+  @override
+  String get paymentKindDownload => 'Paper download';
+
+  @override
+  String get paymentKindUnlock => 'Paper unlock';
+
+  @override
+  String get paymentDetailAmount => 'Amount';
+
+  @override
+  String get paymentDetailFor => 'For';
+
+  @override
+  String get paymentDetailDate => 'Date';
+
+  @override
+  String get paymentDetailOperator => 'Paid with';
+
+  @override
+  String get paymentDetailPhone => 'Your number';
+
+  @override
+  String get paymentDetailReference => 'Reference';
+
+  @override
+  String get paymentDetailReason => 'Reason';
+
+  @override
+  String get paymentNowConfirmed => 'Payment confirmed.';
+
+  @override
+  String get paymentProblemButton => 'Report a problem';
+
+  @override
+  String get paymentProblemQuestion => 'What went wrong with this payment?';
+
+  @override
+  String get paymentProblemNotConfirmed =>
+      'I sent the money but it isn\'t confirmed';
+
+  @override
+  String get paymentProblemNotDelivered =>
+      'I paid but didn\'t get what I bought';
+
+  @override
+  String get paymentProblemWrongAmount => 'The amount is wrong';
+
+  @override
+  String get paymentProblemOther => 'Something else';
+
+  @override
+  String get paymentProblemMessageHint =>
+      'Details, e.g. the transaction ID in your SMS';
+
+  @override
+  String get paymentProblemChooseReason => 'Choose what went wrong.';
+
+  @override
+  String get paymentProblemMessageRequired => 'Tell us what went wrong.';
+
+  @override
+  String get paymentProblemSend => 'Send to our team';
+
+  @override
+  String get paymentProblemSent =>
+      'Sent. Our team will look into it and you\'ll get a notification.';
+
+  @override
+  String get paymentProblemSendError =>
+      'We couldn\'t send your report. Check your connection and try again.';
+
+  @override
+  String get paymentProblemOpenShort => 'Problem reported';
+
+  @override
+  String get paymentProblemOpen =>
+      'You reported a problem. Our team is looking into it.';
+
+  @override
+  String get paymentProblemResolved =>
+      'Your last report was handled. Still wrong? You can report it again.';
+
+  @override
   String get copiedToClipboard => 'Copied';
 
   @override

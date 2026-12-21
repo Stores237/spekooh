@@ -594,3 +594,91 @@ def test_mobile_money_config_endpoint_lists_only_operators_with_a_number(api_cli
 def test_mobile_money_config_endpoint_reports_off(api_client):
     api_client.force_authenticate(user=UserFactory())
     assert api_client.get("/api/payments/mobile-money/").data == {"enabled": False, "operators": []}
+
+
+# --- Transaction history: history and reporting a problem --------------------------
+
+
+def _payment(user, **kwargs):
+    defaults = {"purpose": "PAPER_UNLOCK", "amount_fcfa": 500, "phone_number": "670123456", "status": "PENDING"}
+    return PaymentTransaction.objects.create(user=user, **{**defaults, **kwargs})
+
+
+@pytest.mark.django_db
+def test_history_names_what_was_bought_and_shows_only_my_payments(api_client):
+    from apps.pamphlets.factories import PamphletFactory
+
+    me = UserFactory()
+    paper = PaperSubmissionFactory()
+    _payment(me, paper_submission=paper, status="SUCCESS")
+    _payment(me, purpose="PAMPHLET_ORDER", pamphlet=PamphletFactory(title="Bio Pack"), order_quantity=2)
+    _payment(me, purpose="SUBSCRIPTION", status="FAILED", failure_reason="Wrong amount")
+    _payment(UserFactory())
+    api_client.force_authenticate(user=me)
+
+    rows = api_client.get("/api/payments/transactions/").data
+    assert [r["item_title"] for r in rows] == ["", "Bio Pack x2", str(paper)]  # newest first
+    assert [r["status"] for r in rows] == ["FAILED", "PENDING", "SUCCESS"]
+    assert rows[0]["failure_reason"] == "Wrong amount"
+    assert {r["problem_status"] for r in rows} == {""}
+
+
+@pytest.mark.django_db
+def test_history_does_not_run_more_queries_for_more_payments(api_client):
+    from django.db import connection
+    from django.test.utils import CaptureQueriesContext
+
+    me = UserFactory()
+    api_client.force_authenticate(user=me)
+
+    def queries_with(count):
+        while PaymentTransaction.objects.filter(user=me).count() < count:
+            _payment(me, paper_submission=PaperSubmissionFactory(), operator="MTN")
+        with CaptureQueriesContext(connection) as captured:
+            assert len(api_client.get("/api/payments/transactions/").data) == count
+        return len(captured)
+
+    queries_with(1)  # creates the settings row and caches the content type
+    assert queries_with(1) == queries_with(8)
+
+
+@pytest.mark.django_db
+def test_reporting_a_problem_opens_one_staff_ticket_until_it_is_resolved(api_client):
+    from apps.admin_queue.models import AdminFlagQueue
+    from apps.admin_queue.services import resolve
+    from apps.notifications.models import Notification
+
+    me = UserFactory()
+    payment = _payment(me)
+    url = f"/api/payments/transactions/{payment.id}/report/"
+    api_client.force_authenticate(user=me)
+
+    first = api_client.post(url, {"reason": "NOT_CONFIRMED", "message": "SMS ID 12345"}, format="json")
+    assert first.status_code == 201
+    assert first.data["problem_status"] == "OPEN"
+    ticket = AdminFlagQueue.objects.get()
+    assert ticket.category == "PAYMENT_PROBLEM" and ticket.subject == payment
+    assert "SMS ID 12345" in ticket.reason and "670123456" in ticket.reason
+
+    again = api_client.post(url, {"reason": "NOT_CONFIRMED"}, format="json")
+    assert again.status_code == 409 and "already reported" in again.data["detail"]
+
+    resolve(ticket, resolved_by=UserFactory())
+    assert api_client.get("/api/payments/transactions/").data[0]["problem_status"] == "RESOLVED"
+    assert Notification.objects.get(user=me).link == "payments"
+    assert api_client.post(url, {"reason": "NOT_DELIVERED"}, format="json").status_code == 201
+
+
+@pytest.mark.django_db
+def test_cannot_report_someone_elses_payment_or_send_an_empty_other(api_client):
+    from apps.admin_queue.models import AdminFlagQueue
+
+    me = UserFactory()
+    api_client.force_authenticate(user=me)
+    theirs = _payment(UserFactory())
+    body = {"reason": "WRONG_AMOUNT"}
+    assert api_client.post(f"/api/payments/transactions/{theirs.id}/report/", body, format="json").status_code == 404
+    mine = _payment(me)
+    empty = api_client.post(f"/api/payments/transactions/{mine.id}/report/", {"reason": "OTHER"}, format="json")
+    assert empty.status_code == 400
+    assert AdminFlagQueue.objects.count() == 0

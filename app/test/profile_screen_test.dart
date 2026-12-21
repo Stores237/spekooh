@@ -328,6 +328,16 @@ void main() {
     });
   });
 
+  testWidgets('Transaction history has its own row on Profile', (tester) async {
+    _fakeLoggedIn();
+    var opened = 0;
+    await tester.pumpWidget(l10nTestApp(ProfileScreen(repository: _EditableProfileRepository(_user), onOpenPayments: () => opened++)));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Transaction history'));
+    await tester.tap(find.text('Transaction history'));
+    expect(opened, 1);
+  });
+
   group('Real counts refresh on return (owner-reported bug, 2026-08-28)', () {
     testWidgets(
         'a real contribution published while the user was on Settings shows up as soon as they return, not stuck at 0',

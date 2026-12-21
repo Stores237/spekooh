@@ -18,6 +18,7 @@ import '../screens/home/logged_in_home_screen.dart';
 import '../screens/notifications/notifications_screen.dart';
 import '../screens/papers/paper_detail_screen.dart';
 import '../screens/papers/papers_screen.dart';
+import '../screens/profile/transaction_history_screen.dart';
 import '../screens/profile/profile_screen.dart';
 import '../screens/quizzes/quizzes_screen.dart';
 import '../screens/settings/settings_screen.dart';
@@ -245,6 +246,7 @@ class RootShellState extends State<RootShell> {
             onLogin: () => _openAuthSheet(context),
             onOpenPaywall: () => _openPaywall(context),
             onOpenQrVault: () => _openQrVault(context),
+            onOpenPayments: () => _openPayments(context),
           ),
         ),
       );
@@ -252,6 +254,8 @@ class RootShellState extends State<RootShell> {
   void _openQrVault(BuildContext context, [int? orderId]) => Navigator.of(context).push(
         MaterialPageRoute(builder: (_) => QrVaultScreen(initialOrderId: orderId)),
       );
+
+  void _openPayments(BuildContext context) => Navigator.of(context).push(MaterialPageRoute(builder: (_) => TransactionHistoryScreen()));
 
   void _openNotes(BuildContext context) =>
       Navigator.of(context).push(MaterialPageRoute(builder: (_) => NotesScreen()));
@@ -261,7 +265,10 @@ class RootShellState extends State<RootShell> {
       );
 
   void _openNotifications(BuildContext context) => Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => NotificationsScreen(onOpenQrVault: (orderId) => _openQrVault(context, orderId))),
+        MaterialPageRoute(builder: (_) => NotificationsScreen(
+            onOpenQrVault: (orderId) => _openQrVault(context, orderId),
+            onOpenPayments: () => _openPayments(context),
+          )),
       );
 
   void _openPaperDetail(BuildContext context, [PaperSelection? paper]) => Navigator.of(context).push(
