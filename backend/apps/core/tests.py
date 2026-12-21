@@ -1,6 +1,7 @@
 from unittest import mock
 
 import pytest
+from django.conf import settings
 from django.contrib.auth.models import Group
 from django.test import Client, RequestFactory, override_settings
 
@@ -725,7 +726,7 @@ def _github_with_api_refusing(url, **kwargs):
 
     resp = mock.Mock()
     resp.raise_for_status.return_value = None
-    if "api.github.com" in url:
+    if url == settings.BETA_APK_RELEASES_API:
         resp.raise_for_status.side_effect = requests.HTTPError("403 rate limit exceeded")
     elif url.endswith(".atom"):
         resp.text = (
