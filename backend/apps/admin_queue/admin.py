@@ -23,7 +23,7 @@ class AdminFlagQueueAdmin(ModelAdmin):
 
     @display(description="Status", label=STATUS_LABELS, ordering="status")
     def status_badge(self, obj):
-        return obj.status
+        return obj.status, obj.get_status_display()
 
     @display(description="Age")
     def age_badge(self, obj):

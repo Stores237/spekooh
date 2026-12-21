@@ -1,0 +1,4 @@
+<a href="{{ page.url }}" class="sp-link">
+    <span class="sp-icon"><span class="material-symbols-outlined">{{ page.icon }}</span></span>
+    <span><b>{{ page.label }}{% if page.waiting %} <em class="sp-count">{{ page.waiting }}</em>{% endif %}</b><small>{{ page.about }}</small></span>
+</a>

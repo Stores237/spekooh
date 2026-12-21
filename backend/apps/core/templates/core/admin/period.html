@@ -1,0 +1,3 @@
+<nav class="sp-pills" aria-label="Period">
+    {% for p in periods %}<a href="?period={{ p.key }}"{% if p.key == period.key %} class="is-on" aria-current="true"{% endif %}>{{ p.label }}</a>{% endfor %}
+</nav>

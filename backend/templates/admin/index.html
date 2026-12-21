@@ -1,21 +1,72 @@
 {% extends 'admin/base.html' %}
-
-{% load i18n %}
+{% load i18n static %}
 
 {% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title|default:_('Django site admin') }}{% endblock %}
-
-{% block branding %}
-    {% include "unfold/helpers/site_branding.html" %}
-{% endblock %}
+{% block branding %}{% include "unfold/helpers/site_branding.html" %}{% endblock %}
+{% block extrahead %}{{ block.super }}<script src="{% static 'core/admin-charts.js' %}" defer></script>{% endblock %}
 
 {% block content %}
-    {% include "core/dashboard_widgets.html" %}
-
-    <div class="flex flex-col lg:flex-row lg:gap-8">
-        <div class="grow">
-            {% include "unfold/helpers/app_list_default.html" %}
+{% with d=spekooh_dashboard %}
+<div class="sp">
+    <header class="sp-head">
+        <div><h2>{{ d.greeting }}{% if user.name %}, {{ user.name }}{% endif %}</h2><p>{{ d.today|date:"l j F Y" }}</p></div>
+        {% if d.shortcuts %}
+        <div class="sp-actions">
+            {% for s in d.shortcuts %}<a href="{{ s.url }}"><span class="material-symbols-outlined">{{ s.icon }}</span>{{ s.label }}</a>{% endfor %}
         </div>
+        {% endif %}
+    </header>
 
-        {% include "unfold/helpers/history.html" %}
+    {% if d.attention or d.all_clear %}
+    <h2 class="sp-title">Needs attention</h2>
+    {% if d.attention %}
+    <div class="sp-grid sp-todo">
+        {% for item in d.attention %}
+        <a href="{{ item.url }}" class="sp-card sp-todo-item sp-c-{{ item.section }}">
+            <span class="sp-icon"><span class="material-symbols-outlined">{{ item.icon }}</span></span>
+            <span><b>{{ item.count }}</b><small>{{ item.label }}</small></span>
+            <span class="material-symbols-outlined">chevron_right</span>
+        </a>
+        {% endfor %}
     </div>
+    {% endif %}
+    {% if d.all_clear %}
+    <p class="sp-note is-clear"><span class="material-symbols-outlined">check_circle</span>Nothing waiting in: {{ d.all_clear|join:", " }}.</p>
+    {% endif %}
+    {% endif %}
+
+    {% if d.board.kpis %}
+    <div class="sp-title-row">
+        <h2 class="sp-title">Key figures</h2>
+        {% include "core/admin/period.html" with periods=d.periods period=d.period %}
+    </div>
+    {% include "core/admin/board.html" with board=d.board test_payments=d.test_payments %}
+    {% endif %}
+
+    {% if d.sections %}
+    <div class="sp-title-row">
+        <h2 class="sp-title">All pages, by category</h2>
+        <label class="sp-find"><span class="material-symbols-outlined">search</span>
+            <input type="search" data-sp-find placeholder="Find a page, e.g. orders" aria-label="Find a page" autocomplete="off"></label>
+    </div>
+    <div class="sp-grid sp-sections">
+        {% for section in d.sections %}
+        <section class="sp-card sp-c-{{ section.key }}" data-sp-section>
+            <header class="sp-section-head">
+                <span class="sp-icon sp-icon-lg"><span class="material-symbols-outlined">{{ section.icon }}</span></span>
+                <div><h3>{{ section.title }}</h3><p>{{ section.about }}</p></div>
+                {% if section.insights_url %}<a href="{{ section.insights_url }}" class="sp-chip"><span class="material-symbols-outlined">monitoring</span>Analysis</a>{% endif %}
+            </header>
+            {% for page in section.pages %}{% include "core/admin/page_link.html" %}{% endfor %}
+        </section>
+        {% endfor %}
+    </div>
+    <p class="sp-empty" data-sp-none hidden>No page matches. Try another word.</p>
+    {% else %}
+    <p class="sp-empty">Your account has no role yet. Ask the Owner or IT Helpdesk to give you one.</p>
+    {% endif %}
+
+    {% include "unfold/helpers/history.html" %}
+</div>
+{% endwith %}
 {% endblock %}

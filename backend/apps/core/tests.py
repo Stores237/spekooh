@@ -1,15 +1,38 @@
+from datetime import timedelta
 from unittest import mock
 
 import pytest
+from django.apps import apps
 from django.conf import settings
+from django.contrib import admin
 from django.contrib.auth.models import Group
 from django.test import Client, RequestFactory, override_settings
+from django.utils import timezone
+from unfold.admin import ModelAdmin as UnfoldModelAdmin
 
 from apps.accounts.factories import UserFactory
+from apps.papers.factories import PaperSubmissionFactory
+from apps.papers.models import ExamCategory, PaperStatus
+from apps.payments.models import PaymentTransaction
 
+from .admin_catalog import SECTIONS, page_url
 from .admin_dashboard import dashboard_callback
+from .admin_insights import BOARDS, build
 from .exceptions import SafeMessageError
 from .views import TRIGGERABLE_COMMANDS
+
+
+def _staff(role=None):
+    user = UserFactory(is_staff=True, is_superuser=role is None)
+    if role:
+        user.groups.add(Group.objects.get(name=role))
+    return user
+
+
+def _client(user):
+    client = Client()
+    client.force_login(user)
+    return client
 
 
 def _dashboard_for(user):
@@ -18,86 +41,165 @@ def _dashboard_for(user):
     return dashboard_callback(request, {})["spekooh_dashboard"]
 
 
-@pytest.mark.django_db
-def test_dashboard_shows_everything_to_a_superuser():
-    owner = UserFactory(is_staff=True, is_superuser=True)
-    dashboard = _dashboard_for(owner)
-    assert dashboard["can_view_papers"] is True
-    assert dashboard["can_view_admin_queue"] is True
-    assert dashboard["can_view_instructor_requests"] is True
-    assert dashboard["can_view_withdrawals"] is True
-    assert dashboard["can_view_credits"] is True
-    assert dashboard["can_view_transactions"] is True
-    assert dashboard["can_view_subscriptions"] is True
-    assert "papers_funnel" in dashboard
+def _sections(user):
+    return [section["key"] for section in _dashboard_for(user)["sections"]]
+
+
+def _board(user, key, **query):
+    request = RequestFactory().get("/", query)
+    request.user = user
+    board = build(request, BOARDS[key].build)["board"]
+    return board, {k["label"]: k["value"] for k in board.kpis}
+
+
+def test_every_admin_page_is_in_the_catalogue_once():
+    """A page missing from the catalogue would be missing from the menu."""
+    listed = [page.model for section in SECTIONS for page in section.pages]
+    registered = {f"{m._meta.app_label}.{m.__name__}" for m in admin.site._registry}
+    assert len(listed) == len(set(listed))
+    assert set(listed) == registered
+
+
+def test_every_admin_page_wears_the_theme():
+    assert [m.__name__ for m, a in admin.site._registry.items() if not isinstance(a, UnfoldModelAdmin)] == []
 
 
 @pytest.mark.django_db
-def test_dashboard_scopes_to_reviewer_permissions():
-    """Reviewer has instructor *requests* access but not withdrawals — a
+def test_every_list_page_opens_and_says_what_it_is_for():
+    client = _client(_staff())
+    for section in SECTIONS:
+        for page in section.pages:
+            response = client.get(page_url(apps.get_model(page.model)), follow=True)
+            assert response.status_code == 200, page.model
+            if response.request["QUERY_STRING"] or "/change/" in response.request["PATH_INFO"]:
+                continue  # single-record settings open straight on the form
+            if page.model != "payments.MobileMoneySettings":
+                assert "sp-intro" in response.content.decode(), page.model
+
+
+@pytest.mark.django_db
+def test_the_owner_sees_every_category():
+    assert _sections(_staff()) == [section.key for section in SECTIONS]
+
+
+@pytest.mark.django_db
+def test_a_reviewer_sees_requests_but_no_money():
+    """Reviewer has instructor *requests* access but not withdrawals: a
     financial approval, not part of their Review Team scope."""
-    reviewer = UserFactory(is_staff=True)
-    reviewer.groups.add(Group.objects.get(name="Reviewer"))
+    reviewer = _staff("Reviewer")
     dashboard = _dashboard_for(reviewer)
-    assert dashboard["can_view_papers"] is True
-    assert dashboard["can_view_admin_queue"] is True
-    assert dashboard["can_view_instructor_requests"] is True
-    assert dashboard["can_view_withdrawals"] is False
-    assert dashboard["can_view_credits"] is False
-    assert dashboard["can_view_transactions"] is False
-    assert dashboard["can_view_subscriptions"] is False
-    # Not just hidden in the template — never queried at all for this role.
-    assert "withdrawals_url" not in dashboard
-    assert "revenue_by_purpose" not in dashboard
+    keys = _sections(reviewer)
+    assert {"review", "papers", "instructors"} <= set(keys)
+    assert not {"money", "team"} & set(keys)
+    pages = {page["label"] for section in dashboard["sections"] for page in section["pages"]}
+    assert "Requests sent" in pages
+    assert "Withdrawals" not in pages
+    # Not just hidden in the template: never counted at all for this role.
+    said = {item["label"] for item in dashboard["attention"]} | set(dashboard["all_clear"])
+    assert "Withdrawals to approve" not in said
+    assert "Payments to confirm" not in said
+    assert "Money received" not in {k["label"] for k in dashboard["board"].kpis}
+    assert "Withdrawals to approve" not in _board(reviewer, "instructors")[1]
 
 
 @pytest.mark.django_db
-def test_dashboard_scopes_to_support_permissions():
-    support = UserFactory(is_staff=True)
-    support.groups.add(Group.objects.get(name="Support"))
+def test_support_sees_money_but_not_the_review_queue():
+    support = _staff("Support")
     dashboard = _dashboard_for(support)
-    assert dashboard["can_view_papers"] is True
-    assert dashboard["can_view_admin_queue"] is False
-    assert dashboard["can_view_instructor_requests"] is False
-    assert dashboard["can_view_credits"] is False
-    assert dashboard["can_view_transactions"] is True
-    assert dashboard["can_view_subscriptions"] is True
-    assert "flags_by_category" not in dashboard
-    assert "pending_instructor_requests" not in dashboard
+    keys = set(_sections(support))
+    assert {"papers", "money"} <= keys
+    assert not {"instructors", "team"} & keys
+    said = {item["label"] for item in dashboard["attention"]} | set(dashboard["all_clear"])
+    assert "Tickets not resolved" not in said
+    assert "Payments to confirm" in said
 
 
 @pytest.mark.django_db
-def test_dashboard_page_hides_sections_a_support_agent_cant_open():
-    support = UserFactory(is_staff=True)
-    support.groups.add(Group.objects.get(name="Support"))
-    client = Client()
-    client.force_login(support)
-
-    response = client.get("/admin/")
-
-    content = response.content.decode()
+def test_home_page_hides_sections_a_support_agent_cant_open():
+    content = _client(_staff("Support")).get("/admin/").content.decode()
     assert "Papers pipeline" in content
-    assert "Payments" in content
-    assert "Admin queue" not in content
+    assert "Payments received" in content
+    assert "Tickets" not in content
     assert "Instructors" not in content
-    assert "Credits" not in content
+    assert "Discount codes" not in content
 
 
 @pytest.mark.django_db
-def test_dashboard_page_hides_sections_a_reviewer_cant_open():
-    reviewer = UserFactory(is_staff=True)
-    reviewer.groups.add(Group.objects.get(name="Reviewer"))
-    client = Client()
-    client.force_login(reviewer)
-
-    response = client.get("/admin/")
-
-    content = response.content.decode()
+def test_home_page_hides_sections_a_reviewer_cant_open():
+    content = _client(_staff("Reviewer")).get("/admin/").content.decode()
     assert "Papers pipeline" in content
-    assert "Admin queue" in content
+    assert "Tickets" in content
     assert "Instructors" in content
-    assert "Credits" not in content
+    assert "Discount codes" not in content
     assert "Payments" not in content
+
+
+@pytest.mark.django_db
+def test_analysis_pages_follow_the_role():
+    owner, reviewer, helpdesk = _client(_staff()), _client(_staff("Reviewer")), _client(_staff("IT Helpdesk"))
+    for key in BOARDS:
+        for period in ("7", "30", "90", "365", "nonsense"):
+            assert owner.get(f"/admin/insights/{key}/", {"period": period}).status_code == 200
+        assert helpdesk.get(f"/admin/insights/{key}/").status_code == 403
+    assert reviewer.get("/admin/insights/papers/").status_code == 200
+    assert reviewer.get("/admin/insights/money/").status_code == 403
+    assert owner.get("/admin/insights/nothing/").status_code == 404
+    assert Client().get("/admin/insights/papers/").status_code == 302
+
+
+@pytest.mark.django_db
+def test_money_counts_confirmed_payments_only_and_compares_periods():
+    """The stand-in provider marks every payment successful without moving
+    money: those have no reviewer, and must not read as income."""
+    now = timezone.now()
+    for amount, status, days_ago in (
+        (1500, "SUCCESS", 1), (500, "SUCCESS", 3), (1000, "SUCCESS", 40), (700, "SUCCESS", None), (900, "PENDING", None),
+    ):
+        PaymentTransaction.objects.create(
+            user=UserFactory(), purpose="PAMPHLET_ORDER", amount_fcfa=amount, phone_number="600000000", status=status,
+            reviewed_at=now - timedelta(days=days_ago) if days_ago else None,
+        )
+    owner = _staff()
+    board, values = _board(owner, "money", period="30")
+    assert values["Money received"] == 2000
+    assert values["Payments confirmed"] == 2
+    assert values["Waiting for confirmation"] == 1
+    assert board.kpis[0]["note"] == "Up 100% on the period before"
+    chart = board.charts[0]
+    assert chart["title"] == "Money received"
+    assert chart["total"] == 2000
+    assert len(chart["rows"]) == 30  # empty days are shown as zero
+    assert "1 test payment left out" in _client(owner).get("/admin/insights/money/").content.decode()
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(("period", "columns"), [("7", 7), ("30", 30), ("90", 13), ("365", 12)])
+def test_charts_have_one_column_per_day_week_or_month(period, columns):
+    PaperSubmissionFactory()
+    chart = _board(_staff(), "papers", period=period)[0].charts[0]
+    assert len(chart["rows"]) == columns
+    assert chart["rows"][-1][1] == 1  # today is in the last column
+
+
+@pytest.mark.django_db
+def test_a_report_is_counted_as_a_report_and_only_once_in_its_category():
+    report = PaperSubmissionFactory(status=PaperStatus.PENDING_REVIEW)
+    report.category = ExamCategory.objects.get(key="reports")
+    report.save()
+    PaperSubmissionFactory(status=PaperStatus.PENDING_REVIEW)
+    dashboard = _dashboard_for(_staff())
+    counts = {item["label"]: item["count"] for item in dashboard["attention"]}
+    assert counts["Papers to review"] == 2
+    assert counts["Of these papers, academic reports"] == 1
+    assert next(s for s in dashboard["sections"] if s["key"] == "papers")["waiting"] == 2
+
+
+@pytest.mark.django_db
+def test_home_page_cost_does_not_grow_with_the_data(django_assert_max_num_queries):
+    client = _client(_staff())
+    PaperSubmissionFactory.create_batch(15)
+    with django_assert_max_num_queries(60):
+        client.get("/admin/")
 
 
 # --- Render staging deployment (2026-08-30) ---

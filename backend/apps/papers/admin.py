@@ -80,11 +80,11 @@ class PaperSubmissionAdmin(ModelAdmin):
 
     @display(description="Status", label=STATUS_LABELS, ordering="status")
     def status_badge(self, obj):
-        return obj.status
+        return obj.status, obj.get_status_display()
 
     @display(description="OCR", label=OCR_STATUS_LABELS, ordering="ocr_status")
     def ocr_status_badge(self, obj):
-        return obj.ocr_status
+        return obj.ocr_status, obj.get_ocr_status_display()
 
     @display(description="File")
     def file_link(self, obj):
@@ -193,6 +193,9 @@ class PaperViewLogAdmin(ModelAdmin):
     # file_link gets straight to the document without hunting for it.
     list_display = ("user", "paper_label", "created_at", "file_link")
     list_filter = ("paper_submission__category",)
+    list_select_related = (
+        "user", "paper_submission__exam_type", "paper_submission__category", "paper_submission__subject",
+    )
     search_fields = ("user__name", "paper_submission__institution", "paper_submission__discipline")
 
     @display(description="Paper / report")

@@ -150,6 +150,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "django.contrib.humanize",
     "rest_framework",
     "rest_framework_simplejwt",
     "rest_framework_simplejwt.token_blacklist",
@@ -545,12 +546,22 @@ INSTRUCTOR_PARTNER_ID = env("INSTRUCTOR_PARTNER_ID", default="s-learn")
 UNFOLD = {
     "SITE_TITLE": "Spekooh Admin",
     "SITE_HEADER": "Spekooh Admin",
-    "SITE_SUBHEADER": "Review & ops",
+    "SITE_SUBHEADER": "Review and operations",
     "DASHBOARD_CALLBACK": "apps.core.admin_dashboard.dashboard_callback",
     "SITE_SYMBOL": "school",
     "SHOW_HISTORY": True,
     "SHOW_VIEW_ON_SITE": True,
     "BORDER_RADIUS": "0.75rem",
+    "SHOW_BACK_BUTTON": True,
+    # Menu, names, icons and categories: apps/core/admin_catalog.py.
+    "SIDEBAR": {
+        "show_search": True,
+        "show_all_applications": False,
+        "navigation": "apps.core.admin_catalog.sidebar",
+    },
+    "SITE_VIEWS": [
+        ("insights/<slug:section>/", "insights", "apps.core.admin_insights.InsightsView"),
+    ],
     "STYLES": [
         lambda request: f"/{STATIC_URL}core/admin-theme.css",
     ],

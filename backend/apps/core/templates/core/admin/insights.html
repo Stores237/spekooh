@@ -1,0 +1,30 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}{{ title }} | {{ site_title }}{% endblock %}
+{% block branding %}{% include "unfold/helpers/site_branding.html" %}{% endblock %}
+{% block extrahead %}{{ block.super }}<script src="{% static 'core/admin-charts.js' %}" defer></script>{% endblock %}
+
+{% block content %}
+<div class="sp sp-c-{{ section.key }}">
+    <nav class="sp-tabs" aria-label="Analysis by category">
+        {% for b in boards %}
+        <a href="{{ b.url }}?period={{ period.key }}" class="sp-c-{{ b.key }}{% if b.current %} is-on{% endif %}"{% if b.current %} aria-current="page"{% endif %}>
+            <span class="material-symbols-outlined">{{ b.icon }}</span>{{ b.title }}</a>
+        {% endfor %}
+    </nav>
+
+    <header class="sp-head">
+        <span class="sp-icon sp-icon-lg"><span class="material-symbols-outlined">{{ section.icon }}</span></span>
+        <div><h2>{{ section.title }}</h2><p>{{ section.about }}</p></div>
+        {% include "core/admin/period.html" %}
+    </header>
+
+    {% include "core/admin/board.html" %}
+
+    <h2 class="sp-title">Pages in this category</h2>
+    <div class="sp-grid sp-links">
+        {% for page in section.pages %}{% include "core/admin/page_link.html" %}{% endfor %}
+    </div>
+</div>
+{% endblock %}
