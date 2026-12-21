@@ -45,8 +45,15 @@ class HttpPaymentsRepository implements PaymentsRepository {
   }
 
   @override
-  Future<MobileMoneyPayment?> findPendingPayment({required int paperId, required String purpose}) async {
-    final rows = await _client.get('/payments/transactions/?status=PENDING&paper_submission=$paperId&purpose=$purpose');
+  Future<MobileMoneyPayment?> findPendingPayment({required int paperId, required String purpose}) =>
+      _firstPending('paper_submission=$paperId&purpose=$purpose');
+
+  @override
+  Future<MobileMoneyPayment?> findPendingBookletPayment({required int pamphletId}) =>
+      _firstPending('pamphlet=$pamphletId&purpose=PAMPHLET_ORDER');
+
+  Future<MobileMoneyPayment?> _firstPending(String filter) async {
+    final rows = await _client.get('/payments/transactions/?status=PENDING&$filter');
     final list = rows is List ? rows : (rows as Map<String, dynamic>)['results'] as List? ?? const [];
     if (list.isEmpty) return null;
     return MobileMoneyPayment.fromJson(list.first as Map<String, dynamic>);

@@ -9,6 +9,9 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.accounts.permissions import IsAuthenticatedNotGuest
+from apps.payments.models import PaymentTransaction
+from apps.payments.serializers import PaymentTransactionSerializer
+from apps.payments.services import MobileMoneyError
 
 from .escrow import (
     AlreadyRedeemedError,
@@ -99,20 +102,24 @@ class PlacePamphletOrderView(APIView):
             return Response({"detail": "Pamphlet not found."}, status=status.HTTP_404_NOT_FOUND)
 
         try:
-            order = place_order(
+            result = place_order(
                 user=request.user,
                 pamphlet=pamphlet,
                 is_delivery=data["is_delivery"],
                 phone_number=data["phone_number"],
                 quantity=data["quantity"],
                 delivery_address=data["delivery_address"],
+                operator=data.get("operator"),
             )
-        except PamphletOrderError as exc:
+        except (PamphletOrderError, MobileMoneyError) as exc:
             return Response({"detail": exc.detail}, status=status.HTTP_402_PAYMENT_REQUIRED)
+        if isinstance(result, PaymentTransaction):
+            # 202: the student still has to pay by USSD and staff confirm it.
+            return Response(PaymentTransactionSerializer(result).data, status=status.HTTP_202_ACCEPTED)
         # context={"request": request} so qr_redeem_url resolves to a real
         # absolute URL here too, not just on the list/retrieve endpoints
         # (which get it for free via GenericViewSet.get_serializer_context).
-        return Response(PamphletOrderSerializer(order, context={"request": request}).data, status=status.HTTP_201_CREATED)
+        return Response(PamphletOrderSerializer(result, context={"request": request}).data, status=status.HTTP_201_CREATED)
 
 
 class IssueQrView(APIView):

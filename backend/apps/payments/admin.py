@@ -33,6 +33,7 @@ class PaymentTransactionAdmin(ModelAdmin):
     list_display = (
         "user",
         "purpose",
+        "bought",
         "amount_fcfa",
         "operator",
         "phone_number",
@@ -44,13 +45,21 @@ class PaymentTransactionAdmin(ModelAdmin):
     search_fields = ("user__name", "phone_number", "provider_reference", "failure_reason")
     ordering = ("-created_at",)
     readonly_fields = ("reviewed_by", "reviewed_at")
+    list_select_related = ("user", "pamphlet", "paper_submission")
     actions = ["confirm_payments", "reject_payments"]
 
     @display(description="Status", label=TRANSACTION_STATUS_LABELS, ordering="status")
     def status_badge(self, obj):
         return obj.status
 
-    @action(description="Confirm payment received (unlocks the paper)")
+    @display(description="Bought")
+    def bought(self, obj):
+        if obj.pamphlet:
+            how = "delivery" if obj.order_is_delivery else "pickup"
+            return f"{obj.pamphlet.title} x{obj.order_quantity} ({how})"
+        return str(obj.paper_submission) if obj.paper_submission else "-"
+
+    @action(description="Confirm payment received (delivers the purchase)")
     def confirm_payments(self, request, queryset):
         from .services import MobileMoneyError, confirm_mobile_money_payment
 

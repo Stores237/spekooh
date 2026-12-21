@@ -734,6 +734,8 @@
   "mobileMoneyManualSendTo": "Send to",
   "mobileMoneyManualAmount": "Amount",
   "mobileMoneyWaitingNote": "It unlocks as soon as our team confirms your payment. You'll get a notification, and this screen updates by itself.",
+  "mobileMoneyBookletWaitingNote": "Your pickup ticket is created as soon as our team confirms your payment. You'll get a notification, and this screen updates by itself.",
+  "mobileMoneyChangeOrder": "Change my order",
   "mobileMoneyCheckButton": "I've paid, check now",
   "mobileMoneyStillWaiting": "Not confirmed yet. We'll keep checking.",
   "mobileMoneyConfirmed": "Payment confirmed. Unlocked!",

@@ -1,3 +1,4 @@
+import '../../../models/mobile_money.dart';
 import '../../../models/pamphlet.dart';
 import '../../api_client.dart';
 import '../shop_repository.dart';
@@ -53,6 +54,7 @@ class HttpShopRepository implements ShopRepository {
     required String phoneNumber,
     int quantity = 1,
     String deliveryAddress = '',
+    MobileMoneyOperator? operator,
   }) async {
     final row = await _client.post('/pamphlets/orders/place/', body: {
       'pamphlet': pamphletId,
@@ -60,7 +62,10 @@ class HttpShopRepository implements ShopRepository {
       'phone_number': phoneNumber,
       'quantity': quantity,
       'delivery_address': deliveryAddress,
-    });
+      if (operator != null) 'operator': operator.apiValue,
+    }) as Map<String, dynamic>;
+    // 201 is the finished order; 202 is a payment waiting for confirmation.
+    if (row.containsKey('ussd_code')) return PamphletOrderResult.pending(MobileMoneyPayment.fromJson(row));
     return PamphletOrderResult(qrToken: row['qr_token'] as String, status: row['status'] as String);
   }
 

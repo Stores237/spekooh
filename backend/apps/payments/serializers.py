@@ -27,6 +27,7 @@ class PaymentTransactionSerializer(serializers.ModelSerializer):
             "failure_reason",
             "operator",
             "paper_submission",
+            "pamphlet",
             "pay_to_number",
             "ussd_code",
             "created_at",

@@ -1,6 +1,8 @@
 from django.urls import reverse
 from rest_framework import serializers
 
+from apps.payments.models import MobileMoneyOperator
+
 from .models import Pamphlet, PamphletOrder, PartnerBookshop
 
 
@@ -99,6 +101,8 @@ class PlaceOrderRequestSerializer(serializers.Serializer):
     is_delivery = serializers.BooleanField(default=False)
     phone_number = serializers.CharField(max_length=20)
     quantity = serializers.IntegerField(default=1, min_value=1)
+    # MTN or ORANGE, sent when the student pays by USSD (mobile money mode).
+    operator = serializers.ChoiceField(choices=MobileMoneyOperator.choices, required=False)
     # Real pre-existing gap (owner request, 2026-09-17): is_delivery was
     # already a flag with nowhere to actually say where to deliver to.
     delivery_address = serializers.CharField(max_length=255, required=False, allow_blank=True, default="")

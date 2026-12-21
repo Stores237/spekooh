@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:spekooh/data/repositories/notifications_repository.dart';
 import 'package:spekooh/data/repositories/shop_repository.dart';
 import 'package:spekooh/models/notification_item.dart';
+import 'package:spekooh/models/mobile_money.dart';
 import 'package:spekooh/models/pamphlet.dart';
 import 'package:spekooh/widgets/icon_chip.dart';
 import 'package:spekooh/widgets/pickup_ready_banner.dart';
@@ -41,6 +42,7 @@ class _FakeShop implements ShopRepository {
     required String phoneNumber,
     int quantity = 1,
     String deliveryAddress = '',
+    MobileMoneyOperator? operator,
   }) =>
       throw UnimplementedError();
 }

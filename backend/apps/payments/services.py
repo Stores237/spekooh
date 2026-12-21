@@ -48,9 +48,9 @@ MOBILE_MONEY_ONLY_REASON = (
 def charge(*, user, purpose: str, amount_fcfa: int, phone_number: str, description: str) -> PaymentTransaction:
     if mobile_money_mode() and isinstance(_provider, MockPaymentProvider):
         # The mock would hand this purchase out for free while real money is
-        # switched on for everything else. Only the paper screen has the USSD
-        # flow so far (subscription and pamphlet orders don't yet), so refuse
-        # honestly instead.
+        # switched on for everything else. Papers and booklet orders have the
+        # USSD flow; the Pro subscription doesn't yet, so refuse honestly
+        # instead.
         return PaymentTransaction.objects.create(
             user=user,
             purpose=purpose,
@@ -271,14 +271,18 @@ def start_mobile_money_payment(
     *,
     user,
     purpose: str,
-    paper_submission,
     amount_fcfa: int,
     phone_number: str,
     operator: str | None,
+    paper_submission=None,
     redeem_code=None,
+    pamphlet=None,
+    order_quantity: int = 1,
+    order_is_delivery: bool = False,
+    order_delivery_address: str = "",
 ) -> PaymentTransaction:
     """Records a payment the student is about to make by USSD. Nothing is
-    unlocked until staff confirm the money arrived."""
+    delivered until staff confirm the money arrived."""
     settings_row = MobileMoneySettings.load()
     if not operator:
         # An app build from before USSD payments would read a pending reply
@@ -295,6 +299,10 @@ def start_mobile_money_payment(
         operator=operator,
         paper_submission=paper_submission,
         redeem_code_applied=redeem_code,
+        pamphlet=pamphlet,
+        order_quantity=order_quantity,
+        order_is_delivery=order_is_delivery,
+        order_delivery_address=order_delivery_address,
     )
 
 
@@ -318,6 +326,16 @@ def _deliver(transaction: PaymentTransaction) -> None:
                 amount_paid=transaction.amount_fcfa,
                 payment_transaction=transaction,
             )
+    elif transaction.purpose == PaymentPurpose.PAMPHLET_ORDER:
+        from apps.pamphlets.services import create_paid_order
+
+        create_paid_order(
+            transaction=transaction,
+            pamphlet=transaction.pamphlet,
+            is_delivery=transaction.order_is_delivery,
+            quantity=transaction.order_quantity,
+            delivery_address=transaction.order_delivery_address,
+        )
     else:
         raise MobileMoneyError(f"Can't deliver a {transaction.get_purpose_display()} paid by mobile money.")
 
@@ -331,7 +349,10 @@ def confirm_mobile_money_payment(transaction: PaymentTransaction, *, reviewed_by
         transaction = PaymentTransaction.objects.select_for_update().get(pk=transaction.pk)
         if transaction.status != PaymentTransactionStatus.PENDING:
             return transaction
-        if transaction.paper_submission is None:
+        is_booklet = transaction.purpose == PaymentPurpose.PAMPHLET_ORDER
+        if is_booklet and transaction.pamphlet is None:
+            raise MobileMoneyError("The booklet for this payment no longer exists. Refund the student instead.")
+        if not is_booklet and transaction.paper_submission is None:
             raise MobileMoneyError("The paper for this payment no longer exists. Refund the student instead.")
         transaction.status = PaymentTransactionStatus.SUCCESS
         transaction.reviewed_by = reviewed_by
@@ -339,11 +360,13 @@ def confirm_mobile_money_payment(transaction: PaymentTransaction, *, reviewed_by
         transaction.save(update_fields=["status", "reviewed_by", "reviewed_at", "updated_at"])
         _deliver(transaction)
 
-    notify(
-        user=transaction.user,
-        title="Payment confirmed",
-        body=f"We received your {transaction.amount_fcfa} FCFA. {transaction.paper_submission} is unlocked.",
-    )
+    # A booklet already sent its own "Your pickup ticket is ready".
+    if not is_booklet:
+        notify(
+            user=transaction.user,
+            title="Payment confirmed",
+            body=f"We received your {transaction.amount_fcfa} FCFA. {transaction.paper_submission} is unlocked.",
+        )
     return transaction
 
 

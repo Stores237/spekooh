@@ -37,7 +37,7 @@ from .services import (
 
 class PaymentTransactionViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.GenericViewSet):
     """The student's own payments. ?status=PENDING&paper_submission=<id>
-    lets the paper screen pick a waiting mobile money payment back up after
+    (or &pamphlet=<id>) lets the app pick a waiting mobile money payment back up after
     the app was closed; retrieve is what it polls until staff confirm."""
 
     permission_classes = [IsAuthenticatedNotGuest]
@@ -52,6 +52,8 @@ class PaymentTransactionViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin
             qs = qs.filter(status=params["status"])
         if params.get("paper_submission", "").isdigit():
             qs = qs.filter(paper_submission_id=int(params["paper_submission"]))
+        if params.get("pamphlet", "").isdigit():
+            qs = qs.filter(pamphlet_id=int(params["pamphlet"]))
         if params.get("purpose"):
             qs = qs.filter(purpose=params["purpose"])
         return qs

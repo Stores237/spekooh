@@ -1859,6 +1859,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'It unlocks as soon as our team confirms your payment. You\'ll get a notification, and this screen updates by itself.';
 
   @override
+  String get mobileMoneyBookletWaitingNote =>
+      'Your pickup ticket is created as soon as our team confirms your payment. You\'ll get a notification, and this screen updates by itself.';
+
+  @override
+  String get mobileMoneyChangeOrder => 'Change my order';
+
+  @override
   String get mobileMoneyCheckButton => 'I\'ve paid, check now';
 
   @override
