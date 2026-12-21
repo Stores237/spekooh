@@ -1,6 +1,7 @@
 from unittest import mock
 
 import pytest
+from django.conf import settings
 from django.contrib.auth.models import Group
 from django.test import Client, RequestFactory, override_settings
 
@@ -717,6 +718,53 @@ def test_download_falls_back_when_github_is_unreachable():
     cache.clear()
     with mock.patch("requests.get", side_effect=requests.ConnectionError("offline")):
         assert Client().get("/download/")["Location"] == "https://x/fallback.apk"
+
+
+def _github_with_api_refusing(url, **kwargs):
+    """The API refuses (its shared-IP rate limit); the public pages answer."""
+    import requests
+
+    resp = mock.Mock()
+    resp.raise_for_status.return_value = None
+    if url == settings.BETA_APK_RELEASES_API:
+        resp.raise_for_status.side_effect = requests.HTTPError("403 rate limit exceeded")
+    elif url.endswith(".atom"):
+        resp.text = (
+            '<link href="https://github.com/Stores237/spekooh/releases/tag/notes-only"/>'
+            '<link href="https://github.com/Stores237/spekooh/releases/tag/beta-build9"/>'
+        )
+    elif url.endswith("/expanded_assets/beta-build9"):
+        resp.text = '<a href="/Stores237/spekooh/releases/download/beta-build9/spekooh-build9.apk">apk</a>'
+    else:
+        resp.text = "<p>no files</p>"
+    return resp
+
+
+@override_settings(BETA_APK_URL="", CACHES=_LOCMEM)
+def test_download_still_finds_the_newest_apk_when_the_github_api_refuses():
+    from django.core.cache import cache
+
+    cache.clear()
+    with mock.patch("requests.get", side_effect=_github_with_api_refusing):
+        assert Client().get("/download/")["Location"] == (
+            "https://github.com/Stores237/spekooh/releases/download/beta-build9/spekooh-build9.apk"
+        )
+
+
+@override_settings(BETA_APK_URL="", BETA_APK_FALLBACK_URL="https://x/old.apk", CACHES=_LOCMEM)
+def test_download_keeps_the_last_good_link_when_github_goes_down():
+    import requests
+    from django.core.cache import cache
+
+    from .views import BETA_APK_CACHE_KEY
+
+    cache.clear()
+    releases = [{"draft": False, "assets": [{"name": "b9.apk", "browser_download_url": "https://x/build9.apk"}]}]
+    with mock.patch("requests.get", return_value=_releases_response(releases)):
+        Client().get("/download/")
+    cache.delete(BETA_APK_CACHE_KEY)  # ten minutes later
+    with mock.patch("requests.get", side_effect=requests.ConnectionError("offline")):
+        assert Client().get("/download/")["Location"] == "https://x/build9.apk"
 
 
 @pytest.mark.django_db

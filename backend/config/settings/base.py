@@ -231,8 +231,9 @@ CACHES = {"default": env.cache("REDIS_URL", default="rediscache://localhost:6379
 # and nothing has been cached yet.
 BETA_APK_URL = env("BETA_APK_URL", default="")
 BETA_APK_RELEASES_API = "https://api.github.com/repos/Stores237/spekooh/releases?per_page=20"
+BETA_APK_RELEASES_PAGE = "https://github.com/Stores237/spekooh/releases"
 BETA_APK_FALLBACK_URL = (
-    "https://github.com/Stores237/spekooh/releases/download/beta-1.0.0-build6/spekooh-beta-1.0.0-build6.apk"
+    "https://github.com/Stores237/spekooh/releases/download/beta-1.0.0-build7/spekooh-beta-1.0.0-build7.apk"
 )
 
 AUTH_USER_MODEL = "accounts.User"

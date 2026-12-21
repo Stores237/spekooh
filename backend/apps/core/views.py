@@ -1,5 +1,7 @@
 import hmac
+import logging
 import os
+import re
 
 from django.conf import settings
 from django.core.cache import cache
@@ -22,6 +24,8 @@ from rest_framework.views import APIView
 
 from . import legal_content
 from .feature_status import current_feature_status
+
+logger = logging.getLogger("django.beta_apk")
 
 
 class FeatureStatusView(APIView):
@@ -109,9 +113,13 @@ def marketing_home(request):
 
 BETA_APK_CACHE_KEY = "site:latest-beta-apk"
 BETA_APK_CACHE_SECONDS = 600
+# The last link GitHub actually gave us, kept so an outage never moves the
+# button backwards to an older build.
+BETA_APK_LAST_GOOD_KEY = "site:last-good-beta-apk"
+BETA_APK_LAST_GOOD_SECONDS = 60 * 60 * 24 * 90
 
 
-def _newest_release_apk() -> str | None:
+def _newest_apk_from_api() -> str | None:
     """The newest GitHub release (pre-releases included, drafts skipped)
     that has an .apk attached. GitHub lists releases newest first."""
     import requests
@@ -131,31 +139,73 @@ def _newest_release_apk() -> str | None:
     return None
 
 
+def _newest_apk_from_pages() -> str | None:
+    """Same answer read from GitHub's public release feed. The API allows
+    only 60 anonymous calls an hour per IP address, and Render's outgoing
+    addresses are shared with other customers, so it can refuse us even
+    though we barely call it. The feed isn't under that limit."""
+    import requests
+
+    base = settings.BETA_APK_RELEASES_PAGE
+    feed = requests.get(f"{base}.atom", timeout=5)
+    feed.raise_for_status()
+    for tag in re.findall(r'/releases/tag/([^"/<>]+)"', feed.text)[:3]:
+        assets = requests.get(f"{base}/expanded_assets/{tag}", timeout=5)
+        assets.raise_for_status()
+        match = re.search(rf'href="[^"]*(/releases/download/{re.escape(tag)}/[^"/]+\.apk)"', assets.text, re.IGNORECASE)
+        if match:
+            return base.removesuffix("/releases") + match.group(1)
+    return None
+
+
+def _newest_release_apk() -> str | None:
+    import requests
+
+    for source in (_newest_apk_from_api, _newest_apk_from_pages):
+        try:
+            url = source()
+        except (requests.RequestException, ValueError) as exc:
+            # ERROR, not warning: the console handler (Render's log) only
+            # shows errors, and this failing silently once left the website
+            # on an old build for days.
+            logger.error("Beta APK lookup failed in %s: %s", source.__name__, exc)
+            continue
+        if url:
+            return url
+    return None
+
+
+def _cache_get(key: str) -> str | None:
+    try:
+        return cache.get(key)
+    except (RedisError, OSError):
+        return None
+
+
+def _cache_set(key: str, value: str, seconds: int) -> None:
+    try:
+        cache.set(key, value, seconds)
+    except (RedisError, OSError):
+        pass
+
+
 def latest_beta_apk_url() -> str:
     """Where "Download for Android" points right now. Publishing a new
     release with an APK attached is all it takes to move the website's
-    link: checked at most every 10 minutes (GitHub allows 60 anonymous
-    calls an hour). A pinned settings.BETA_APK_URL wins; if GitHub is
-    unreachable the last known link, then the built-in fallback, is used."""
-    import requests
-
+    link: checked at most every 10 minutes. A pinned settings.BETA_APK_URL
+    wins; if GitHub can't be read, the last link it gave us is used, then
+    the built-in fallback."""
     if settings.BETA_APK_URL:
         return settings.BETA_APK_URL
-    try:
-        cached = cache.get(BETA_APK_CACHE_KEY)
-    except (RedisError, OSError):
-        cached = None
+    cached = _cache_get(BETA_APK_CACHE_KEY)
     if cached:
         return cached
-    try:
-        url = _newest_release_apk()
-    except (requests.RequestException, ValueError):
-        url = None
-    url = url or settings.BETA_APK_FALLBACK_URL
-    try:
-        cache.set(BETA_APK_CACHE_KEY, url, BETA_APK_CACHE_SECONDS)
-    except (RedisError, OSError):
-        pass
+    url = _newest_release_apk()
+    if url:
+        _cache_set(BETA_APK_LAST_GOOD_KEY, url, BETA_APK_LAST_GOOD_SECONDS)
+    else:
+        url = _cache_get(BETA_APK_LAST_GOOD_KEY) or settings.BETA_APK_FALLBACK_URL
+    _cache_set(BETA_APK_CACHE_KEY, url, BETA_APK_CACHE_SECONDS)
     return url
 
 
