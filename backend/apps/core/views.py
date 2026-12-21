@@ -121,7 +121,9 @@ BETA_APK_LAST_GOOD_SECONDS = 60 * 60 * 24 * 90
 
 def _newest_apk_from_api() -> str | None:
     """The newest GitHub release (pre-releases included, drafts skipped)
-    that has an .apk attached. GitHub lists releases newest first."""
+    that has an .apk attached. Newest by publish date, not by place in the
+    list: GitHub sorts same-day releases by name, as text, which put build9
+    above build11 and sent people to the older one."""
     import requests
 
     response = requests.get(
@@ -130,7 +132,8 @@ def _newest_apk_from_api() -> str | None:
         timeout=5,
     )
     response.raise_for_status()
-    for release in response.json():
+    # Dates are ISO 8601 in UTC, so they sort correctly as text.
+    for release in sorted(response.json(), key=lambda r: r.get("published_at") or "", reverse=True):
         if release.get("draft"):
             continue
         for asset in release.get("assets", []):

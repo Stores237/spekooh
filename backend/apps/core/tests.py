@@ -877,6 +877,23 @@ def test_download_follows_the_newest_release_with_an_apk():
     assert get.call_count == 1  # cached between visits
 
 
+@override_settings(BETA_APK_URL="", CACHES=_LOCMEM)
+def test_download_link_picks_the_latest_published_build_whatever_the_list_order():
+    """The order GitHub really returned on 2026-12-21: 9, 8, 11, 10."""
+    from django.core.cache import cache
+
+    cache.clear()
+    releases = [
+        {"draft": False, "published_at": published, "assets": [{"name": "a.apk", "browser_download_url": f"https://x/build{n}.apk"}]}
+        for n, published in (
+            (9, "2026-12-21T10:39:16Z"), (8, "2026-12-21T10:00:26Z"),
+            (11, "2026-12-21T16:22:29Z"), (10, "2026-12-21T14:57:41Z"),
+        )
+    ]
+    with mock.patch("requests.get", return_value=mock.Mock(json=lambda: releases, raise_for_status=lambda: None)):
+        assert Client().get("/download/")["Location"] == "https://x/build11.apk"
+
+
 @override_settings(BETA_APK_URL="", BETA_APK_FALLBACK_URL="https://x/fallback.apk", CACHES=_LOCMEM)
 def test_download_falls_back_when_github_is_unreachable():
     import requests
