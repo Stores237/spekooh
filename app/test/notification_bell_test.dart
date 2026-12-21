@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:spekooh/data/repositories/forum_repository.dart';
 import 'package:spekooh/data/repositories/notifications_repository.dart';
+import 'package:spekooh/screens/forum/forum_screen.dart';
 import 'package:spekooh/widgets/notification_bell.dart';
 
 import 'support/l10n_test_app.dart';
@@ -91,5 +93,33 @@ void main() {
     }
     await tester.pumpAndSettle();
     expect(find.text('4'), findsOneWidget);
+  });
+
+  testWidgets('a bell on a hidden tab stays quiet, and checks as soon as its tab is shown', (tester) async {
+    final repo = _Repo()..unread = 2;
+    Widget tabs(int index) => l10nTestApp(IndexedStack(index: index, children: [const SizedBox(), NotificationBell(repository: repo, onLight: true)]));
+    await tester.pumpWidget(tabs(0));
+    await tester.pump(NotificationBell.refreshInterval * 3);
+    expect(repo.calls, 0);
+
+    await tester.pumpWidget(tabs(1));
+    await tester.pumpAndSettle();
+    expect(repo.calls, 1);
+    expect(find.text('2'), findsOneWidget);
+  });
+
+  testWidgets('the Forum bell shows the count and opens notifications; a guest gets no bell', (tester) async {
+    final repo = _Repo()..unread = 5;
+    var opened = 0;
+    Widget forum(VoidCallback? open) => l10nTestApp(ForumScreen(key: UniqueKey(), repository: MockForumRepository(), notificationsRepository: repo, onOpenNotifications: open));
+    await tester.pumpWidget(forum(() => opened++));
+    await tester.pumpAndSettle();
+    expect(find.text('5'), findsOneWidget);
+    await tester.tap(find.byType(NotificationBell));
+    expect(opened, 1);
+
+    await tester.pumpWidget(forum(null));
+    await tester.pumpAndSettle();
+    expect(find.byType(NotificationBell), findsNothing);
   });
 }

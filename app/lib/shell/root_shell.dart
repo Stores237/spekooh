@@ -343,7 +343,9 @@ class RootShellState extends State<RootShell> {
               Builder(builder: _buildHomeTab),
               Builder(builder: _buildPapersTab),
               SubmitScreen(),
-              ForumScreen(),
+              Builder(
+                builder: (context) => ForumScreen(onOpenNotifications: _isLoggedIn ? () => _openNotifications(context) : null),
+              ),
               QuizzesScreen(),
             ],
           ),

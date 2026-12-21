@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../data/repositories/forum_repository.dart';
+import '../../data/repositories/notifications_repository.dart';
 import '../../data/repository_locator.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/forum_post.dart';
@@ -8,6 +9,7 @@ import '../../theme/app_colors.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_shadows.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/notification_bell.dart';
 import '../../widgets/spekooh_avatar.dart';
 import '../../widgets/spekooh_badge.dart';
 import 'forum_post_detail_screen.dart';
@@ -17,10 +19,15 @@ import '../../theme/accent.dart';
 /// Ported from ui_kits/spekooh-app/ForumScreen.jsx. One of the 5 bottom
 /// tabs — lives directly in RootShell's IndexedStack, not pushed.
 class ForumScreen extends StatefulWidget {
-  ForumScreen({super.key, ForumRepository? repository})
-    : repository = repository ?? RepositoryLocator.instance.forum;
+  ForumScreen({super.key, ForumRepository? repository, NotificationsRepository? notificationsRepository, this.onOpenNotifications})
+    : repository = repository ?? RepositoryLocator.instance.forum,
+      notificationsRepository = notificationsRepository ?? RepositoryLocator.instance.notifications;
 
   final ForumRepository repository;
+  final NotificationsRepository notificationsRepository;
+
+  /// Null for a guest, who has no notifications: no bell is shown then.
+  final VoidCallback? onOpenNotifications;
 
   @override
   State<ForumScreen> createState() => _ForumScreenState();
@@ -100,7 +107,8 @@ class _ForumScreenState extends State<ForumScreen> {
                           color: AppColors.textPrimary,
                         ),
                       ),
-                      const Icon(LucideIcons.bell),
+                      if (widget.onOpenNotifications != null)
+                        NotificationBell(repository: widget.notificationsRepository, onTap: widget.onOpenNotifications, onLight: true),
                     ],
                   ),
                   const SizedBox(height: AppSpacing.space3),
