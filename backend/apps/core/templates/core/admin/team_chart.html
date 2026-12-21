@@ -1,0 +1,21 @@
+{# The chart itself: also what admin-team.js fetches to refresh an open one. #}
+<div class="sp-org">
+    <section class="sp-org-node sp-org-top sp-c-team" data-sp-role="Owner">
+        <header><span class="sp-icon"><span class="material-symbols-outlined">shield_person</span></span>
+            <div><h3>Owner</h3><p>Full access to everything</p></div></header>
+        {% for p in team.owners %}{% include "core/admin/team_person.html" %}{% endfor %}
+    </section>
+    <ul class="sp-org-row">
+        {% for b in team.branches %}
+        <li>
+            <section class="sp-org-node sp-c-{{ b.colour }}" data-sp-role="{{ b.name }}">
+                <header><span class="sp-icon"><span class="material-symbols-outlined">{{ b.icon }}</span></span>
+                    <div><h3>{{ b.name }} <span class="sp-org-count">{{ b.people|length }}</span></h3><p>{{ b.about }}</p></div></header>
+                {% for p in b.people %}{% include "core/admin/team_person.html" %}{% empty %}<p class="sp-org-empty">Nobody has this role</p>{% endfor %}
+                {% if b.add_url %}<a href="{{ b.add_url }}" class="sp-org-add"><span class="material-symbols-outlined">person_add</span>Add someone</a>{% endif %}
+            </section>
+        </li>
+        {% endfor %}
+    </ul>
+</div>
+{% if team.hidden %}<p class="sp-org-hidden">{{ team.hidden }} deactivated account{{ team.hidden|pluralize }} not shown.</p>{% endif %}

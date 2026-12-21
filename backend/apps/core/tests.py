@@ -18,6 +18,7 @@ from apps.payments.models import PaymentTransaction
 from .admin_catalog import SECTIONS, page_url
 from .admin_dashboard import dashboard_callback
 from .admin_insights import BOARDS, build
+from .admin_team import team_chart
 from .exceptions import SafeMessageError
 from .views import TRIGGERABLE_COMMANDS
 
@@ -200,6 +201,70 @@ def test_home_page_cost_does_not_grow_with_the_data(django_assert_max_num_querie
     PaperSubmissionFactory.create_batch(15)
     with django_assert_max_num_queries(60):
         client.get("/admin/")
+
+
+def _branches(user):
+    request = RequestFactory().get("/admin/team/")
+    request.user = user
+    return {b["name"]: [p["name"] for p in b["people"]] for b in team_chart(request)["branches"]}
+
+
+@pytest.mark.django_db
+def test_giving_someone_a_role_moves_them_on_the_team_chart():
+    owner = _staff()
+    amina = UserFactory(name="Amina", is_staff=True)
+    assert _branches(owner)["No role yet"] == ["Amina"]
+    support = Group.objects.get(name="Support")
+    client = _client(owner)
+
+    # Through the real form, as the Owner would.
+    client.post(f"/admin/accounts/staffaccount/{amina.pk}/change/", {"name": "Amina", "is_active": "on", "role": support.pk})
+
+    branches = _branches(owner)
+    assert branches["Support"] == ["Amina"]
+    assert "No role yet" not in branches
+    part = client.get("/admin/team/?part=1")
+    assert "Amina" in part.content.decode()
+    assert "<html" not in part.content.decode()
+    assert "no-store" in part["Cache-Control"]
+
+
+@pytest.mark.django_db
+def test_the_team_chart_covers_every_role_and_only_active_staff():
+    owner = _staff()
+    UserFactory(name="A Student")
+    gone = UserFactory(name="Left The Team", is_staff=True, is_active=False)
+    gone.groups.add(Group.objects.get(name="Support"))
+    Group.objects.create(name="Campus Lead")  # a role the Owner adds later
+    branches = _branches(owner)
+    assert list(branches) == ["Reviewer", "Support", "Integration Ops", "IT Helpdesk", "Campus Lead"]
+    assert not any(branches.values())
+    assert "1 deactivated account not shown" in _client(owner).get("/admin/team/").content.decode()
+
+
+@pytest.mark.django_db
+def test_only_those_who_manage_staff_see_the_team_chart():
+    owner, helpdesk = _staff(), _staff("IT Helpdesk")
+    for user in (owner, helpdesk):
+        assert _client(user).get("/admin/team/").status_code == 200
+        assert "data-sp-team" in _client(user).get("/admin/").content.decode()
+    for role in ("Reviewer", "Support", "Integration Ops"):
+        client = _client(_staff(role))
+        assert client.get("/admin/team/").status_code == 403
+        assert client.get("/admin/team/?part=1").status_code == 403
+        assert "data-sp-team" not in client.get("/admin/").content.decode()
+    assert Client().get("/admin/team/?part=1").status_code == 302
+    # IT Helpdesk can't open the Owner's account, so gets no link to it.
+    page = _client(helpdesk).get("/admin/team/").content.decode()
+    assert f"/staffaccount/{owner.pk}/" not in page
+    assert owner.name in page
+
+
+@pytest.mark.django_db
+def test_add_someone_opens_the_staff_form_with_the_role_chosen():
+    reviewer = Group.objects.get(name="Reviewer")
+    page = _client(_staff()).get(f"/admin/accounts/staffaccount/add/?role={reviewer.pk}").content.decode()
+    assert f'<option value="{reviewer.pk}" selected>' in page
 
 
 # --- Render staging deployment (2026-08-30) ---

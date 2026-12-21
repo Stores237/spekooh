@@ -1,0 +1,20 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}{{ title }} | {{ site_title }}{% endblock %}
+{% block branding %}{% include "unfold/helpers/site_branding.html" %}{% endblock %}
+{% block extrahead %}{{ block.super }}<script src="{% static 'core/admin-team.js' %}" defer></script>{% endblock %}
+
+{% block content %}
+<div class="sp sp-c-team">
+    <header class="sp-head">
+        <span class="sp-icon sp-icon-lg"><span class="material-symbols-outlined">lan</span></span>
+        <div><h2>Team chart</h2><p>Who does what at Spekooh. Click a name to change that person's role.</p></div>
+    </header>
+    {% include "core/admin/team_live.html" %}
+    <h2 class="sp-title">Pages in this category</h2>
+    <div class="sp-grid sp-links">
+        {% for page in section.pages %}{% if page.model %}{% include "core/admin/page_link.html" %}{% endif %}{% endfor %}
+    </div>
+</div>
+{% endblock %}

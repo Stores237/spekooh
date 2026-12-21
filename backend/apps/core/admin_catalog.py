@@ -294,6 +294,12 @@ def sections_for(request):
                     "label": page.label, "icon": page.icon, "about": page.about, "url": page_url(model),
                     "waiting": waiting.get(page.waiting, 0), "waiting_key": page.waiting, "model": model,
                 })
+        if section.key == "team" and can_open(request, apps.get_model("accounts.StaffAccount")):
+            # Not a model's list, but a page of this category all the same.
+            pages.insert(0, {
+                "label": "Team chart", "icon": "lan", "about": "Who has which role, drawn as a chart that updates by itself.",
+                "url": reverse("admin:team"), "waiting": 0, "waiting_key": "", "model": None,
+            })
         if pages:
             result.append({
                 "key": section.key, "title": section.title, "icon": section.icon, "about": section.about,

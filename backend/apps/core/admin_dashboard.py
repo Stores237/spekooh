@@ -11,6 +11,7 @@ from django.utils import timezone
 
 from .admin_catalog import TODO, can_open, page_url, sections_for
 from .admin_insights import build, overview, test_payments_left_out
+from .admin_team import can_see_team, team_chart
 
 
 def _attention(request, sections):
@@ -65,6 +66,7 @@ def dashboard_callback(request, context):
         "all_clear": [item["label"] for item in attention if not item["count"]],
         "shortcuts": _shortcuts(request.user),
         "sections": sections,
+        "team": team_chart(request) if can_see_team(request) else None,
         "test_payments": test_payments_left_out(board["board"]),
         **board,
     }

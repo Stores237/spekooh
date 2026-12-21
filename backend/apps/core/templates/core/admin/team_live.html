@@ -1,0 +1,5 @@
+{# An open chart: keeps itself up to date and says so. #}
+<div class="sp-card" data-sp-team="{% url 'admin:team' %}?part=1">
+    <p class="sp-org-live"><span class="sp-dot" aria-hidden="true"></span><span data-sp-team-status role="status">Updates by itself when a role changes</span></p>
+    <div data-sp-team-body>{% include "core/admin/team_chart.html" %}</div>
+</div>

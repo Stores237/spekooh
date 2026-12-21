@@ -1,0 +1,4 @@
+{% if p.url %}<a href="{{ p.url }}" class="sp-person" data-sp-person="{{ p.id }}">{% else %}<span class="sp-person" data-sp-person="{{ p.id }}">{% endif %}
+    <span class="sp-avatar" aria-hidden="true">{{ p.initials }}</span>
+    <span><b>{{ p.name }}</b>{% if p.you %}<small>You</small>{% elif p.invited %}<small>Has not set a password yet</small>{% endif %}</span>
+{% if p.url %}</a>{% else %}</span>{% endif %}
