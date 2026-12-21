@@ -50,7 +50,7 @@ class PaymentTransactionAdmin(ModelAdmin):
 
     @display(description="Status", label=TRANSACTION_STATUS_LABELS, ordering="status")
     def status_badge(self, obj):
-        return obj.status
+        return obj.status, obj.get_status_display()
 
     @display(description="Bought")
     def bought(self, obj):
@@ -112,7 +112,7 @@ class SubscriptionAdmin(ModelAdmin):
 
     @display(description="Status", label=SUBSCRIPTION_STATUS_LABELS, ordering="status")
     def status_badge(self, obj):
-        return obj.status
+        return obj.status, obj.get_status_display()
 
     @display(description="Renews")
     def renewal_countdown(self, obj):

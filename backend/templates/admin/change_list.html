@@ -1,0 +1,14 @@
+{% extends "admin/change_list.html" %}
+{% load spekooh_admin %}
+
+{# Says which category this list belongs to and what it is for. #}
+{% block content %}
+{% if not is_popup %}{% page_intro cl.opts as intro %}{% if intro %}
+<div class="sp sp-c-{{ intro.section.key }} sp-intro">
+    <span class="sp-icon sp-icon-lg"><span class="material-symbols-outlined">{{ intro.page.icon }}</span></span>
+    <div><span>{{ intro.section.title }}</span><p>{{ intro.page.about }}</p></div>
+    {% if intro.section.insights_url %}<a href="{{ intro.section.insights_url }}" class="sp-chip"><span class="material-symbols-outlined">monitoring</span>Analysis</a>{% endif %}
+</div>
+{% endif %}{% endif %}
+{{ block.super }}
+{% endblock %}

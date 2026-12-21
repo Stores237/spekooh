@@ -52,7 +52,7 @@ class RedeemCodeAdmin(ModelAdmin):
 
     @display(description="Status", label=REDEEM_STATUS_LABELS, ordering="status")
     def status_badge(self, obj):
-        return obj.status
+        return obj.status, obj.get_status_display()
 
     @display(description="Expires")
     def expiry_countdown(self, obj):

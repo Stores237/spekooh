@@ -1,9 +1,19 @@
 from django import forms
 from django.contrib import admin
+from django.contrib.auth.admin import GroupAdmin as DjangoGroupAdmin
 from django.contrib.auth.admin import UserAdmin as DjangoUserAdmin
 from django.contrib.auth.models import Group
+from rest_framework_simplejwt.token_blacklist.admin import (
+    BlacklistedTokenAdmin,
+    OutstandingTokenAdmin,
+)
+from rest_framework_simplejwt.token_blacklist.models import (
+    BlacklistedToken,
+    OutstandingToken,
+)
 from unfold.admin import ModelAdmin, TabularInline
 from unfold.decorators import display
+from unfold.forms import AdminPasswordChangeForm, UserChangeForm, UserCreationForm
 
 from . import services
 from .models import StaffAccount, TermsAcceptance, User
@@ -32,7 +42,7 @@ class TermsAcceptanceInline(TabularInline):
 
 
 @admin.register(User)
-class UserAdmin(DjangoUserAdmin):
+class UserAdmin(DjangoUserAdmin, ModelAdmin):
     """Owner decision (regulatory data minimization): nobody browsing this
     admin — including superusers — sees a user's raw email or phone number.
     `name` is the only identifying field shown or searchable here. Email
@@ -42,6 +52,9 @@ class UserAdmin(DjangoUserAdmin):
     email/phone for a real operational reason goes through `manage.py
     shell`, not this UI."""
 
+    form = UserChangeForm
+    add_form = UserCreationForm
+    change_password_form = AdminPasswordChangeForm
     ordering = ("-created_at",)
     list_display = ("name", "account_type", "is_staff", "is_active", "created_at")
     list_filter = ("account_type", "is_staff", "is_active")
@@ -79,6 +92,27 @@ class UserAdmin(DjangoUserAdmin):
         # and staging test accounts are management commands, not this
         # screen, and are unaffected.
         return False
+
+
+# Django and simplejwt register these three without the admin theme; same
+# screens and rules, only themed.
+for _model in (Group, OutstandingToken, BlacklistedToken):
+    admin.site.unregister(_model)
+
+
+@admin.register(Group)
+class StaffRoleAdmin(DjangoGroupAdmin, ModelAdmin):
+    pass
+
+
+@admin.register(OutstandingToken)
+class AppSignInAdmin(OutstandingTokenAdmin, ModelAdmin):
+    pass
+
+
+@admin.register(BlacklistedToken)
+class EndedSignInAdmin(BlacklistedTokenAdmin, ModelAdmin):
+    pass
 
 
 # The one group IT Helpdesk itself belongs to is included here too, on

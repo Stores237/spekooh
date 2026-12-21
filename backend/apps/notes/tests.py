@@ -440,9 +440,10 @@ def test_the_dashboard_has_a_summary_notes_card_with_real_counts_and_a_link_to_a
     request.user = support
     d = dashboard_callback(request, {})["spekooh_dashboard"]
 
-    assert d["can_view_notes"] is True
-    assert (d["notes_total"], d["notes_to_write"], d["notes_unassigned"], d["notes_mine"]) == (3, 2, 1, 2)
-    assert d["notes_add_url"].endswith("/admin/notes/note/add/")
+    waiting = {item["label"]: item["count"] for item in d["attention"]}
+    assert waiting["Summary notes to write"] == 2
+    assert waiting["Notes assigned to you, to write"] == 1
+    assert "/admin/notes/note/add/" in [shortcut["url"] for shortcut in d["shortcuts"]]
 
     page = _client_for(owner).get("/admin/").content.decode()
     assert "Summary notes" in page
@@ -461,5 +462,6 @@ def test_the_dashboard_hides_the_card_from_someone_with_no_notes_access():
 
     d = dashboard_callback(request, {})["spekooh_dashboard"]
 
-    assert d["can_view_notes"] is False
-    assert "notes_total" not in d
+    assert "learning" not in [section["key"] for section in d["sections"]]
+    said = [item["label"] for item in d["attention"]] + d["all_clear"]
+    assert not [label for label in said if "note" in label.lower()]

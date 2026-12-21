@@ -109,11 +109,14 @@ Buttons shrink slightly on press; sheets slide up. Mobile-only product, so no ho
 
 ## Admin (Django, django-unfold)
 
-The admin wears the same brand: site title "Spekooh Admin", subheader "Review & ops".
+The admin wears the same brand: site title "Spekooh Admin", subheader "Review and operations".
 - **Palette:** Unfold's `primary` ramp is the gold ramp (50 `#FBF3E1` … 700 `#835611`, with interpolated 100/300/800–950); `base` is the warm neutral ramp (50 `#F7F4EE` surface, 200 `#EAE2D2` border, 900 `#241A08` ink). Border radius `0.75rem`.
 - **Font:** Plus Jakarta Sans, self-hosted (`admin-theme.css`) so the admin has no external font dependency.
 - **Sidebar and dashboard follow the signed-in staff member's role and permissions** — a role never sees sections it can't use. New admin models need real permissions, not template-level hiding.
 - Name admin sections for what the person does, not for the Django model (see the "Staff Roles" rename).
+- **One catalogue.** `backend/apps/core/admin_catalog.py` holds every page's category, plain name, icon and one-line description; the sidebar, home page, list headers and search all read it. A new admin model goes there (a test fails otherwise).
+- **One colour per category**, from the app's accent palette (`tint` behind icons, `strong` for icons and bars; `light` shades on dark), defined in `admin-theme.css`: Review queue coral, Exam papers blue, Notes & quizzes mauve, Payments green, Bookshop orange, Instructors teal, Students & community indigo, Points & discounts rose, App settings ink, Team & access gold. Colour never stands alone: always with the icon and name. Icons are Material Symbols Outlined.
+- **Analysis dashboards** (`/admin/insights/<category>/`, `admin_insights.py`): figures compared with the period before, columns over time, ranked bars. One measure per chart, in the category's colour, with a "Show the numbers" table. Figures are counted from real data; simulated payments are left out of money and the page says so. A figure from a page the person can't open is not queried.
 
 ## Working on UI
 
@@ -142,6 +145,7 @@ The admin wears the same brand: site title "Spekooh Admin", subheader "Review & 
 | 2026-09-29 | Papers tab: the hardware/system back button now steps back through the category → system → exam type → track → subject → paper list drill-down one level at a time, matching every other step-by-step flow, instead of jumping straight to Home from anywhere inside it. |
 | 2026-09-29 | Android adaptive launcher icon added (Play Store requires one). Background layer color `#F5E0B2`, sampled from the corners of the existing app icon's gradient — Android's adaptive background must be a flat color, not a gradient bitmap. Foreground reuses the existing maskable PWA icon (`web/icons/Icon-maskable-512.png`) as-is. Launcher label also capitalized to `Spekooh` (was lowercase). |
 | 2026-09-29 | Summary notes' Subject and Academic level are picked from the app's own taxonomy (the `Subject`/`ExamCategory` tables every other screen already uses), not typed free text. Subject keeps a '+' to add a missing one; Academic level doesn't — the six categories are already a complete, fixed set. Summary text is compulsory: a note with nothing to read can no longer be saved. |
+| 2026-12-21 | Admin reorganised into ten colour-coded categories with plain names, icons and descriptions; new home page (needs attention, key figures, all pages) and an analysis dashboard for seven of the categories. Same palette and font; admin cards use an 18px radius and one soft shadow. |
 
 ## Known gaps
 

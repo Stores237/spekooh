@@ -71,7 +71,7 @@ class PamphletOrderAdmin(ModelAdmin):
 
     @display(description="Status", label=ORDER_STATUS_LABELS, ordering="status")
     def status_badge(self, obj):
-        return obj.status
+        return obj.status, obj.get_status_display()
 
     @admin.action(description="Resolve dispute (release to partner)")
     def resolve_dispute_release(self, request, queryset):

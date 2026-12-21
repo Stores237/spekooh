@@ -73,7 +73,7 @@ class InstructorRequestAdmin(ModelAdmin):
 
     @display(description="Status", label=REQUEST_STATUS_LABELS, ordering="status")
     def status_badge(self, obj):
-        return obj.status
+        return obj.status, obj.get_status_display()
 
     @display(description="SLA")
     def sla_countdown(self, obj):
@@ -118,7 +118,7 @@ class WithdrawalRequestAdmin(ModelAdmin):
 
     @display(description="Status", label=WITHDRAWAL_STATUS_LABELS, ordering="status")
     def status_badge(self, obj):
-        return obj.status
+        return obj.status, obj.get_status_display()
 
     @admin.action(description="Approve selected (pending → approved)")
     def approve_selected(self, request, queryset):

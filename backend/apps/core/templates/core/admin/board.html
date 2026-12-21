@@ -1,0 +1,64 @@
+{% load humanize %}
+{# KPI tiles, charts and rankings of one admin_insights.Board. #}
+{% if test_payments %}
+<p class="sp-note"><span class="material-symbols-outlined">info</span>Money figures count only payments your team confirmed. {{ test_payments|intcomma }} test payment{{ test_payments|pluralize }} left out: no money moved.</p>
+{% endif %}
+
+{% if board.kpis %}
+<div class="sp-grid sp-kpis">
+    {% for k in board.kpis %}
+    <a href="{{ k.url }}" class="sp-card sp-kpi">
+        <span class="sp-kpi-label"><span class="material-symbols-outlined">{{ k.icon }}</span>{{ k.label }}</span>
+        <span class="sp-kpi-value">{{ k.value|intcomma }}{% if k.unit %} <small>{{ k.unit }}</small>{% endif %}</span>
+        <span class="sp-kpi-note is-{{ k.tone }}">{% if k.arrow %}<span class="material-symbols-outlined">{{ k.arrow }}</span>{% endif %}{{ k.note }}</span>
+    </a>
+    {% endfor %}
+</div>
+{% endif %}
+
+{% if board.charts %}
+<div class="sp-grid sp-charts">
+    {% for c in board.charts %}
+    <section class="sp-card{% if c.section %} sp-c-{{ c.section }}{% endif %}">
+        <header class="sp-card-head">
+            <div><h3>{{ c.title }}</h3><p>{{ c.about }}</p></div>
+            <strong>{{ c.total|intcomma }}{% if c.unit %} <small>{{ c.unit }}</small>{% endif %}</strong>
+        </header>
+        {% if c.total %}
+        {{ c.data|json_script:c.id }}
+        <div class="sp-canvas"><canvas data-sp-chart="{{ c.id }}" role="img" aria-label="{{ c.title }}, {{ c.about }}. Total {{ c.total }}. Numbers in the table below."></canvas></div>
+        <details class="sp-table">
+            <summary>Show the numbers</summary>
+            <div><table><thead><tr><th>When</th><th>{{ c.unit|default:"Number" }}</th></tr></thead>
+            <tbody>{% for label, value in c.rows %}<tr><td>{{ label }}</td><td>{{ value|intcomma }}</td></tr>{% endfor %}</tbody></table></div>
+        </details>
+        {% else %}
+        <p class="sp-empty"><span class="material-symbols-outlined">bar_chart_off</span>Nothing in this period.</p>
+        {% endif %}
+    </section>
+    {% endfor %}
+</div>
+{% endif %}
+
+{% if board.rankings %}
+<div class="sp-grid sp-rankings">
+    {% for r in board.rankings %}
+    <section class="sp-card">
+        <header class="sp-card-head"><div><h3>{{ r.title }}</h3><p>{{ r.about }}</p></div></header>
+        {% if r.rows %}
+        <ul class="sp-bars">
+            {% for row in r.rows %}
+            <li title="{{ row.share }}% of the total">
+                {% if row.url %}<a href="{{ row.url }}">{{ row.label }}</a>{% else %}<span>{{ row.label }}</span>{% endif %}
+                <b>{{ row.value|intcomma }}{% if r.unit %} <small>{{ r.unit }}</small>{% endif %}</b>
+                <i><i style="width: {{ row.width|stringformat:".1f" }}%"></i></i>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p class="sp-empty"><span class="material-symbols-outlined">bar_chart_off</span>Nothing to show yet.</p>
+        {% endif %}
+    </section>
+    {% endfor %}
+</div>
+{% endif %}
