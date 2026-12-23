@@ -18,7 +18,7 @@ If code and README disagree on a value, **the code wins**, and this file gets up
 
 ## Principles
 
-1. **One interactive color: gold**, taken from the logo cube. Everything warm — ink instead of navy, olive green, warm mauve, warm red-orange. Never introduce a cool blue/gray.
+1. **One interactive color: gold**, taken from the logo (first the old cube "S", now the swoosh and tick of the papers mark). Everything warm — ink instead of navy, olive green, warm mauve, warm red-orange. Never introduce a cool blue/gray.
 2. **Shadows separate, borders don't.** Cards are white with a soft shadow. 1px borders appear only on outline buttons, dividers and the search input.
 3. **Round everything.** Cards 18–22px, icon chips 12px, buttons and pills fully round. Nothing is sharp-cornered.
 4. **Flat backgrounds.** No textures, patterns, illustrated backdrops or photo heroes. Pamphlet covers are the only full-bleed imagery.
@@ -91,7 +91,7 @@ Section labels are **uppercase, tracked caps** at caption size ("LANGUAGE", "PRA
 
 ## Iconography
 
-**Line icons inside tinted rounded-square chips** — never bare on a plain background, never emoji, never PNG icon sets. The app uses Lucide (`lucide_icons_flutter`): outlined, thin-to-medium stroke, rounded joins. The one custom glyph is the Spekooh Bot mark (a sparkle in a speech-bubble on a gold gradient); treat it as brand IP. The primary mark is the gold 3D cube "S". A flat wordmark (`assets/branding/spekooh_logo.png`, "SPEKOOH" beside the same S) exists and is used on the splash screen only — not used as the app icon or referenced anywhere else in the UI.
+**Line icons inside tinted rounded-square chips** — never bare on a plain background, never emoji, never PNG icon sets. The app uses Lucide (`lucide_icons_flutter`): outlined, thin-to-medium stroke, rounded joins. The one custom glyph is the Spekooh Bot mark (a sparkle in a speech-bubble on a gold gradient); treat it as brand IP. The primary mark (since 2026-12-23) is a stack of black and cream papers with a gold swoosh and a magnifying glass showing a gold tick, on cream `#F9EACF`. The app icon is the mark alone (`app/branding_src/app_icon_1024.png`, the source for every Android/iOS/web launcher icon and favicon). The horizontal lockup (`app/assets/branding/spekooh_logo.png`: mark + "SPEKOOH" + "PAST QUESTIONS" + "FIND · SHARE · SUCCEED") is used on the splash screen only, in a rounded `xl` card. Both carry their own cream background: never place them on a dark surface or recolor them. The old gold 3D cube "S" is retired.
 
 ## Content and copy
 
@@ -148,6 +148,7 @@ The admin wears the same brand: site title "Spekooh Admin", subheader "Review an
 | 2026-09-29 | Summary notes' Subject and Academic level are picked from the app's own taxonomy (the `Subject`/`ExamCategory` tables every other screen already uses), not typed free text. Subject keeps a '+' to add a missing one; Academic level doesn't — the six categories are already a complete, fixed set. Summary text is compulsory: a note with nothing to read can no longer be saved. |
 | 2026-12-21 | Admin reorganised into ten colour-coded categories with plain names, icons and descriptions; new home page (needs attention, key figures, all pages) and an analysis dashboard for seven of the categories. Same palette and font; admin cards use an 18px radius and one soft shadow. |
 | 2026-12-21 | Team chart added to the admin: branches coloured by role, connector lines `#C2B294` (light) and `#85745D` (dark), a coral "No role yet" branch so nobody is forgotten. |
+| 2026-12-23 | New logo replaces the gold cube "S" everywhere: app icons (Android adaptive background `#F9EACF`, the logo's own cream), web favicon/PWA icons, website header/footer/legal pages, share image, splash lockup. The palette is unchanged. |
 
 ## Known gaps
 
