@@ -541,14 +541,24 @@ INSTRUCTOR_PARTNER_ID = env("INSTRUCTOR_PARTNER_ID", default="s-learn")
 # extremes and a few mid-ramp steps aren't literal token values (the token
 # file only defines ~6 gold and ~4 ink/neutral anchors, not an 11-step
 # Tailwind ramp) — they're interpolated between the real anchors below, not
-# fabricated from nothing. No real logo file exists in the repo yet (see
-# TODOS.md), so SITE_LOGO is intentionally omitted in favor of a text header.
+# fabricated from nothing. SITE_ICON is the 2026-12-23 logo mark (rounded,
+# transparent corners) shown beside the "Spekooh Admin" text header; the
+# favicon is the same one the public site uses.
 UNFOLD = {
     "SITE_TITLE": "Spekooh Admin",
     "SITE_HEADER": "Spekooh Admin",
     "SITE_SUBHEADER": "Review and operations",
     "DASHBOARD_CALLBACK": "apps.core.admin_dashboard.dashboard_callback",
-    "SITE_SYMBOL": "school",
+    "SITE_SYMBOL": "school",  # fallback only; SITE_ICON wins when set
+    "SITE_ICON": lambda request: f"/{STATIC_URL}core/admin-icon.png",
+    "SITE_FAVICONS": [
+        {
+            "rel": "icon",
+            "sizes": "128x128",
+            "type": "image/png",
+            "href": lambda request: f"/{STATIC_URL}core/site/spekooh-icon-128.png",
+        },
+    ],
     "SHOW_HISTORY": True,
     "SHOW_VIEW_ON_SITE": True,
     "BORDER_RADIUS": "0.75rem",
