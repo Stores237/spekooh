@@ -1,0 +1,11 @@
+{
+  "_comment": "Advisories reviewed and accepted because there is no fix yet and the vulnerable code is not reachable from Spekooh. Each entry needs a reason and a recheck date (YYYY-MM-DD); on or after that date the scan fails again until someone rechecks. Write the same reasoning in SECURITY.md under 'Known gaps'. See SECURITY.md 'Dependency vulnerabilities', step 5.",
+  "accepted": [
+    {
+      "id": "GHSA-rr9w-vmjp-9cg9",
+      "package": "pillow",
+      "reason": "ImageMath integer divide/modulo crash; Spekooh never imports ImageMath (only Image, ImageDraw, ImageFont in apps/papers/watermark.py and ocr.py). No fixed Pillow release yet.",
+      "recheck": "2027-01-06"
+    }
+  ]
+}
