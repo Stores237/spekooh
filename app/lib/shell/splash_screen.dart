@@ -1,16 +1,13 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_gradients.dart';
-import '../theme/app_radii.dart';
-import '../theme/app_shadows.dart';
 import '../widgets/heritage_pattern_strip.dart';
 
 /// Shown briefly on app launch, then hands off to [child]. Shows the owner's
 /// horizontal lockup (assets/branding/spekooh_logo.png: mark, "SPEKOOH",
-/// "PAST QUESTIONS", "FIND · SHARE · SUCCEED") as the "horizontal wide frame
-/// on cream" from the 2026-12-23 logo sheet. The artwork carries its own
-/// cream background, so it sits in a rounded card instead of floating on
-/// the gradient with a visible rectangle edge.
+/// "PAST QUESTIONS", "FIND · SHARE · SUCCEED") from the 2026-12-23 logo
+/// sheet, cut out to a transparent background so it sits straight on the
+/// gold gradient (owner request, 2026-12-23: no cream box behind it).
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key, required this.child});
 
@@ -42,17 +39,10 @@ class _SplashScreenState extends State<SplashScreen> {
         child: Stack(
           children: [
             Center(
-              child: Container(
+              child: Image.asset(
+                'assets/branding/spekooh_logo.png',
                 width: 300,
-                clipBehavior: Clip.antiAlias,
-                decoration: const BoxDecoration(
-                  borderRadius: AppRadii.radiusXl,
-                  boxShadow: AppShadows.card,
-                ),
-                child: Image.asset(
-                  'assets/branding/spekooh_logo.png',
-                  semanticLabel: 'Spekooh',
-                ),
+                semanticLabel: 'Spekooh',
               ),
             ),
             // Owner reference (2026-09-12): a real West African textile
