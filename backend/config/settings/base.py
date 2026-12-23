@@ -2,6 +2,7 @@
 Shared settings for every environment. dev.py / prod.py layer on top.
 """
 
+import logging
 from datetime import timedelta
 from pathlib import Path
 
@@ -9,6 +10,7 @@ import environ
 import sentry_sdk
 from botocore.config import Config as BotoConfig
 from sentry_sdk.integrations.django import DjangoIntegration
+from sentry_sdk.integrations.logging import LoggingIntegration
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
@@ -27,7 +29,14 @@ ALLOWED_HOSTS = env.list("DJANGO_ALLOWED_HOSTS", default=[])
 # an API key is (it only permits *sending* events, not reading data).
 sentry_sdk.init(
     dsn=env("SENTRY_DSN", default=None),
-    integrations=[DjangoIntegration()],
+    # sentry-sdk 3 no longer turns logger.error calls into Sentry issues by
+    # default (2.x did); event_level keeps them as issues, so they still
+    # alert. level=INFO forwards INFO+ records as Sentry logs, which 2.x
+    # did via enable_logs=True (that option no longer exists in 3.x).
+    integrations=[
+        DjangoIntegration(),
+        LoggingIntegration(level=logging.INFO, event_level=logging.ERROR),
+    ],
     environment="development" if DEBUG else "production",
     # Errors are always captured regardless of this — this is the *trace*
     # sample rate for performance monitoring, kept low since this isn't a
@@ -42,14 +51,16 @@ sentry_sdk.init(
     # redaction discipline elsewhere (see the admin's own PII-redaction
     # work), and sending every user's IP/request headers to a third party
     # by default would quietly undo that, not just leave a gap unfilled.
-    send_default_pii=False,
-    # The one real addition from the onboarding snippet actually worth
-    # taking: forwards this codebase's own logger.warning/logger.error
-    # calls (e.g. apps/ai/views.py's swallowed-AI-provider-error logging,
-    # 2026-09-12) into Sentry too, not just Render's own stdout log
-    # stream — directly serves the same "someone should be paged, not
-    # find out from a support ticket" goal SENTRY_DSN exists for at all.
-    enable_logs=True,
+    # sentry-sdk 3 replaced send_default_pii with data_collection, and its
+    # defaults now collect user identity and cookies, so turn those off
+    # explicitly (plus request/response bodies, which can carry exam answers
+    # and profile edits). Headers and query params keep the SDK's
+    # denylist, which scrubs auth/token/password-like keys.
+    data_collection={
+        "user_info": False,
+        "cookies": {"mode": "off"},
+        "http_bodies": [],
+    },
     # Continuous profiling (profile_session_sample_rate/profile_lifecycle
     # in Sentry's onboarding snippet) deliberately NOT enabled — real,
     # measurable overhead on top of tracing, and nothing about this app's
