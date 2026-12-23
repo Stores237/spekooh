@@ -75,7 +75,7 @@ dependencies:
   # feature cost to staying on the last version without this bug.
   google_mobile_ads: 9.0.0
   lucide_icons_flutter: ^4.0.5
-  path_provider: ^2.1.7
+  path_provider: ^2.1.6
   open_filex: ^5.0.0
   pdfx: ^2.11.1
   photo_view: ^0.15.0
