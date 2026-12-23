@@ -18,6 +18,7 @@ Only package names and versions are sent to api.osv.dev. See SECURITY.md,
 
 import argparse
 import concurrent.futures
+import datetime
 import json
 import re
 import sys
@@ -26,6 +27,26 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 OSV = "https://api.osv.dev/v1"
+ACCEPTED = ROOT / ".github" / "osv-accepted.json"
+
+
+def accepted_advisories(today: datetime.date) -> tuple[dict[str, dict], list[str]]:
+    """Advisories reviewed as unreachable with no fix yet (SECURITY.md step 5).
+
+    Returns (still-accepted by id, expired ids). An entry past its recheck
+    date stops being accepted, so the scan fails again until someone looks.
+    """
+    if not ACCEPTED.exists():
+        return {}, []
+    active, expired = {}, []
+    for entry in json.loads(ACCEPTED.read_text())["accepted"]:
+        if not entry.get("reason") or not entry.get("recheck"):
+            raise SystemExit(f"{ACCEPTED.name}: {entry.get('id')} needs a reason and a recheck date")
+        if datetime.date.fromisoformat(entry["recheck"]) <= today:
+            expired.append(entry["id"])
+        else:
+            active[entry["id"]] = entry
+    return active, expired
 
 
 def _post(url: str, payload: dict) -> dict:
@@ -95,9 +116,21 @@ def main() -> int:
     pkgs = pinned_packages()
     queries = [{"package": {"ecosystem": e, "name": n}, "version": v} for e, n, v in pkgs]
     results = _post(f"{OSV}/querybatch", {"queries": queries})["results"]
-    vulnerable = [(pkg, [v["id"] for v in r["vulns"]]) for pkg, r in zip(pkgs, results) if r.get("vulns")]
+    accepted, expired = accepted_advisories(datetime.datetime.now(datetime.UTC).date())
+    vulnerable = []
+    skipped = []
+    for pkg, r in zip(pkgs, results):
+        ids = [v["id"] for v in r.get("vulns") or []]
+        skipped += [(pkg, i) for i in ids if i in accepted]
+        ids = [i for i in ids if i not in accepted]
+        if ids:
+            vulnerable.append((pkg, ids))
 
     print(f"Scanned {len(pkgs)} pinned packages against OSV.")
+    for (_, name, version), i in skipped:
+        print(f"  accepted: {name} {version} {i} (recheck {accepted[i]['recheck']}: {accepted[i]['reason']})")
+    for i in expired:
+        print(f"  {ACCEPTED.name}: {i} is past its recheck date, so it counts again below if still present")
     findings = []
     for (eco, name, version), ids in vulnerable:
         with concurrent.futures.ThreadPoolExecutor(8) as pool:
