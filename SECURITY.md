@@ -412,7 +412,11 @@ and all were cleared in one pass with the steps below.
 5. **No fix published yet?** The scan says `NO FIX YET`. Read the
    advisory: if the vulnerable code path isn't reachable from Spekooh,
    write that down here under "Known gaps" with the advisory ID and a
-   date to recheck; otherwise remove or replace the package.
+   date to recheck, and add the same ID, reason and `recheck` date to
+   `.github/osv-accepted.json` so the scan stops failing on it. On the
+   recheck date the entry expires and the scan fails again: bump the
+   package if a fix is out, or push the date out with a fresh reason.
+   Otherwise remove or replace the package.
 6. **Verify before merging**, every time:
    - backend: `pip install -r requirements.txt`, `pip check`,
      `python manage.py check`, `ruff check .`,
@@ -507,6 +511,13 @@ and all were cleared in one pass with the steps below.
 
 ## Known gaps, stated plainly
 
+- **Pillow 13.0.0, GHSA-rr9w-vmjp-9cg9 (moderate), no fix published
+  (2026-12-23).** `ImageMath` integer divide/modulo of `INT32_MIN` by
+  `-1` crashes the process. Not reachable from Spekooh: the backend's only
+  Pillow uses are `apps/papers/watermark.py` (`Image`, `ImageDraw`,
+  `ImageFont`) and `apps/papers/ocr.py` (`Image`); nothing imports
+  `ImageMath`. Accepted in `.github/osv-accepted.json` until 2027-01-06;
+  bump Pillow as soon as a fix is out.
 - **No WAF or edge rate-limiting layer in front of the API.** Render's
   free tier has no equivalent to Vercel's WAF or a CDN's edge filtering;
   the per-endpoint throttles above are enforced in the Django process
