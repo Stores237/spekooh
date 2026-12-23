@@ -507,14 +507,6 @@ and all were cleared in one pass with the steps below.
 
 ## Known gaps, stated plainly
 
-- **Pillow 13.0.0, GHSA-rr9w-vmjp-9cg9 (moderate), no fix published
-  (2026-12-23).** `ImageMath` integer divide/modulo of `INT32_MIN` by
-  `-1` crashes the process. Not reachable from Spekooh: the backend's only
-  Pillow uses are `apps/papers/watermark.py` (`Image`, `ImageDraw`,
-  `ImageFont`) and `apps/papers/ocr.py` (`Image`); nothing imports
-  `ImageMath`. The `osv-scan` job stays red until a fixed Pillow ships
-  (it is not a required check). Recheck 2027-01-06 and bump as soon as a
-  fix is out.
 - **No WAF or edge rate-limiting layer in front of the API.** Render's
   free tier has no equivalent to Vercel's WAF or a CDN's edge filtering;
   the per-endpoint throttles above are enforced in the Django process
