@@ -34,6 +34,12 @@ updates:
       # broken bump every week. Remove once a fixed version ships.
       - dependency-name: "google_mobile_ads"
         versions: [">= 9.1.0"]
+      # 2.1.7+ requires Dart SDK ^3.13.0; CI and local builds are on
+      # Flutter 3.44.9 (Dart 3.12), so pub version solving fails (PR #279,
+      # 2026-12-22). Remove when the Flutter pin in .github/workflows moves
+      # to a release with Dart 3.13+.
+      - dependency-name: "path_provider"
+        versions: [">= 2.1.7"]
 
   - package-ecosystem: "github-actions"
     directory: "/"
