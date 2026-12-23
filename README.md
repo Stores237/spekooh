@@ -42,7 +42,7 @@ Spekooh uses simple **line icons** inside tinted rounded-square chips (never bar
 
 - `styles.css` — root stylesheet, imports everything under `tokens/`
 - `tokens/` — `colors.css`, `typography.css`, `spacing.css`, `radius.css`, `shadows.css`
-- `assets/logo/spekooh-s-mark-3d.png` — Spekooh's gold 3D cube mark (no flat 2D wordmark supplied)
+- `app/branding_src/app_icon_1024.png` — Spekooh's mark (papers + magnifier on cream, 2026-12-23); `app/assets/branding/spekooh_logo.png` — horizontal lockup with wordmark
 - `guidelines/` — foundation specimen cards (Colors, Type, Spacing, Brand)
 - `components/` — reusable primitives, grouped by concern:
   - `core/` — **Button**, **Badge**, **IconChip**
@@ -61,7 +61,7 @@ None of the standard primitives were invented beyond what's directly evidenced i
 
 1. **No codebase/Figma access** — this system is screenshot-derived only. Exact hex values, spacing, and the real typeface are best-guesses, not extracted values.
 2. **Font substitution** — Plus Jakarta Sans stands in for the real Spekooh typeface. Please share the actual font files.
-3. **No flat 2D logo/wordmark found** — only the 3D gold cube mark was supplied. If Spekooh has a flat lockup or wordmark, please attach it.
+3. **Logo:** resolved 2026-12-23, the owner supplied a flat mark and horizontal lockup (see DESIGN.md "Iconography"). Only a WhatsApp-compressed JPEG was supplied; a vector or full-resolution original would sharpen the 1024px icons.
 4. **Screen recording unread** — the `.webm` walkthrough couldn't be opened by this tool; if it shows flows/screens not in the static screenshots, they're missing here.
 5. **claude.ai share link inaccessible** — please paste its content directly, or re-share a reachable link, if it contains design specs.
 6. **Screenshots predate the rebrand** — they show "Kawlo" copy/branding; all rebuilt copy here says "Spekooh" per your correction, but exact spacing/values are still read from the old screenshots.

@@ -114,22 +114,20 @@ dev_dependencies:
 # following page: https://dart.dev/tools/pub/pubspec
 
 # flutter_launcher_icons config (run: dart run flutter_launcher_icons).
-# image_path is the existing PWA icon source (app/web/icons/) — already
-# the app's real "S" mark, edge-to-edge, used as-is for the legacy square
-# icon. adaptive_icon_foreground reuses the maskable variant of the same
-# source, which was already built with W3C safe-zone padding (~80%
-# visual-content circle) — close enough to Android's own adaptive-icon
-# safe zone to reuse directly rather than hand-cropping a new asset.
-# adaptive_icon_background is a flat color sampled from the corners of
-# that same gradient background (average ~#F5E0B2), since Android's
-# adaptive icon background layer must be a single drawable, not a
-# gradient bitmap.
+# Sources live in branding_src/ (not bundled into the app). Both were cut
+# from the owner's 2026-12-23 logo sheet (stacked papers + magnifier on
+# cream, see DESIGN.md "Iconography"): app_icon_1024.png is the full-bleed
+# square icon; app_icon_foreground_1024.png is the same mark shrunk to sit
+# inside Android's adaptive-icon safe zone. adaptive_icon_background is the
+# logo's own cream (#F9EACF), sampled from the sheet, so the adaptive
+# layers meet without a seam.
 flutter_launcher_icons:
   android: true
-  ios: false
-  image_path: "web/icons/Icon-512.png"
-  adaptive_icon_background: "#F5E0B2"
-  adaptive_icon_foreground: "web/icons/Icon-maskable-512.png"
+  ios: true
+  remove_alpha_ios: true
+  image_path: "branding_src/app_icon_1024.png"
+  adaptive_icon_background: "#F9EACF"
+  adaptive_icon_foreground: "branding_src/app_icon_foreground_1024.png"
 
 # The following section is specific to Flutter packages.
 flutter:
