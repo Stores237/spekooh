@@ -457,6 +457,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchSubjects => 'Search subjects...';
 
   @override
+  String get searchSubjectsByNameOrCode => 'Subject name or paper reference';
+
+  @override
+  String get closeSearch => 'Close search';
+
+  @override
+  String get subjectSearchNoResultsBody =>
+      'No subject at this level matches your search.';
+
+  @override
   String get subjectCardSubtitle => 'Papers + marking guides';
 
   @override

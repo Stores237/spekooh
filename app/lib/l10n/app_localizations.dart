@@ -908,6 +908,24 @@ abstract class AppLocalizations {
   /// **'Search subjects...'**
   String get searchSubjects;
 
+  /// No description provided for @searchSubjectsByNameOrCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Subject name or paper reference'**
+  String get searchSubjectsByNameOrCode;
+
+  /// No description provided for @closeSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Close search'**
+  String get closeSearch;
+
+  /// No description provided for @subjectSearchNoResultsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No subject at this level matches your search.'**
+  String get subjectSearchNoResultsBody;
+
   /// No description provided for @subjectCardSubtitle.
   ///
   /// In en, this message translates to:

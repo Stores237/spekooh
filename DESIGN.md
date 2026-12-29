@@ -165,6 +165,7 @@ The admin wears the same brand: site title "Spekooh Admin", subheader "Review an
 | 2026-12-29 | Heritage art added to the app and website at the owner's request ("highly represent the African culture… unique but not too much"), inspired by a mask mural they shared. Its teal was left out: the palette has no cool colors. Rules in "Heritage art". |
 | 2026-12-29 | Heritage art extended at the owner's request ("more present, even in smaller size… beautiful, modern and not too much") to AI chat, Forum, Contribution, Notes, Shop, the daily challenge and all empty states. |
 | 2026-12-29 | Subjects are listed by level (exam type and track), not by language: a master's subject no longer shows under A Level or primary. Staff set a subject's levels in the admin; otherwise it appears wherever a paper for it is published. A level with no subjects says so. In Notes and Shop filters the level comes first and narrows the subjects. |
+| 2026-12-29 | Subject grid search is a 40px round button in the header that opens a search bar on tap (owner request). It matches subject name or paper reference, ignoring accents; back closes it first. |
 
 ## Known gaps
 

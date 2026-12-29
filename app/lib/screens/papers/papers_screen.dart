@@ -83,6 +83,20 @@ class PapersScreenState extends State<PapersScreen> {
   /// step, not on every rebuild.
   Future<List<PaperEntry>>? _papersFuture;
 
+  /// Same caching as [_papersFuture]: typing in the subject search must not
+  /// ask the server again at every letter.
+  Future<List<Subject>>? _subjectsFuture;
+
+  /// The subject search is a small button until it is tapped (owner request,
+  /// 2026-12-29), so a level with few subjects keeps a clean header.
+  bool _subjectSearchOpen = false;
+  String _subjectQuery = '';
+
+  void _toggleSubjectSearch() => setState(() {
+        _subjectSearchOpen = !_subjectSearchOpen;
+        _subjectQuery = '';
+      });
+
   @override
   void dispose() {
     _searchController.dispose();
@@ -99,6 +113,10 @@ class PapersScreenState extends State<PapersScreen> {
   /// left to step back through here, so this reports false and RootShell's
   /// own handling takes over, same as it always has for every other tab.
   bool maybeStepBack() {
+    if (_subjectSearchOpen) {
+      _toggleSubjectSearch();
+      return true;
+    }
     if (_selection.currentStep == PaperBrowseStep.category) return false;
     _select(() => _selection.stepBack());
     return true;
@@ -112,6 +130,9 @@ class PapersScreenState extends State<PapersScreen> {
         _searchController.clear();
         _yearFilter = null;
         _papersFuture = null;
+        _subjectsFuture = null;
+        _subjectSearchOpen = false;
+        _subjectQuery = '';
       });
 
   /// Real exam years are always positive 4-digit numbers, so this can never
@@ -187,7 +208,7 @@ class PapersScreenState extends State<PapersScreen> {
     );
   }
 
-  Widget _backHeader(String title, {String? subtitle}) {
+  Widget _backHeader(String title, {String? subtitle, Widget? trailing}) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -205,6 +226,7 @@ class PapersScreenState extends State<PapersScreen> {
             ],
           ),
         ),
+        ?trailing,
       ],
     );
   }
@@ -359,64 +381,95 @@ class PapersScreenState extends State<PapersScreen> {
   // Step 5: subject grid.
   Widget _subjectStep(AppLocalizations l10n) {
     final examType = _selection.examType!;
-    return SingleChildScrollView(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const SizedBox(height: AppSpacing.space2),
-          _backHeader(examType.name, subtitle: _selection.track),
-          const SizedBox(height: AppSpacing.space4),
-          FutureBuilder<List<Subject>>(
-            // Keyed by level, so one level's subjects never show under another.
-            key: ValueKey('subjects-${examType.id}-${examType.name}-${_selection.track}'),
-            future: widget.repository.getSubjects(examType, track: _selection.track),
-            builder: (context, snapshot) {
-              // A rebuild asks again but keeps the grid it has, no flicker.
-              if (!snapshot.hasData && !snapshot.hasError) {
-                return const Padding(padding: EdgeInsets.symmetric(vertical: 48), child: SpekoohLoader());
-              }
-              if (snapshot.hasError) {
-                return _noPapersYet(l10n, l10n.couldNotLoadOptionsError(apiErrorDetail(snapshot.error!) ?? l10n.authErrorUnknown), title: l10n.subjectLabel);
-              }
-              final subjects = snapshot.data ?? const [];
-              if (subjects.isEmpty) return _noPapersYet(l10n, l10n.noSubjectsYetBody(_selection.track ?? examType.name), title: l10n.noSubjectsYetTitle);
-              return GridView.count(
-                crossAxisCount: responsiveCrossAxisCount(context, 2),
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                crossAxisSpacing: AppSpacing.space3,
-                mainAxisSpacing: AppSpacing.space3,
-                // Shorter than the category grid's 1.15 — these cards carry
-                // an extra badge row category cards don't, and real subject
-                // names run long enough to wrap to 2 lines fairly often (see
-                // SubjectCard's own maxLines cap) — 1.15 was too short for
-                // icon + 2-line title + subtitle + badge together and
-                // overflowed past the card (found from a live screenshot,
-                // 2026-08-28). 0.92 leaves real headroom on narrower phones
-                // too, not just the width this was first noticed on.
-                childAspectRatio: 0.92,
-                children: subjects
-                    .map((s) => SubjectCard(
-                          icon: IconChip(icon: s.icon, tint: s.tint),
-                          title: s.title,
-                          subtitle: l10n.subjectCardSubtitle,
-                          badgeText: l10n.navPapers,
-                          code: s.code,
-                          onTap: () => _select(() => _selection.selectSubject(s.key)),
-                        ))
-                    .toList(),
-              );
-            },
+    return FutureBuilder<List<Subject>>(
+      // Keyed by level, so one level's subjects never show under another.
+      key: ValueKey('subjects-${examType.id}-${examType.name}-${_selection.track}'),
+      future: _subjectsFuture ??= widget.repository.getSubjects(examType, track: _selection.track),
+      builder: (context, snapshot) {
+        final hasSubjects = snapshot.data?.isNotEmpty ?? false;
+        return SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const SizedBox(height: AppSpacing.space2),
+              _backHeader(
+                examType.name,
+                subtitle: _selection.track,
+                trailing: hasSubjects ? _subjectSearchButton(l10n) : null,
+              ),
+              if (hasSubjects && _subjectSearchOpen) ...[
+                const SizedBox(height: AppSpacing.space3),
+                SearchInput(
+                  placeholder: l10n.searchSubjectsByNameOrCode,
+                  autofocus: true,
+                  onChanged: (v) => setState(() => _subjectQuery = v),
+                ),
+              ],
+              const SizedBox(height: AppSpacing.space4),
+              _subjectGrid(l10n, examType, snapshot),
+              // Real bug found live 2026-09-14 (/design-review, real 390px
+              // mobile viewport): this step had NO trailing spacer at all, so
+              // an odd-count subject grid's last card (e.g. 7 subjects, 2
+              // columns) sat directly under the shared AI assistant FAB,
+              // partially obscured and its bottom row of text/badge
+              // unreachable. See AppSpacing.fabClearance's own comment.
+              const SizedBox(height: AppSpacing.fabClearance),
+            ],
           ),
-          // Real bug found live 2026-09-14 (/design-review, real 390px
-          // mobile viewport): this step had NO trailing spacer at all, so
-          // an odd-count subject grid's last card (e.g. 7 subjects, 2
-          // columns) sat directly under the shared AI assistant FAB,
-          // partially obscured and its bottom row of text/badge
-          // unreachable. See AppSpacing.fabClearance's own comment.
-          const SizedBox(height: AppSpacing.fabClearance),
-        ],
+        );
+      },
+    );
+  }
+
+  Widget _subjectSearchButton(AppLocalizations l10n) {
+    final label = _subjectSearchOpen ? l10n.closeSearch : l10n.searchSubjectsByNameOrCode;
+    return IconButton(
+      key: const Key('subjectSearchButton'),
+      tooltip: label,
+      onPressed: _toggleSubjectSearch,
+      style: IconButton.styleFrom(
+        backgroundColor: AppColors.surfaceCard,
+        side: const BorderSide(color: AppColors.borderSubtle),
+        fixedSize: const Size(40, 40),
       ),
+      icon: Icon(_subjectSearchOpen ? LucideIcons.x : LucideIcons.search, size: 17, color: AppColors.textPrimary),
+    );
+  }
+
+  Widget _subjectGrid(AppLocalizations l10n, ExamType examType, AsyncSnapshot<List<Subject>> snapshot) {
+    if (snapshot.hasError) {
+      return _noPapersYet(l10n, l10n.couldNotLoadOptionsError(apiErrorDetail(snapshot.error!) ?? l10n.authErrorUnknown), title: l10n.subjectLabel);
+    }
+    final all = snapshot.data;
+    if (all == null) return const Padding(padding: EdgeInsets.symmetric(vertical: 48), child: SpekoohLoader());
+    if (all.isEmpty) return _noPapersYet(l10n, l10n.noSubjectsYetBody(_selection.track ?? examType.name), title: l10n.noSubjectsYetTitle);
+    final subjects = all.where((s) => s.matches(_subjectQuery)).toList();
+    if (subjects.isEmpty) return _noPapersYet(l10n, l10n.subjectSearchNoResultsBody, title: l10n.paperSearchNoResultsTitle);
+    return GridView.count(
+      crossAxisCount: responsiveCrossAxisCount(context, 2),
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      crossAxisSpacing: AppSpacing.space3,
+      mainAxisSpacing: AppSpacing.space3,
+      // Shorter than the category grid's 1.15 — these cards carry
+      // an extra badge row category cards don't, and real subject
+      // names run long enough to wrap to 2 lines fairly often (see
+      // SubjectCard's own maxLines cap) — 1.15 was too short for
+      // icon + 2-line title + subtitle + badge together and
+      // overflowed past the card (found from a live screenshot,
+      // 2026-08-28). 0.92 leaves real headroom on narrower phones
+      // too, not just the width this was first noticed on.
+      childAspectRatio: 0.92,
+      children: subjects
+          .map((s) => SubjectCard(
+                icon: IconChip(icon: s.icon, tint: s.tint),
+                title: s.title,
+                subtitle: l10n.subjectCardSubtitle,
+                badgeText: l10n.navPapers,
+                code: s.code,
+                onTap: () => _select(() => _selection.selectSubject(s.key)),
+              ))
+          .toList(),
     );
   }
 
@@ -430,7 +483,7 @@ class PapersScreenState extends State<PapersScreen> {
     }
 
     return FutureBuilder<List<Subject>>(
-      future: widget.repository.getSubjects(examType, track: _selection.track),
+      future: _subjectsFuture ??= widget.repository.getSubjects(examType, track: _selection.track),
       builder: (context, subjectSnapshot) {
         final subject =
             (subjectSnapshot.data ?? const <Subject>[]).where((s) => s.key == _selection.subjectKey).firstOrNull;

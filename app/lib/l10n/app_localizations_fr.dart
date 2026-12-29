@@ -463,6 +463,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get searchSubjects => 'Rechercher une matière...';
 
   @override
+  String get searchSubjectsByNameOrCode => 'Nom de la matière ou référence';
+
+  @override
+  String get closeSearch => 'Fermer la recherche';
+
+  @override
+  String get subjectSearchNoResultsBody =>
+      'Aucune matière de ce niveau ne correspond à votre recherche.';
+
+  @override
   String get subjectCardSubtitle => 'Épreuves + corrigés';
 
   @override
