@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../l10n/app_localizations.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_theme.dart';
+import 'heritage_art.dart';
 import 'spekooh_button.dart';
 
 /// A full-tab "this needs a real account" placeholder — owner decision
@@ -31,8 +31,8 @@ class AccountRequiredView extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(LucideIcons.lock, size: 40, color: AppColors.textTertiary),
-                const SizedBox(height: AppSpacing.space3),
+                const HeritageMask(height: 168),
+                const SizedBox(height: AppSpacing.space4),
                 Text(l10n.accountRequiredTitle, style: TextStyle(fontFamily: plusJakartaSansFamily, fontWeight: FontWeight.w700, fontSize: 15, color: AppColors.textPrimary)),
                 const SizedBox(height: 4),
                 Text(body, textAlign: TextAlign.center, style: TextStyle(fontFamily: plusJakartaSansFamily, fontSize: 12, color: AppColors.textSecondary)),

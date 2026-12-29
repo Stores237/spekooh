@@ -21,7 +21,7 @@ If code and README disagree on a value, **the code wins**, and this file gets up
 1. **One interactive color: gold**, taken from the logo (first the old cube "S", now the swoosh and tick of the papers mark). Everything warm — ink instead of navy, olive green, warm mauve, warm red-orange. Never introduce a cool blue/gray.
 2. **Shadows separate, borders don't.** Cards are white with a soft shadow. 1px borders appear only on outline buttons, dividers and the search input.
 3. **Round everything.** Cards 18–22px, icon chips 12px, buttons and pills fully round. Nothing is sharp-cornered.
-4. **Flat backgrounds.** No textures, patterns, illustrated backdrops or photo heroes. Pamphlet covers are the only full-bleed imagery.
+4. **Flat backgrounds, with one exception.** No textures, patterns, illustrated backdrops or photo heroes. The exception is the heritage art below, in the places it lists. Pamphlet covers are the only full-bleed imagery.
 5. **Plain, honest, local.** Copy is direct and reassuring for students on patchy data. Numbers are stated plainly. Never a fabricated number or placeholder — show the real value or an honest empty state.
 6. **A ladder, not a wall.** Reading stays open to guests; locked perks are small and framed as "sign up when you want to…".
 
@@ -93,6 +93,18 @@ Section labels are **uppercase, tracked caps** at caption size ("LANGUAGE", "PRA
 
 **Line icons inside tinted rounded-square chips** — never bare on a plain background, never emoji, never PNG icon sets. The app uses Lucide (`lucide_icons_flutter`): outlined, thin-to-medium stroke, rounded joins. The one custom glyph is the Spekooh Bot mark (a sparkle in a speech-bubble on a gold gradient); treat it as brand IP. The primary mark (since 2026-12-23) is a stack of black and cream papers with a gold swoosh and a magnifying glass showing a gold tick, on cream `#F9EACF`. The app icon is the mark alone (`app/branding_src/app_icon_1024.png`, the source for every Android/iOS/web launcher icon and favicon). The horizontal lockup (`app/assets/branding/spekooh_logo.png`: mark + "SPEKOOH" + "PAST QUESTIONS" + "FIND · SHARE · SUCCEED") is used on the splash screen only, with a transparent background, straight on the gold gradient. The app icon carries its own cream background. Neither goes on a dark surface, and neither is recolored. The old gold 3D cube "S" is retired.
 
+## Heritage art
+
+Spekooh looks African on purpose, in small doses. Three original pieces, in existing palette colors only (gold, ink, terracotta `red500`, cream):
+
+| Piece | Where | Limit |
+|---|---|---|
+| **Mask** (`HeritageMask`, web `heritage-mask.svg`): a face split ink and gold under a fan crown | App: guest Home card, "account required" screen. Web: the dark "Why we built Spekooh" band | One per screen, and only where someone is arriving, never on a daily working screen |
+| **Line-work** (`heritageLinework()`, web `heritage-linework.svg`): a quarter-circle fan in a corner | App: splash, dark Home cards. Web: dark band, footer | Under 15% on dark, 22% on the splash; never behind text on a light background |
+| **Frieze** (`HeritagePatternStrip`, web `.motif`): diamonds and facing triangles | Foot of the dark cards, splash, under the website hero | One row, thin |
+
+Sources are `app/branding_src/heritage_*.svg`. They are drawn for Spekooh; never paste in a found mural, mask photo or fabric image. Papers, notes, quizzes, forms and payment screens stay plain so nothing competes with reading.
+
 ## Content and copy
 
 - **Voice:** plain, direct, reassuring, second person ("you"). Casual register. The AI helper "explains it like a big brother would" — warm and local, not corporate-AI.
@@ -149,6 +161,8 @@ The admin wears the same brand: site title "Spekooh Admin", subheader "Review an
 | 2026-12-21 | Admin reorganised into ten colour-coded categories with plain names, icons and descriptions; new home page (needs attention, key figures, all pages) and an analysis dashboard for seven of the categories. Same palette and font; admin cards use an 18px radius and one soft shadow. |
 | 2026-12-21 | Team chart added to the admin: branches coloured by role, connector lines `#C2B294` (light) and `#85745D` (dark), a coral "No role yet" branch so nobody is forgotten. |
 | 2026-12-23 | New logo replaces the gold cube "S" everywhere: app icons (Android adaptive background `#F9EACF`, the logo's own cream), web favicon/PWA icons, website header/footer/legal pages, share image, splash lockup. The palette is unchanged. |
+| 2026-12-29 | Website footer rebuilt on the ink ground (owner's reference screenshot): name and tagline, a Google Play badge marked "Coming soon on" (a plain box, not a link, until the listing is live; no App Store badge until an iPhone release is planned), then Spekooh / Discover / Help / Legal links. The logo image stays off it, since it never goes on a dark surface. A round `gold200` chat button floats bottom-right and opens WhatsApp. Existing colors only. |
+| 2026-12-29 | Heritage art added to the app and website at the owner's request ("highly represent the African culture… unique but not too much"), inspired by a mask mural they shared. Its teal was left out: the palette has no cool colors. Rules in "Heritage art". |
 
 ## Known gaps
 
