@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../theme/app_colors.dart';
 import '../theme/app_gradients.dart';
+import '../widgets/heritage_art.dart';
 import '../widgets/heritage_pattern_strip.dart';
 
 /// Shown briefly on app launch, then hands off to [child]. Shows the owner's
@@ -35,7 +37,10 @@ class _SplashScreenState extends State<SplashScreen> {
       body: Container(
         width: double.infinity,
         height: double.infinity,
-        decoration: const BoxDecoration(gradient: AppGradients.goldSoft),
+        decoration: BoxDecoration(
+          gradient: AppGradients.goldSoft,
+          image: heritageLinework(opacity: 0.22, width: 400, color: AppColors.gold700),
+        ),
         child: Stack(
           children: [
             Center(

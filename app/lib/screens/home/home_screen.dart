@@ -9,6 +9,7 @@ import '../../theme/app_shadows.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/featured_pamphlet_card.dart';
+import '../../widgets/heritage_art.dart';
 import '../../widgets/heritage_pattern_strip.dart';
 import '../../widgets/spekooh_badge.dart';
 import '../../widgets/spekooh_button.dart';
@@ -127,16 +128,29 @@ class HomeScreen extends StatelessWidget {
               // hitting getLatestPublished() would just 401 now anyway.
               Container(
                 padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(color: AppColors.ink900, borderRadius: BorderRadius.circular(18)),
+                decoration: BoxDecoration(color: AppColors.ink900, borderRadius: BorderRadius.circular(18), image: heritageLinework()),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(l10n.homeBrowsePapersLabel, style: TextStyle(color: AppColors.textOnDarkMuted, fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 0.6)),
-                    const SizedBox(height: 4),
-                    Text(l10n.homeBrowsePapersTitle, style: TextStyle(fontFamily: plusJakartaSansFamily, fontWeight: FontWeight.w800, fontSize: 18, color: AppColors.white)),
-                    const SizedBox(height: 6),
-                    Text(l10n.homeBrowsePapersHint, style: TextStyle(color: AppColors.textOnDarkMuted, fontSize: 12)),
-                    const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(l10n.homeBrowsePapersLabel, style: TextStyle(color: AppColors.textOnDarkMuted, fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 0.6)),
+                              const SizedBox(height: 4),
+                              Text(l10n.homeBrowsePapersTitle, style: TextStyle(fontFamily: plusJakartaSansFamily, fontWeight: FontWeight.w800, fontSize: 18, color: AppColors.white)),
+                              const SizedBox(height: 6),
+                              Text(l10n.homeBrowsePapersHint, style: TextStyle(color: AppColors.textOnDarkMuted, fontSize: 12)),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        const HeritageMask(height: 116),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
                     SizedBox(
                       width: double.infinity,
                       child: SpekoohButton(size: SpekoohButtonSize.sm, onPressed: onLogin, child: Text(l10n.logIn)),

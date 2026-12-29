@@ -29,6 +29,12 @@ import '../theme/app_colors.dart';
 /// (alternating gold/red, both already this app's own tokens) restores the
 /// "woven trim" read the single-gold-tone version lost — still just a thin
 /// stroked outline, not a solid block, so it stays a trim, not a banner.
+///
+/// Third pass, 2026-12-29 (owner: the app should "highly represent the
+/// African culture ... unique but not too much"): a pair of small facing
+/// triangles now sits between the diamonds, so the row reads as a woven
+/// frieze instead of loose shapes. Same height, colours and opacity. The
+/// website's `.motif` band draws the same row.
 class HeritagePatternStrip extends StatelessWidget {
   const HeritagePatternStrip({super.key, this.height = 22, this.opacity = 0.16})
       : primaryColor = AppColors.gold700,
@@ -80,12 +86,12 @@ class _DiamondRowPainter extends CustomPainter {
   // the same physical scale on any device — a repeating pattern that
   // stretched to fill an arbitrary width would look different on every
   // screen size, which a real textile border never does.
-  static const _cellWidth = 30.0;
+  static const _cellWidth = 40.0;
 
   @override
   void paint(Canvas canvas, Size size) {
     final centerY = size.height / 2;
-    final diamondHalfWidth = _cellWidth * 0.3;
+    const diamondHalfWidth = 9.0;
     final diamondHalfHeight = size.height * 0.4;
 
     var i = 0;
@@ -106,6 +112,20 @@ class _DiamondRowPainter extends CustomPainter {
         ..close();
       canvas.drawPath(path, outline);
       canvas.drawCircle(Offset(cx, centerY), 1.6, dot);
+
+      // Facing triangles, point to point, centred between two diamonds.
+      final gapX = cx + _cellWidth / 2;
+      const half = 5.0;
+      final triangles = Path()
+        ..moveTo(gapX - half, centerY - diamondHalfHeight)
+        ..lineTo(gapX + half, centerY - diamondHalfHeight)
+        ..lineTo(gapX, centerY - 1)
+        ..close()
+        ..moveTo(gapX - half, centerY + diamondHalfHeight)
+        ..lineTo(gapX + half, centerY + diamondHalfHeight)
+        ..lineTo(gapX, centerY + 1)
+        ..close();
+      canvas.drawPath(triangles, dot);
 
       cx += _cellWidth;
       i++;

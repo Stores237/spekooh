@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spekooh/shell/splash_screen.dart';
+import 'package:spekooh/widgets/heritage_art.dart';
 import 'package:spekooh/widgets/heritage_pattern_strip.dart';
 
 void main() {
@@ -10,6 +11,7 @@ void main() {
 
     expect(find.byType(Image), findsOneWidget);
     expect(find.byType(HeritagePatternStrip), findsOneWidget);
+    expect(find.byType(HeritageMask), findsNothing); // the logo is the only hero here
     expect(find.text('Real app content'), findsNothing);
 
     await tester.pump(const Duration(milliseconds: 1300));

@@ -22,6 +22,7 @@ import '../../theme/app_shadows.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/responsive.dart';
+import '../../widgets/heritage_art.dart';
 import '../../widgets/heritage_pattern_strip.dart';
 import '../../widgets/house_ad_card.dart';
 import '../../widgets/featured_pamphlet_card.dart';
@@ -121,9 +122,10 @@ class LoggedInHomeScreen extends StatelessWidget {
                       return Container(
                         width: double.infinity,
                         padding: const EdgeInsets.fromLTRB(AppSpacing.screenPad, AppSpacing.space4, AppSpacing.screenPad, 40),
-                        decoration: const BoxDecoration(
+                        decoration: BoxDecoration(
                           color: AppColors.ink900,
-                          borderRadius: BorderRadius.vertical(bottom: Radius.circular(32)),
+                          borderRadius: const BorderRadius.vertical(bottom: Radius.circular(32)),
+                          image: heritageLinework(),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,

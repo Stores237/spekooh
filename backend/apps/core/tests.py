@@ -1030,6 +1030,43 @@ def test_partners_come_last_with_logos_where_we_have_them_and_names_otherwise():
         assert f'<span class="partner-name">{name}</span>' in html
 
 
+@pytest.mark.django_db
+def test_footer_play_badge_is_not_a_link_until_the_listing_exists():
+    html = Client().get("/").content.decode()
+    footer = html[html.index('<footer class="site-footer">') : html.index("</footer>")]
+    badges = footer[footer.index('class="store-badges"') :].split("</ul>", 1)[0]
+    assert "Google Play" in badges and "App Store" not in badges  # no iPhone release is planned yet
+    assert badges.count("Coming soon on") == badges.count("Bientôt sur") == 1
+    assert "<a " not in badges
+
+
+@pytest.mark.django_db
+def test_footer_section_links_point_at_sections_that_exist():
+    import re
+
+    html = Client().get("/").content.decode()
+    footer = html[html.index('<footer class="site-footer">') : html.index("</footer>")]
+    anchors = re.findall(r'href="#([^"]+)"', footer)
+    assert anchors
+    for anchor in anchors:
+        assert f'id="{anchor}"' in html, anchor
+
+
+@pytest.mark.django_db
+def test_heritage_mask_appears_once_and_is_decorative():
+    html = Client().get("/").content.decode()
+    masks = [attrs for tag, attrs in _tags_with_attrs(html) if tag == "img" and "heritage-mask" in attrs["src"]]
+    assert len(masks) == 1 and masks[0]["alt"] == ""
+
+
+@pytest.mark.django_db
+def test_floating_chat_button_opens_whatsapp_and_has_a_name():
+    html = Client().get("/").content.decode()
+    fab = html[html.index('<a class="chat-fab"') :].split("</a>", 1)[0]
+    assert 'href="https://wa.me/237659802679"' in fab
+    assert "Chat with us on WhatsApp" in fab and "Discuter avec nous sur WhatsApp" in fab
+
+
 # --- feature status: what is really switched on (2026-09-28) ------------------
 
 
