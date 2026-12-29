@@ -11,6 +11,7 @@ import '../../theme/app_colors.dart';
 import '../../theme/app_shadows.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/heritage_art.dart';
 import '../../widgets/heritage_pattern_strip.dart';
 import '../../widgets/icon_chip.dart';
 import '../../widgets/search_input.dart';
@@ -295,7 +296,7 @@ class _QuizzesScreenState extends State<QuizzesScreen> {
                     onTap: () => _openQuizById(daily.id),
                     child: Container(
                       padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(color: AppColors.ink900, borderRadius: BorderRadius.circular(18)),
+                      decoration: BoxDecoration(color: AppColors.ink900, borderRadius: BorderRadius.circular(18), image: heritageLinework(width: 200)),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [

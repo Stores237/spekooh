@@ -12,7 +12,9 @@ import 'support/l10n_test_app.dart';
 /// already been earned (they're only awarded once a submission is verified
 /// and published).
 void main() {
-  tearDown(() {
+  // setUp, not tearDown: the French test must also work when it runs first or
+  // alone (sharded runs), or it waits forever on the real phone storage.
+  setUp(() {
     LocaleController.debugSetInstance(LocaleController(storage: InMemoryTokenStorage()));
   });
 

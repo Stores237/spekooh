@@ -15,6 +15,7 @@ import '../../theme/app_shadows.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_theme.dart';
 import '../../sheets/scan_pages_sheet.dart';
+import '../../widgets/heritage_art.dart';
 import '../../widgets/icon_chip.dart';
 import '../../widgets/spekooh_banner.dart';
 import '../../widgets/spekooh_button.dart';
@@ -227,19 +228,24 @@ class _SubmitScreenState extends State<SubmitScreen> {
   Future<void> _pickTrack() async {
     final picked = await _pickFromList<String>(title: AppLocalizations.of(context)!.trackLabel, items: _examType!.tracks!, label: (t) => t);
     if (picked == null) return;
-    setState(() => _track = picked);
+    // Subjects differ by track (M1 is not L1), so an earlier pick may no
+    // longer belong here.
+    setState(() {
+      if (picked != _track) _subject = null;
+      _track = picked;
+    });
   }
 
   Future<void> _pickSubject() async {
-    final examTypeName = _examType!.name;
-    final subjects = await _guardedFetch(() => widget.repository.getSubjects(examTypeName));
+    final examType = _examType!;
+    final subjects = await _guardedFetch(() => widget.repository.getSubjects(examType, track: _track));
     if (subjects == null || !mounted) return;
     final picked = await showModalBottomSheet<Subject>(
       context: context,
       isScrollControlled: true,
       builder: (context) => _SubjectPickerSheet(
         subjects: subjects,
-        onCreate: (title) => _createCustomSubject(title: title, examTypeName: examTypeName),
+        onCreate: (title) => _createCustomSubject(title: title, examTypeName: examType.name),
       ),
     );
     if (picked == null) return;
@@ -495,9 +501,7 @@ class _SubmitScreenState extends State<SubmitScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const SizedBox(height: AppSpacing.space2),
-              Text(l10n.contributionTitle, style: TextStyle(fontFamily: plusJakartaSansFamily, fontWeight: FontWeight.w800, fontSize: 20, color: AppColors.textPrimary)),
-              const SizedBox(height: 4),
-              Text(l10n.contributionSubtitle, style: TextStyle(fontFamily: plusJakartaSansFamily, fontSize: 12, color: AppColors.textSecondary)),
+              HeritageBanner(title: l10n.contributionTitle, subtitle: l10n.contributionSubtitle, trailing: const HeritageMask(height: 84)),
               const SizedBox(height: AppSpacing.space4),
               Container(
                 padding: const EdgeInsets.all(4),
@@ -536,6 +540,7 @@ class _SubmitScreenState extends State<SubmitScreen> {
       GestureDetector(
         onTap: _pickReportFile,
         child: Container(
+          width: double.infinity,
           padding: const EdgeInsets.symmetric(vertical: 26),
           decoration: BoxDecoration(
             color: Accent.tint,
@@ -605,6 +610,7 @@ class _SubmitScreenState extends State<SubmitScreen> {
       GestureDetector(
         onTap: _pickFile,
         child: Container(
+          width: double.infinity,
           padding: const EdgeInsets.symmetric(vertical: 26),
           decoration: BoxDecoration(
             color: Accent.tint,
@@ -793,7 +799,7 @@ class _SubjectPickerSheetState extends State<_SubjectPickerSheet> {
                 child: widget.subjects.isEmpty
                     ? Padding(
                         padding: const EdgeInsets.all(24),
-                        child: Text(l10n.nothingAvailable, style: TextStyle(fontFamily: plusJakartaSansFamily, fontSize: 13, color: AppColors.textSecondary)),
+                        child: Text(l10n.noSubjectsToPick, style: TextStyle(fontFamily: plusJakartaSansFamily, fontSize: 13, color: AppColors.textSecondary)),
                       )
                     : ListView.builder(
                         shrinkWrap: true,

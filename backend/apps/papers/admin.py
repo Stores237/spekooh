@@ -1,6 +1,6 @@
 from django.contrib import admin, messages
 from django.utils.html import format_html
-from unfold.admin import ModelAdmin
+from unfold.admin import ModelAdmin, TabularInline
 from unfold.decorators import display
 
 from .models import (
@@ -16,6 +16,7 @@ from .models import (
     PaperViewLog,
     PublishedGuide,
     Subject,
+    SubjectPlacement,
 )
 from .services import mark_published, reject_submission
 
@@ -64,10 +65,37 @@ class ExamTypeAdmin(ModelAdmin):
     list_filter = ("category", "system")
 
 
+class SubjectPlacementInline(TabularInline):
+    model = SubjectPlacement
+    extra = 1
+
+
+class HasLevelFilter(admin.SimpleListFilter):
+    title = "level set by staff"
+    parameter_name = "has_level"
+
+    def lookups(self, request, model_admin):
+        return [("yes", "Yes"), ("no", "No")]
+
+    def queryset(self, request, queryset):
+        if self.value() not in ("yes", "no"):
+            return queryset
+        return queryset.filter(placements__isnull=self.value() == "no").distinct()
+
+
 @admin.register(Subject)
 class SubjectAdmin(ModelAdmin):
-    list_display = ("title", "key", "code", "language")
-    list_filter = ("language",)
+    list_display = ("title", "levels", "key", "code", "language")
+    list_filter = ("language", HasLevelFilter, "placements__exam_type")
+    search_fields = ("title", "key")
+    inlines = [SubjectPlacementInline]
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).prefetch_related("placements__exam_type")
+
+    @admin.display(description="Listed under")
+    def levels(self, obj):
+        return ", ".join(str(p) for p in obj.placements.all()) or "Only where a paper is published"
 
 
 @admin.register(PaperSubmission)

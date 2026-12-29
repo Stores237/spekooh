@@ -25,7 +25,10 @@ abstract class PapersRepository {
   /// is a real category with real ExamType rows now (Internship/Mémoire/
   /// Thèse/etc.), not a separate concept.
   Future<List<ExamType>> getExamTypes(ExamCategoryKey category, ExamSystem? system);
-  Future<List<Subject>> getSubjects(String examTypeName);
+  /// Only the subjects that belong at this level: [examType], and [track]
+  /// ("M1", "Science") when it has tracks. The server decides, see
+  /// SubjectFilter in the backend's papers/views.py.
+  Future<List<Subject>> getSubjects(ExamType examType, {String? track});
 
   /// Lets a contributor add a subject the curated list is missing.
   /// [examTypeName] (not a raw language code) so the EN/FR heuristic stays
@@ -264,8 +267,8 @@ class MockPapersRepository implements PapersRepository {
       Future.value(MockTaxonomy.examTypesFor(category, system));
 
   @override
-  Future<List<Subject>> getSubjects(String examTypeName) =>
-      Future.value(MockTaxonomy.subjectsForExamType(examTypeName));
+  Future<List<Subject>> getSubjects(ExamType examType, {String? track}) =>
+      Future.value(MockTaxonomy.subjectsForExamType(examType.name));
 
   @override
   Future<Subject> createSubject({required String title, required String examTypeName, String? guestAccessToken}) =>

@@ -8,6 +8,8 @@ import '../../theme/app_colors.dart';
 import '../../theme/app_shadows.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/heritage_art.dart';
+import '../../widgets/heritage_pattern_strip.dart';
 import '../../widgets/chat_message_text.dart';
 import '../../widgets/spekooh_banner.dart';
 import '../common/circular_back_button.dart';
@@ -146,14 +148,13 @@ class _ChatScreenState extends State<ChatScreen> {
                 ],
               ),
             ),
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: AppSpacing.screenPad),
+              child: HeritagePatternStrip.onLight(),
+            ),
             Expanded(
               child: _messages.isEmpty
-                  ? Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screenPad),
-                      child: Center(
-                        child: Text(l10n.chatEmptyStateHint, textAlign: TextAlign.center, style: TextStyle(fontFamily: plusJakartaSansFamily, fontSize: 13, color: AppColors.textSecondary)),
-                      ),
-                    )
+                  ? HeritageEmptyState(message: l10n.chatEmptyStateHint)
                   : ListView.builder(
                       controller: _scrollController,
                       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screenPad, vertical: AppSpacing.space3),

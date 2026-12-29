@@ -49,6 +49,13 @@ class HeritagePatternStrip extends StatelessWidget {
       : primaryColor = AppColors.gold400,
         accentColor = AppColors.red500;
 
+  /// Under a screen's header on the app's cream background (AI chat, Notes,
+  /// Shop, a received contribution). Darker tones than [onDark], because the
+  /// default's 16% gold all but disappears on cream.
+  const HeritagePatternStrip.onLight({super.key, this.height = 12, this.opacity = 0.5})
+      : primaryColor = AppColors.gold600,
+        accentColor = AppColors.red500;
+
   final double height;
   final double opacity;
   final Color primaryColor;

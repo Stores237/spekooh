@@ -476,6 +476,21 @@ class AppLocalizationsFr extends AppLocalizations {
   String get paperUnderReview => 'En cours de vérification';
 
   @override
+  String get noSubjectsYetTitle => 'Aucune matière pour l\'instant';
+
+  @override
+  String noSubjectsYetBody(String level) {
+    return 'Il n\'y a pas encore d\'épreuve pour $level. Vous en avez une ? Soumettez-la depuis l\'onglet Contribuer.';
+  }
+
+  @override
+  String get noSubjectsToPick =>
+      'Aucune matière pour ce niveau pour l\'instant. Ajoutez la vôtre ci-dessous.';
+
+  @override
+  String get forumBannerSubtitle => 'Posez une question, aidez un autre élève';
+
+  @override
   String get noPapersYetTitle => 'Aucune épreuve pour l\'instant';
 
   @override

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../data/api_client.dart';
 import '../../data/repositories/papers_repository.dart';
 import '../../data/repository_locator.dart';
 import '../../l10n/app_localizations.dart';
@@ -10,6 +11,7 @@ import '../../theme/app_shadows.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_theme.dart';
 import '../../theme/responsive.dart';
+import '../../widgets/heritage_art.dart';
 import '../../widgets/icon_chip.dart';
 import '../../widgets/search_input.dart';
 import '../../widgets/spekooh_badge.dart';
@@ -365,9 +367,19 @@ class PapersScreenState extends State<PapersScreen> {
           _backHeader(examType.name, subtitle: _selection.track),
           const SizedBox(height: AppSpacing.space4),
           FutureBuilder<List<Subject>>(
-            future: widget.repository.getSubjects(examType.name),
+            // Keyed by level, so one level's subjects never show under another.
+            key: ValueKey('subjects-${examType.id}-${examType.name}-${_selection.track}'),
+            future: widget.repository.getSubjects(examType, track: _selection.track),
             builder: (context, snapshot) {
+              // A rebuild asks again but keeps the grid it has, no flicker.
+              if (!snapshot.hasData && !snapshot.hasError) {
+                return const Padding(padding: EdgeInsets.symmetric(vertical: 48), child: SpekoohLoader());
+              }
+              if (snapshot.hasError) {
+                return _noPapersYet(l10n, l10n.couldNotLoadOptionsError(apiErrorDetail(snapshot.error!) ?? l10n.authErrorUnknown), title: l10n.subjectLabel);
+              }
               final subjects = snapshot.data ?? const [];
+              if (subjects.isEmpty) return _noPapersYet(l10n, l10n.noSubjectsYetBody(_selection.track ?? examType.name), title: l10n.noSubjectsYetTitle);
               return GridView.count(
                 crossAxisCount: responsiveCrossAxisCount(context, 2),
                 shrinkWrap: true,
@@ -418,7 +430,7 @@ class PapersScreenState extends State<PapersScreen> {
     }
 
     return FutureBuilder<List<Subject>>(
-      future: widget.repository.getSubjects(examType.name),
+      future: widget.repository.getSubjects(examType, track: _selection.track),
       builder: (context, subjectSnapshot) {
         final subject =
             (subjectSnapshot.data ?? const <Subject>[]).where((s) => s.key == _selection.subjectKey).firstOrNull;
@@ -613,18 +625,7 @@ class PapersScreenState extends State<PapersScreen> {
   }
 
   Widget _noPapersYet(AppLocalizations l10n, String bodyText, {String? title}) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 32),
-      child: Column(
-        children: [
-          Icon(LucideIcons.inbox, size: 40, color: AppColors.textTertiary),
-          const SizedBox(height: AppSpacing.space3),
-          Text(title ?? l10n.noPapersYetTitle, style: TextStyle(fontFamily: plusJakartaSansFamily, fontWeight: FontWeight.w700, fontSize: 15, color: AppColors.textPrimary)),
-          const SizedBox(height: 4),
-          Text(bodyText, textAlign: TextAlign.center, style: TextStyle(fontFamily: plusJakartaSansFamily, fontSize: 12, color: AppColors.textSecondary)),
-        ],
-      ),
-    );
+    return HeritageEmptyState(title: title ?? l10n.noPapersYetTitle, message: bodyText);
   }
 
   Widget _optionRow(String title, String? subtitle, VoidCallback onTap) {

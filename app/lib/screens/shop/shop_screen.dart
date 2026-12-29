@@ -7,6 +7,7 @@ import '../../theme/app_colors.dart';
 import '../../theme/app_shadows.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/heritage_pattern_strip.dart';
 import '../../widgets/filter_chip_row.dart';
 import '../../widgets/filter_trigger_button.dart';
 import '../../widgets/pamphlet_cover_image.dart';
@@ -40,7 +41,11 @@ class _ShopScreenState extends State<ShopScreen> {
     super.dispose();
   }
 
-  Future<void> _openFilters(List<String> subjects, List<String> levels) {
+  /// Distinct, real subjects of [level], or of every level when none is picked.
+  static List<String> _subjectsAt(List<Pamphlet> pamphlets, String? level) =>
+      pamphlets.where((p) => level == null || p.academicLevel == level).map((p) => p.subjectTitle).where((s) => s.isNotEmpty).toSet().toList()..sort();
+
+  Future<void> _openFilters(List<Pamphlet> pamphlets, List<String> levels) {
     final l10n = AppLocalizations.of(context)!;
     return showModalBottomSheet<void>(
       context: context,
@@ -76,25 +81,29 @@ class _ShopScreenState extends State<ShopScreen> {
                   ],
                 ),
                 const SizedBox(height: 8),
-                if (subjects.isNotEmpty) ...[
-                  FilterChipRow(
-                    label: l10n.subjectLabel,
-                    options: subjects,
-                    selected: _subjectFilter,
-                    onSelected: (v) {
-                      setState(() => _subjectFilter = v);
-                      setSheetState(() {});
-                    },
-                  ),
-                  const SizedBox(height: AppSpacing.space4),
-                ],
-                if (levels.isNotEmpty)
+                if (levels.isNotEmpty) ...[
                   FilterChipRow(
                     label: l10n.academicLevelFilterLabel,
                     options: levels,
                     selected: _levelFilter,
                     onSelected: (v) {
-                      setState(() => _levelFilter = v);
+                      setState(() {
+                        _levelFilter = v;
+                        // A subject from another level would leave nothing to show.
+                        if (!_subjectsAt(pamphlets, v).contains(_subjectFilter)) _subjectFilter = null;
+                      });
+                      setSheetState(() {});
+                    },
+                  ),
+                  const SizedBox(height: AppSpacing.space4),
+                ],
+                if (_subjectsAt(pamphlets, _levelFilter).isNotEmpty)
+                  FilterChipRow(
+                    label: l10n.subjectLabel,
+                    options: _subjectsAt(pamphlets, _levelFilter),
+                    selected: _subjectFilter,
+                    onSelected: (v) {
+                      setState(() => _subjectFilter = v);
                       setSheetState(() {});
                     },
                   ),
@@ -141,14 +150,15 @@ class _ShopScreenState extends State<ShopScreen> {
                   ),
                 ],
               ),
-              const SizedBox(height: AppSpacing.space4),
+              const SizedBox(height: AppSpacing.space3),
+              const HeritagePatternStrip.onLight(),
+              const SizedBox(height: AppSpacing.space3),
               Expanded(
                 child: FutureBuilder<List<Pamphlet>>(
                   future: _pamphletsFuture,
                   builder: (context, snapshot) {
                     final pamphlets = snapshot.data ?? const <Pamphlet>[];
-                    final subjects = pamphlets.map((p) => p.subjectTitle).where((s) => s.isNotEmpty).toSet().toList()
-                      ..sort();
+                    final subjects = _subjectsAt(pamphlets, null);
                     final levels = pamphlets.map((p) => p.academicLevel).where((s) => s.isNotEmpty).toSet().toList()
                       ..sort();
                     final items = pamphlets
@@ -172,7 +182,7 @@ class _ShopScreenState extends State<ShopScreen> {
                               const SizedBox(width: AppSpacing.space3),
                               FilterTriggerButton(
                                 active: _subjectFilter != null || _levelFilter != null,
-                                onTap: () => _openFilters(subjects, levels),
+                                onTap: () => _openFilters(pamphlets, levels),
                               ),
                             ],
                           ],

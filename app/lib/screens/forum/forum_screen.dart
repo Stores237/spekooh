@@ -9,6 +9,7 @@ import '../../theme/app_colors.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_shadows.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/heritage_art.dart';
 import '../../widgets/notification_bell.dart';
 import '../../widgets/spekooh_avatar.dart';
 import '../../widgets/spekooh_badge.dart';
@@ -95,21 +96,12 @@ class _ForumScreenState extends State<ForumScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const SizedBox(height: AppSpacing.space2),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        l10n.navForum,
-                        style: TextStyle(
-                          fontFamily: plusJakartaSansFamily,
-                          fontWeight: FontWeight.w800,
-                          fontSize: 20,
-                          color: AppColors.textPrimary,
-                        ),
-                      ),
-                      if (widget.onOpenNotifications != null)
-                        NotificationBell(repository: widget.notificationsRepository, onTap: widget.onOpenNotifications, onLight: true),
-                    ],
+                  HeritageBanner(
+                    title: l10n.navForum,
+                    subtitle: l10n.forumBannerSubtitle,
+                    trailing: widget.onOpenNotifications == null
+                        ? null
+                        : NotificationBell(repository: widget.notificationsRepository, onTap: widget.onOpenNotifications),
                   ),
                   const SizedBox(height: AppSpacing.space3),
                   SizedBox(
@@ -154,24 +146,13 @@ class _ForumScreenState extends State<ForumScreen> {
                   const SizedBox(height: AppSpacing.space4),
                   Expanded(
                     child: _unavailableFilters.contains(_filter)
-                        ? Center(
-                            child: Text(
-                              _filter == 1
-                                  ? l10n.forumMySubjectsUnavailable
-                                  : l10n.forumSolvedUnavailable,
-                              textAlign: TextAlign.center,
-                              style: TextStyle(fontFamily: plusJakartaSansFamily, fontSize: 13, color: AppColors.textSecondary),
-                            ),
-                          )
+                        ? HeritageEmptyState(message: _filter == 1 ? l10n.forumMySubjectsUnavailable : l10n.forumSolvedUnavailable)
                         : FutureBuilder<List<ForumPost>>(
                             future: _postsFuture,
                             builder: (context, snapshot) {
                               final posts = _applyFilter(snapshot.data ?? const []);
                               if (snapshot.connectionState != ConnectionState.waiting && posts.isEmpty) {
-                                return Center(
-                                  child: Text(_filter == 2 ? l10n.forumNoUnanswered : l10n.forumNoPosts,
-                                      style: TextStyle(fontFamily: plusJakartaSansFamily, fontSize: 13, color: AppColors.textSecondary)),
-                                );
+                                return HeritageEmptyState(message: _filter == 2 ? l10n.forumNoUnanswered : l10n.forumNoPosts);
                               }
                               return ListView.separated(
                                 itemCount: posts.length,

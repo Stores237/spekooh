@@ -13,6 +13,7 @@ import '../../theme/app_colors.dart';
 import '../../theme/app_shadows.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/heritage_art.dart';
 import '../../widgets/qr_vault_lock_gate.dart';
 import '../common/circular_back_button.dart';
 import '../../theme/accent.dart';
@@ -172,18 +173,7 @@ class _QrVaultScreenState extends State<QrVaultScreen> {
                       }
 
                       if (withTicket.isEmpty) {
-                        return Center(
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(LucideIcons.qrCode, size: 40, color: AppColors.textTertiary),
-                              const SizedBox(height: AppSpacing.space3),
-                              Text(l10n.qrVaultEmptyTitle, style: TextStyle(fontFamily: plusJakartaSansFamily, fontWeight: FontWeight.w700, fontSize: 15, color: AppColors.textPrimary)),
-                              const SizedBox(height: 4),
-                              Text(l10n.qrVaultEmptyBody, textAlign: TextAlign.center, style: TextStyle(fontFamily: plusJakartaSansFamily, fontSize: 12, color: AppColors.textSecondary)),
-                            ],
-                          ),
-                        );
+                        return HeritageEmptyState(title: l10n.qrVaultEmptyTitle, message: l10n.qrVaultEmptyBody);
                       }
 
                       return _selected != null ? _ticketCard(l10n, _selected!) : _list(l10n, withTicket);

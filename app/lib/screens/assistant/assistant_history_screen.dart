@@ -3,6 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../data/assistant_history_store.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/assistant_session.dart';
+import '../../widgets/heritage_art.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_theme.dart';
@@ -99,16 +100,7 @@ class _AssistantHistoryScreenState extends State<AssistantHistoryScreen> {
                     child: !loaded
                         ? const Center(child: CircularProgressIndicator(strokeWidth: 2))
                         : sessions.isEmpty
-                            ? Center(
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.space4),
-                                  child: Text(
-                                    l10n.assistantHistoryEmpty,
-                                    textAlign: TextAlign.center,
-                                    style: TextStyle(fontFamily: plusJakartaSansFamily, fontSize: 14, color: AppColors.textSecondary),
-                                  ),
-                                ),
-                              )
+                            ? HeritageEmptyState(message: l10n.assistantHistoryEmpty)
                             : ListView.separated(
                                 itemCount: sessions.length,
                                 separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.space3),
