@@ -13,12 +13,16 @@ class SearchInput extends StatelessWidget {
     this.controller,
     this.onChanged,
     this.icon,
+    this.autofocus = false,
   });
 
   final String? placeholder;
   final TextEditingController? controller;
   final ValueChanged<String>? onChanged;
   final Widget? icon;
+
+  /// Opens the keyboard at once, for a field the student just asked for.
+  final bool autofocus;
 
   @override
   Widget build(BuildContext context) {
@@ -37,6 +41,8 @@ class SearchInput extends StatelessWidget {
             child: TextField(
               controller: controller,
               onChanged: onChanged,
+              autofocus: autofocus,
+              textInputAction: TextInputAction.search,
               decoration: InputDecoration(
                 hintText: placeholder,
                 hintStyle: TextStyle(

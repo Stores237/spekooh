@@ -172,6 +172,9 @@
     "placeholders": {"examType": {"type": "String"}}
   },
   "searchSubjects": "Search subjects...",
+  "searchSubjectsByNameOrCode": "Subject name or paper reference",
+  "closeSearch": "Close search",
+  "subjectSearchNoResultsBody": "No subject at this level matches your search.",
   "subjectCardSubtitle": "Papers + marking guides",
   "paperMarkingGuideAvailable": "Marking guide available",
   "paperMarkingGuideNotYetAvailable": "Marking guide not yet available",
