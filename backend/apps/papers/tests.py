@@ -5,6 +5,7 @@ from unittest import mock
 import pytest
 from django.contrib.admin.sites import AdminSite
 from django.contrib.messages.storage.fallback import FallbackStorage
+from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import RequestFactory
 from pypdf import PdfReader
@@ -39,6 +40,7 @@ from .models import (
     PaperSubmission,
     PaperViewLog,
     Subject,
+    SubjectPlacement,
 )
 from .services import (
     DAILY_FREE_VIEWS,
@@ -117,6 +119,83 @@ def test_exam_types_endpoint_filters_by_category_and_system(api_client):
     names = [row["name"] for row in rows]
     assert "O Level" in names
     assert "BEPC" not in names
+
+
+def _subject_keys(api_client, **params):
+    response = api_client.get("/api/papers/subjects/", params)
+    assert response.status_code == 200, response.data
+    rows = response.data["results"] if isinstance(response.data, dict) else response.data
+    return [row["key"] for row in rows]
+
+
+@pytest.mark.django_db
+def test_a_masters_subject_shows_only_at_its_own_level(api_client):
+    """Owner-reported (2026-12-29): a subject added for M1 was listed under A
+    Level, and even primary, because only the language was compared."""
+    semester = ExamType.objects.get(name="Semester 1 Exam")
+    a_level = ExamType.objects.get(name="A Level")
+    fslc = ExamType.objects.get(name="FSLC")
+    subject = SubjectFactory(key="recommender-system", title="Recommender System")
+    PaperSubmissionFactory(
+        category=semester.category, exam_type=semester, subject=subject, track="M1", status=PaperStatus.PUBLISHED
+    )
+
+    assert "recommender-system" in _subject_keys(api_client, exam_type=semester.id, track="M1")
+    assert "recommender-system" not in _subject_keys(api_client, exam_type=semester.id, track="L1")
+    assert "recommender-system" not in _subject_keys(api_client, exam_type=a_level.id, track="Science")
+    assert "recommender-system" not in _subject_keys(api_client, exam_type=fslc.id)
+
+
+@pytest.mark.django_db
+def test_an_unreviewed_paper_does_not_list_its_subject(api_client):
+    a_level = ExamType.objects.get(name="A Level")
+    subject = SubjectFactory(key="misfiled", title="Misfiled")
+    paper = PaperSubmissionFactory(
+        category=a_level.category, exam_type=a_level, subject=subject, track="Arts", status=PaperStatus.PENDING_REVIEW
+    )
+    assert "misfiled" not in _subject_keys(api_client, exam_type=a_level.id, track="Arts")
+    paper.status = PaperStatus.PUBLISHED
+    paper.save()
+    assert _subject_keys(api_client, exam_type=a_level.id, track="Arts").count("misfiled") == 1
+
+
+@pytest.mark.django_db
+def test_curated_school_subjects_start_at_the_right_levels(api_client):
+    def keys(name, **extra):
+        return set(_subject_keys(api_client, exam_type=ExamType.objects.get(name=name).id, **extra))
+
+    assert keys("FSLC") == {"mathematics", "science"}
+    assert {"physics", "mathematics", "geography"} <= keys("A Level", track="Science")
+    assert "science" not in keys("O Level")
+    assert "philo" in keys("Baccalauréat", track="Général") and "philo" not in keys("BEPC", track="Général")
+    assert keys("Semester 1 Exam", track="M1") == set()
+
+
+@pytest.mark.django_db
+def test_staff_can_place_a_subject_at_one_track_only(api_client):
+    semester = ExamType.objects.get(name="Semester 1 Exam")
+    subject = SubjectFactory(key="algorithms", title="Algorithms")
+    SubjectPlacement.objects.create(subject=subject, exam_type=semester, track="L2")
+    assert "algorithms" in _subject_keys(api_client, exam_type=semester.id, track="L2")
+    assert "algorithms" not in _subject_keys(api_client, exam_type=semester.id, track="M1")
+    with pytest.raises(ValidationError):
+        SubjectPlacement(subject=subject, exam_type=semester, track="M9").full_clean()
+
+
+@pytest.mark.django_db
+def test_subject_list_by_language_alone_still_works_for_older_apps(api_client):
+    assert {"physics", "accounting"} <= set(_subject_keys(api_client, language="en"))
+    assert api_client.get("/api/papers/subjects/", {"exam_type": "nope"}).status_code == 400
+
+
+@pytest.mark.django_db
+def test_subject_admin_shows_and_filters_levels(admin_client):
+    SubjectFactory(key="unplaced", title="Unplaced subject")
+    page = admin_client.get("/admin/papers/subject/", {"has_level": "no"}).content.decode()
+    assert "Unplaced subject" in page and "Only where a paper is published" in page
+    assert "Unplaced subject" not in admin_client.get("/admin/papers/subject/", {"has_level": "yes"}).content.decode()
+    pk = Subject.objects.get(key="physics").pk
+    assert admin_client.get(f"/admin/papers/subject/{pk}/change/").status_code == 200
 
 
 @pytest.mark.django_db

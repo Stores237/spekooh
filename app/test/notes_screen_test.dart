@@ -72,10 +72,16 @@ void main() {
     // Back to All on subject, then filter by level: O Level (Biology + Chemistry).
     await tester.tap(find.text('Filters'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('All').first);
+    await tester.tap(find.text('All').last); // the level row comes first
+    await tester.pump();
+    await tester.tap(find.text('Computer Science')); // not an O Level note
     await tester.pump();
     await tester.tap(find.text('O Level'));
     await tester.pump();
+    // Only that level's subjects stay on offer, and the one picked from
+    // another level is dropped instead of emptying the list.
+    expect(find.text('Computer Science'), findsNothing);
+    expect(find.text('Chemistry'), findsOneWidget);
     await tester.tap(find.text('Done'));
     await tester.pumpAndSettle();
 

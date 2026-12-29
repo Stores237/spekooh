@@ -6,6 +6,7 @@ import '../../models/note.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/heritage_pattern_strip.dart';
 import '../../widgets/filter_chip_row.dart';
 import '../../widgets/filter_trigger_button.dart';
 import '../../widgets/icon_chip.dart';
@@ -41,7 +42,11 @@ class _NotesScreenState extends State<NotesScreen> {
     super.dispose();
   }
 
-  Future<void> _openFilters(List<String> subjects, List<String> levels) {
+  /// Distinct, real subjects of [level], or of every level when none is picked.
+  static List<String> _subjectsAt(List<Note> notes, String? level) =>
+      notes.where((n) => level == null || n.academicLevel == level).map((n) => n.subjectTitle).where((s) => s.isNotEmpty).toSet().toList()..sort();
+
+  Future<void> _openFilters(List<Note> notes, List<String> levels) {
     final l10n = AppLocalizations.of(context)!;
     return showModalBottomSheet<void>(
       context: context,
@@ -77,25 +82,29 @@ class _NotesScreenState extends State<NotesScreen> {
                   ],
                 ),
                 const SizedBox(height: 8),
-                if (subjects.isNotEmpty) ...[
-                  FilterChipRow(
-                    label: l10n.subjectLabel,
-                    options: subjects,
-                    selected: _subjectFilter,
-                    onSelected: (v) {
-                      setState(() => _subjectFilter = v);
-                      setSheetState(() {});
-                    },
-                  ),
-                  const SizedBox(height: AppSpacing.space4),
-                ],
-                if (levels.isNotEmpty)
+                if (levels.isNotEmpty) ...[
                   FilterChipRow(
                     label: l10n.academicLevelFilterLabel,
                     options: levels,
                     selected: _levelFilter,
                     onSelected: (v) {
-                      setState(() => _levelFilter = v);
+                      setState(() {
+                        _levelFilter = v;
+                        // A subject from another level would leave nothing to show.
+                        if (!_subjectsAt(notes, v).contains(_subjectFilter)) _subjectFilter = null;
+                      });
+                      setSheetState(() {});
+                    },
+                  ),
+                  const SizedBox(height: AppSpacing.space4),
+                ],
+                if (_subjectsAt(notes, _levelFilter).isNotEmpty)
+                  FilterChipRow(
+                    label: l10n.subjectLabel,
+                    options: _subjectsAt(notes, _levelFilter),
+                    selected: _subjectFilter,
+                    onSelected: (v) {
+                      setState(() => _subjectFilter = v);
                       setSheetState(() {});
                     },
                   ),
@@ -157,7 +166,9 @@ class _NotesScreenState extends State<NotesScreen> {
                   ),
                 ],
               ),
-              const SizedBox(height: AppSpacing.space4),
+              const SizedBox(height: AppSpacing.space3),
+              const HeritagePatternStrip.onLight(),
+              const SizedBox(height: AppSpacing.space3),
               Expanded(
                 child: FutureBuilder<List<Note>>(
                   future: _notesFuture,
@@ -165,8 +176,7 @@ class _NotesScreenState extends State<NotesScreen> {
                     final notes = snapshot.data ?? const [];
                     // Distinct, real values only — no fabricated "all possible
                     // subjects/levels" list, matching what's actually here.
-                    final subjects = notes.map((n) => n.subjectTitle).where((s) => s.isNotEmpty).toSet().toList()
-                      ..sort();
+                    final subjects = _subjectsAt(notes, null);
                     final levels = notes.map((n) => n.academicLevel).where((s) => s.isNotEmpty).toSet().toList()
                       ..sort();
                     final filtered = notes
@@ -190,7 +200,7 @@ class _NotesScreenState extends State<NotesScreen> {
                               const SizedBox(width: AppSpacing.space3),
                               FilterTriggerButton(
                                 active: _subjectFilter != null || _levelFilter != null,
-                                onTap: () => _openFilters(subjects, levels),
+                                onTap: () => _openFilters(notes, levels),
                               ),
                             ],
                           ],

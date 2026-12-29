@@ -33,11 +33,15 @@ void main() {
     await tester.tap(find.text('Primary').last);
     await tester.pumpAndSettle();
 
+    await tester.ensureVisible(find.text('Exam type'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Exam type'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('FSLC').last);
     await tester.pumpAndSettle();
 
+    await tester.ensureVisible(find.text('Subject'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Subject'));
     await tester.pumpAndSettle();
     final subjectOption = find.text('Accounting');
@@ -70,11 +74,15 @@ void main() {
     await tester.tap(find.text('Primary').last);
     await tester.pumpAndSettle();
 
+    await tester.ensureVisible(find.text('Exam type'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Exam type'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('FSLC').last);
     await tester.pumpAndSettle();
 
+    await tester.ensureVisible(find.text('Subject'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Subject'));
     await tester.pumpAndSettle();
 
@@ -100,11 +108,15 @@ void main() {
     await tester.tap(find.text('Primary').last);
     await tester.pumpAndSettle();
 
+    await tester.ensureVisible(find.text('Exam type'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Exam type'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('FSLC').last);
     await tester.pumpAndSettle();
 
+    await tester.ensureVisible(find.text('Subject'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Subject'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Add a subject'));

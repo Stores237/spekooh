@@ -11,6 +11,7 @@ import '../../l10n/app_localizations.dart';
 import '../../models/offline_guide.dart';
 import '../../models/offline_paper.dart';
 import '../../models/spekooh_user.dart';
+import '../../widgets/heritage_art.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_shadows.dart';
 import '../../theme/app_spacing.dart';
@@ -210,16 +211,7 @@ class _MyDownloadsScreenState extends State<MyDownloadsScreen> {
   }
 
   Widget _emptyState(AppLocalizations l10n, String body) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 40),
-      child: Column(
-        children: [
-          const Icon(LucideIcons.download, size: 32, color: AppColors.textTertiary),
-          const SizedBox(height: AppSpacing.space3),
-          Text(body, textAlign: TextAlign.center, style: TextStyle(fontFamily: plusJakartaSansFamily, fontSize: 13, color: AppColors.textSecondary)),
-        ],
-      ),
-    );
+    return HeritageEmptyState(message: body);
   }
 
   Widget _papersList(AppLocalizations l10n, List<OfflinePaper> papers) {

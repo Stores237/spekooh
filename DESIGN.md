@@ -99,11 +99,11 @@ Spekooh looks African on purpose, in small doses. Three original pieces, in exis
 
 | Piece | Where | Limit |
 |---|---|---|
-| **Mask** (`HeritageMask`, web `heritage-mask.svg`): a face split ink and gold under a fan crown | App: guest Home card, "account required" screen. Web: the dark "Why we built Spekooh" band | One per screen, and only where someone is arriving, never on a daily working screen |
-| **Line-work** (`heritageLinework()`, web `heritage-linework.svg`): a quarter-circle fan in a corner | App: splash, dark Home cards. Web: dark band, footer | Under 15% on dark, 22% on the splash; never behind text on a light background |
-| **Frieze** (`HeritagePatternStrip`, web `.motif`): diamonds and facing triangles | Foot of the dark cards, splash, under the website hero | One row, thin |
+| **Mask** (`HeritageMask`, web `heritage-mask.svg`): a face split ink and gold under a fan crown | App: guest Home card, "account required" screen, Contribution banner, a new AI chat, and every "nothing here yet" screen (`HeritageEmptyState`). Web: the dark "Why we built Spekooh" band | One per screen, and only where someone arrives or there is nothing to show yet. It leaves as soon as there is content |
+| **Line-work** (`heritageLinework()`, web `heritage-linework.svg`): a quarter-circle fan in a corner | App: splash, dark Home cards, the section banners (`HeritageBanner`: Forum, Contribution), the daily-challenge card. Web: dark band, footer | Under 15% on dark, 22% on the splash; never behind text on a light background |
+| **Frieze** (`HeritagePatternStrip`, web `.motif`): diamonds and facing triangles | Foot of the dark cards and banners, splash, under the website hero. `HeritagePatternStrip.onLight` under the header of AI chat, Notes and Shop, and on the contribution-received screen | One row, thin, one on a light screen |
 
-Sources are `app/branding_src/heritage_*.svg`. They are drawn for Spekooh; never paste in a found mural, mask photo or fabric image. Papers, notes, quizzes, forms and payment screens stay plain so nothing competes with reading.
+Sources are `app/branding_src/heritage_*.svg`. They are drawn for Spekooh; never paste in a found mural, mask photo or fabric image. The paper viewer, note text, quiz questions, form fields and payment screens stay plain so nothing competes with reading.
 
 ## Content and copy
 
@@ -163,6 +163,8 @@ The admin wears the same brand: site title "Spekooh Admin", subheader "Review an
 | 2026-12-23 | New logo replaces the gold cube "S" everywhere: app icons (Android adaptive background `#F9EACF`, the logo's own cream), web favicon/PWA icons, website header/footer/legal pages, share image, splash lockup. The palette is unchanged. |
 | 2026-12-29 | Website footer rebuilt on the ink ground (owner's reference screenshot): name and tagline, a Google Play badge marked "Coming soon on" (a plain box, not a link, until the listing is live; no App Store badge until an iPhone release is planned), then Spekooh / Discover / Help / Legal links. The logo image stays off it, since it never goes on a dark surface. A round `gold200` chat button floats bottom-right and opens WhatsApp. Existing colors only. |
 | 2026-12-29 | Heritage art added to the app and website at the owner's request ("highly represent the African culture… unique but not too much"), inspired by a mask mural they shared. Its teal was left out: the palette has no cool colors. Rules in "Heritage art". |
+| 2026-12-29 | Heritage art extended at the owner's request ("more present, even in smaller size… beautiful, modern and not too much") to AI chat, Forum, Contribution, Notes, Shop, the daily challenge and all empty states. |
+| 2026-12-29 | Subjects are listed by level (exam type and track), not by language: a master's subject no longer shows under A Level or primary. Staff set a subject's levels in the admin; otherwise it appears wherever a paper for it is published. A level with no subjects says so. In Notes and Shop filters the level comes first and narrows the subjects. |
 
 ## Known gaps
 

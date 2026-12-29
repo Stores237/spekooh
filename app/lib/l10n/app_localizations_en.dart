@@ -470,6 +470,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get paperUnderReview => 'Under review';
 
   @override
+  String get noSubjectsYetTitle => 'No subjects here yet';
+
+  @override
+  String noSubjectsYetBody(String level) {
+    return 'There are no papers for $level yet. Have one? Submit it from the Submit tab.';
+  }
+
+  @override
+  String get noSubjectsToPick =>
+      'No subject listed for this level yet. Add yours below.';
+
+  @override
+  String get forumBannerSubtitle => 'Ask a question, help another student';
+
+  @override
   String get noPapersYetTitle => 'No papers yet';
 
   @override

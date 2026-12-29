@@ -86,9 +86,13 @@ class HttpPapersRepository implements PapersRepository {
   // the "Matière"/Subject field look permanently unresponsive. asNameMap()
   // just falls back to a default on a blank/unrecognized value instead.
   @override
-  Future<List<Subject>> getSubjects(String examTypeName) async {
-    final language = _francophoneExamNames.contains(examTypeName) ? 'fr' : 'en';
-    final rows = await _client.get('/papers/subjects/', query: {'language': language}) as List;
+  Future<List<Subject>> getSubjects(ExamType examType, {String? track}) async {
+    // By level, not by language: asking for a language alone listed a
+    // master's subject under A Level and primary (owner-reported, 2026-12-29).
+    final rows = await _client.get('/papers/subjects/', query: {
+      'exam_type': '${examType.id}',
+      if (track != null && track.isNotEmpty) 'track': track,
+    }) as List;
     return rows.map((row) {
       return Subject(
         id: row['id'] as int,

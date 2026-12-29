@@ -1,4 +1,5 @@
-from django.db.models import Q
+from django.db.models import Exists, OuterRef, Q
+from django_filters import rest_framework as django_filters
 from django_filters.rest_framework import DjangoFilterBackend
 from drf_spectacular.utils import extend_schema
 from rest_framework import mixins, permissions, status, viewsets
@@ -11,7 +12,14 @@ from apps.accounts.permissions import IsAuthenticatedNotGuest
 from apps.admin_queue.models import FlagCategory
 from apps.admin_queue.services import flag
 
-from .models import ExamCategory, ExamType, PaperStatus, PaperSubmission, Subject
+from .models import (
+    ExamCategory,
+    ExamType,
+    PaperStatus,
+    PaperSubmission,
+    Subject,
+    SubjectPlacement,
+)
 from .serializers import (
     AdWatchEventSerializer,
     ExamCategorySerializer,
@@ -52,11 +60,39 @@ class ExamTypeViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets
     filterset_fields = ["category", "system"]
 
 
+class SubjectFilter(django_filters.FilterSet):
+    """?exam_type=<id>&track=<name> lists only the subjects of that level: the
+    ones staff placed there, plus any with a published paper there (so a
+    published paper can always be reached). ?language= alone is what app
+    builds up to 14 send, and keeps its old behaviour."""
+
+    exam_type = django_filters.ModelChoiceFilter(queryset=ExamType.objects.all(), method="filter_level")
+    track = django_filters.CharFilter(method="filter_track")
+
+    class Meta:
+        model = Subject
+        fields = ["language", "exam_type", "track"]
+
+    def filter_level(self, queryset, name, exam_type):
+        placements = SubjectPlacement.objects.filter(subject=OuterRef("pk"), exam_type=exam_type)
+        papers = PaperSubmission.objects.filter(
+            subject=OuterRef("pk"), exam_type=exam_type, status=PaperStatus.PUBLISHED
+        )
+        track = self.data.get("track")
+        if track:
+            placements = placements.filter(track__in=["", track])
+            papers = papers.filter(track=track)
+        return queryset.filter(Exists(placements) | Exists(papers))
+
+    def filter_track(self, queryset, name, value):
+        return queryset  # only means something together with exam_type, above
+
+
 class SubjectViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, mixins.CreateModelMixin, viewsets.GenericViewSet):
     queryset = Subject.objects.all()
     serializer_class = SubjectSerializer
     filter_backends = [DjangoFilterBackend]
-    filterset_fields = ["language"]
+    filterset_class = SubjectFilter
 
     def get_permissions(self):
         if self.action == "create":

@@ -6,6 +6,7 @@ import '../../theme/app_colors.dart';
 import '../../theme/app_shadows.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/heritage_pattern_strip.dart';
 import '../../widgets/icon_chip.dart';
 import '../../widgets/spekooh_button.dart';
 import '../../theme/accent.dart';
@@ -37,6 +38,8 @@ class ContributionRewardScreen extends StatelessWidget {
           child: Column(
             children: [
               _rewardBadge(),
+              const SizedBox(height: AppSpacing.space3),
+              const HeritagePatternStrip.onLight(),
               const SizedBox(height: AppSpacing.space4),
               Text(
                 l10n.contributionReceivedTitle,

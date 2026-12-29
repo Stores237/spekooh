@@ -176,6 +176,15 @@
   "paperMarkingGuideAvailable": "Marking guide available",
   "paperMarkingGuideNotYetAvailable": "Marking guide not yet available",
   "paperUnderReview": "Under review",
+  "noSubjectsYetTitle": "No subjects here yet",
+  "noSubjectsYetBody": "There are no papers for {level} yet. Have one? Submit it from the Submit tab.",
+  "@noSubjectsYetBody": {
+    "placeholders": {
+      "level": { "type": "String" }
+    }
+  },
+  "noSubjectsToPick": "No subject listed for this level yet. Add yours below.",
+  "forumBannerSubtitle": "Ask a question, help another student",
   "noPapersYetTitle": "No papers yet",
   "noPapersYetBody": "Nobody has submitted a {subject} paper for this exam type yet. Be the first to submit one from the Submit tab.",
   "@noPapersYetBody": {

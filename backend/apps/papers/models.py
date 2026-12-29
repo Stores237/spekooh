@@ -1,4 +1,5 @@
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.db import models
 
 from apps.core.models import TimeStampedModel
@@ -84,6 +85,37 @@ class Subject(TimeStampedModel):
 
     def __str__(self):
         return self.title
+
+
+class SubjectPlacement(TimeStampedModel):
+    """Where a curated subject belongs: an exam type, optionally narrowed to
+    one track ("M1", "Science"). Without it every subject showed under every
+    level of the same language, so a master's subject appeared under A Level
+    and primary (owner-reported, 2026-12-29).
+
+    Only staff create these. A contributor's own subject needs none: it shows
+    up at a level by itself once a paper for it is published there (see
+    SubjectFilter in views.py)."""
+
+    subject = models.ForeignKey(Subject, on_delete=models.CASCADE, related_name="placements")
+    exam_type = models.ForeignKey(ExamType, on_delete=models.CASCADE, related_name="subject_placements")
+    track = models.CharField(max_length=60, blank=True, help_text="Leave empty for every track of this exam type.")
+
+    class Meta:
+        ordering = ["exam_type", "track"]
+        verbose_name = "level"
+        verbose_name_plural = "levels where this subject is listed"
+        constraints = [
+            models.UniqueConstraint(fields=["subject", "exam_type", "track"], name="unique_subject_placement"),
+        ]
+
+    def __str__(self):
+        return f"{self.exam_type.name} {self.track}".strip()
+
+    def clean(self):
+        if self.track and self.exam_type_id and self.track not in self.exam_type.tracks:
+            allowed = ", ".join(self.exam_type.tracks) or "none"
+            raise ValidationError({"track": f"Not a track of {self.exam_type.name}. Tracks: {allowed}."})
 
 
 class PaperStatus(models.TextChoices):

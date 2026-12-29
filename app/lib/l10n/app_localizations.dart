@@ -932,6 +932,30 @@ abstract class AppLocalizations {
   /// **'Under review'**
   String get paperUnderReview;
 
+  /// No description provided for @noSubjectsYetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No subjects here yet'**
+  String get noSubjectsYetTitle;
+
+  /// No description provided for @noSubjectsYetBody.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no papers for {level} yet. Have one? Submit it from the Submit tab.'**
+  String noSubjectsYetBody(String level);
+
+  /// No description provided for @noSubjectsToPick.
+  ///
+  /// In en, this message translates to:
+  /// **'No subject listed for this level yet. Add yours below.'**
+  String get noSubjectsToPick;
+
+  /// No description provided for @forumBannerSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask a question, help another student'**
+  String get forumBannerSubtitle;
+
   /// No description provided for @noPapersYetTitle.
   ///
   /// In en, this message translates to:

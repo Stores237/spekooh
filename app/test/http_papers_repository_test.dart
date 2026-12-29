@@ -14,11 +14,14 @@ import 'package:spekooh/data/auth_session.dart';
 import 'package:spekooh/data/repositories/http/http_papers_repository.dart';
 import 'package:spekooh/data/repositories/papers_repository.dart';
 import 'package:spekooh/data/token_storage.dart';
+import 'package:spekooh/models/exam_taxonomy.dart';
 import 'package:spekooh/widgets/icon_chip.dart';
 
 void main() {
   test('getSubjects tolerates a blank tint (contributor-added subject) instead of throwing', () async {
+    late Uri asked;
     final mockClient = MockClient((request) async {
+      asked = request.url;
       return http.Response(
         jsonEncode([
           {'id': 1, 'key': 'physics', 'title': 'Physics', 'code': '0580', 'icon_name': 'bolt_outlined', 'tint': 'blue', 'language': 'en'},
@@ -31,8 +34,11 @@ void main() {
     });
     final repo = HttpPapersRepository(ApiClient(authSession: AuthSession(storage: InMemoryTokenStorage()), httpClient: mockClient));
 
-    final subjects = await repo.getSubjects('O Level');
+    final subjects = await repo.getSubjects(const ExamType(id: 8, name: 'O Level', subtitle: ''), track: 'M1');
 
+    // By level and track, never by language alone: that listed a master's
+    // subject under A Level.
+    expect(asked.queryParameters, {'exam_type': '8', 'track': 'M1'});
     expect(subjects, hasLength(2));
     expect(subjects[0].tint, IconChipTint.blue);
     // The blank-tint row must fall back to a default, not throw.

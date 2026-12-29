@@ -10,6 +10,8 @@ import '../../theme/app_colors.dart';
 import '../../theme/app_shadows.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/heritage_art.dart';
+import '../../widgets/heritage_pattern_strip.dart';
 import '../../widgets/chat_message_text.dart';
 import '../../widgets/spekooh_banner.dart';
 import '../common/circular_back_button.dart';
@@ -242,28 +244,36 @@ class _AssistantChatScreenState extends State<AssistantChatScreen> {
                 ],
               ),
             ),
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: AppSpacing.screenPad),
+              child: HeritagePatternStrip.onLight(),
+            ),
             Expanded(
               child: _messages.isEmpty
-                  ? Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screenPad),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(l10n.aiAssistantEmptyStateHint, textAlign: TextAlign.center, style: TextStyle(fontFamily: plusJakartaSansFamily, fontSize: 13, color: AppColors.textSecondary)),
-                          const SizedBox(height: AppSpacing.space4),
-                          for (final prompt in _suggestedPrompts(l10n)) ...[
-                            GestureDetector(
-                              onTap: _sending ? null : () => _send(prompt),
-                              child: Container(
-                                width: double.infinity,
-                                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                                decoration: BoxDecoration(color: AppColors.surfaceCard, border: Border.all(color: AppColors.borderSubtle), borderRadius: BorderRadius.circular(12), boxShadow: AppShadows.card),
-                                child: Text(prompt, style: TextStyle(fontFamily: plusJakartaSansFamily, fontSize: 13, color: AppColors.textPrimary)),
+                  ? Center(
+                      // Scrolls, so the prompts stay reachable with the keyboard up.
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screenPad, vertical: AppSpacing.space3),
+                        child: Column(
+                          children: [
+                            const HeritageMask(height: 124),
+                            const SizedBox(height: AppSpacing.space3),
+                            Text(l10n.aiAssistantEmptyStateHint, textAlign: TextAlign.center, style: TextStyle(fontFamily: plusJakartaSansFamily, fontSize: 13, color: AppColors.textSecondary)),
+                            const SizedBox(height: AppSpacing.space4),
+                            for (final prompt in _suggestedPrompts(l10n)) ...[
+                              GestureDetector(
+                                onTap: _sending ? null : () => _send(prompt),
+                                child: Container(
+                                  width: double.infinity,
+                                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                                  decoration: BoxDecoration(color: AppColors.surfaceCard, border: Border.all(color: AppColors.borderSubtle), borderRadius: BorderRadius.circular(12), boxShadow: AppShadows.card),
+                                  child: Text(prompt, style: TextStyle(fontFamily: plusJakartaSansFamily, fontSize: 13, color: AppColors.textPrimary)),
+                                ),
                               ),
-                            ),
-                            const SizedBox(height: AppSpacing.space2),
+                              const SizedBox(height: AppSpacing.space2),
+                            ],
                           ],
-                        ],
+                        ),
                       ),
                     )
                   : ListView.builder(
